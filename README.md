@@ -11,6 +11,7 @@
 
 **`movdy2`** · Computer Science · Computer Architecture · Embedded Systems · Game Dev · Computational Physics
 
+[![Website](https://img.shields.io/badge/Website-movdy2.github.io-ff3b3b?style=for-the-badge&logo=googlechrome&logoColor=white)](https://movdy2.github.io)
 [![Arch Linux](https://img.shields.io/badge/Arch_Linux-I_use_Arch_btw-1793d1?style=for-the-badge&logo=archlinux&logoColor=white)](https://archlinux.org)
 ![Location](https://img.shields.io/badge/Location-Egypt_/_UAE-ff3b3b?style=for-the-badge&logo=googlemaps&logoColor=white)
 
@@ -26,6 +27,8 @@ Computer Science student passionate about **computer architecture**, **embedded 
 I daily-drive **Arch Linux**, build low-level projects for fun, and love understanding how things work from the transistor up.
 
 I support **open source**, respect **privacy**, and build software with **Arabic support and localization**.
+
+🌐 **Portfolio Website:** [movdy2.github.io](https://movdy2.github.io)
 
 </div>
 
@@ -80,6 +83,7 @@ I support **open source**, respect **privacy**, and build software with **Arabic
 ```text
 $ github-stats --user movdy2
 ──────────────────────────────────────────────
+  Website         https://movdy2.github.io
   Location        Egypt / UAE
   OS              Arch Linux (btw)
   Focus           CS · Architecture · Embedded · Game Dev
@@ -112,6 +116,7 @@ $ sigmos --chart --probability
 
 | Project | Description | Stack |
 | :--- | :--- | :--- |
+| **[Portfolio Website](https://movdy2.github.io)** | Personal GitHub Pages site — red & grey box theme, interactive network background. | HTML · CSS · JS |
 | **[Sigmos](https://github.com/movdy2/Sigmos)** | Math probability & chart application built in C++. | C++ |
 | **[Physics_Optical_Assistant](https://github.com/movdy2/Physics_Optical_Assistant)** | Computational physics tool for optical simulations and calculations. | C++ |
 | **[Bakery-Oven-Temperature-Controller](https://github.com/movdy2/Bakery-Oven-Temperature-Controller)** | Temperature controller system for a bakery oven. | Python · Flask |
@@ -141,6 +146,7 @@ $ sigmos --chart --probability
 
 ## 📫 Connect
 
+[![Website](https://img.shields.io/badge/Website-movdy2.github.io-ff3b3b?style=for-the-badge&logo=googlechrome&logoColor=white)](https://movdy2.github.io)
 [![GitHub](https://img.shields.io/badge/GitHub-movdy2-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/movdy2)
 
 </div>
@@ -149,9 +155,8 @@ $ sigmos --chart --probability
 
 <div align="center">
 
-* i use  Arch Linux btw * 🐧
+*Powered by Arch Linux · Built with GitHub Pages* 🐧
 
 🦤🧢
 
 </div>
-```
