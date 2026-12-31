@@ -26,7 +26,7 @@
 
 ### 📑 Table of Contents
 
-[About Me](#-about-me) · [What I Do](#-what-i-do) · [Tech Stack](#-tech-stack) · [🐧 Linux & Systems](#-linux--systems) · [💼 IT Experience](#-it-experience) · [🛠️ Bash Scripting](#-bash-scripting--code-programming) · [🎮 Game Dev Experience](#-game-dev-experience) · [🔌 Embedded Systems](#-embedded-systems) · [🔬 Computational Physics](#-computational-physics) · [📊 System Metrics](#-system-metrics) · [📈 GitHub Stats](#-github-stats) · [🛠️ Featured Projects](#-featured-projects) · [🎯 Currently Learning](#-currently-learning) · [💡 Principles](#-principles) · [🇪🇬 العربية](#-نبذة-عني-بالعربية) · [📫 Connect](#-connect)
+[About Me](#-about-me) · [What I Do](#-what-i-do) · [Tech Stack](#-tech-stack) · [🐧 Linux, IT & Bash Scripting](#-linux-it--bash-scripting) · [🎮 Game Dev Experience](#-game-dev-experience) · [🔌 Embedded Systems](#-embedded-systems) · [🔬 Computational Physics](#-computational-physics) · [📊 System Metrics](#-system-metrics) · [📈 GitHub Stats](#-github-stats) · [🛠️ Featured Projects](#-featured-projects) · [🎯 Currently Learning](#-currently-learning) · [💡 Principles](#-principles) · [🇪🇬 العربية](#-نبذة-عني-بالعربية) · [📫 Connect](#-connect)
 
 </div>
 
@@ -56,9 +56,7 @@ I daily-drive **Arch Linux**, build low-level projects from the transistor up, a
 | 🔬 **Computational Physics** | Optical physics simulations, Sigmos math & probability app — full workflow on Linux |
 | 🔌 **Embedded Systems** | Bakery oven temperature controller, SAP-1 8-bit computer, ESP32 — *for fun* 🛠️ |
 | 🖥️ **Computer Architecture** | CPU design, instruction decoding, 8-bit computers from scratch, x86 8086 emulation |
-| 🐧 **Linux & Systems** | Arch Linux daily driver, CLI workflows, system administration, troubleshooting |
-| 🛠️ **Bash Scripting** | Automation, dev-environment setup, backups, system monitoring scripts |
-| 🌐 **IT & Networking** | Network design & labs (Cisco Packet Tracer), troubleshooting, hardware support |
+| 🐧 **Linux, IT & Bash Scripting** | Arch Linux daily driver, system administration, networking & IT support, Bash automation, backups & troubleshooting |
 
 </div>
 
@@ -122,7 +120,7 @@ I daily-drive **Arch Linux**, build low-level projects from the transistor up, a
 
 ---
 
-## 🐧 Linux & Systems
+## 🐧 Linux, IT & Bash Scripting
 
 I daily-drive **Arch Linux** (yes, btw 🐧) — not just as a user, but as someone who understands what's happening under the hood: package management, kernel modules, systemd services, permissions, networking, and the filesystem hierarchy. My whole **computational physics & game dev workflow runs on Linux**.
 
@@ -157,9 +155,7 @@ $ echo $SHELL
 
 > *"If it can't be done from the terminal, it doesn't need to be done."*
 
----
-
-## 💼 IT Experience
+### 💼 IT Experience
 
 Hands-on IT experience built through **coursework, labs, and self-directed projects** — from configuring networks to keeping a rolling-release system alive.
 
@@ -172,7 +168,7 @@ Hands-on IT experience built through **coursework, labs, and self-directed proje
 | 🐳 **Virtualization & Containers** | Docker basics — containerizing small services and dev environments |
 | 📜 **Automation** | Bash scripts for setup, backups, monitoring & repetitive admin tasks (see [scripts/](scripts/)) |
 
-### 🗓️ Journey So Far
+#### 🗓️ Journey So Far
 
 | Period | Milestone |
 | :--- | :--- |
@@ -183,9 +179,7 @@ Hands-on IT experience built through **coursework, labs, and self-directed proje
 | 🌐 **Networking Labs** | Cisco Packet Tracer topologies, subnetting, troubleshooting exercises |
 | 🔬 **Math & Physics Tools** | Sigmos (C++ probability app), Physics Optical Assistant |
 
----
-
-## 🛠️ Bash Scripting & Code Programming
+### 🛠️ Bash Scripting
 
 Bash is my **automation layer** — the glue between Linux, Git, and my dev workflow. I write scripts to set up environments, back up work, monitor systems, and eliminate repetitive tasks.
 
