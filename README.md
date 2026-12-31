@@ -34,6 +34,15 @@ I build games, embedded systems, and computational physics tools on **Arch Linux
 ![C for Embedded](https://img.shields.io/badge/C_for_Embedded-A8B9CC?style=for-the-badge&logo=c&logoColor=black)
 ![8086 Assembly](https://img.shields.io/badge/8086_Assembly-4B4B4B?style=for-the-badge&logo=assembly&logoColor=white)
 
+**Tools**
+
+![ESP32](https://img.shields.io/badge/ESP32-000000?style=for-the-badge&logo=espressif&logoColor=white)
+![Arduino](https://img.shields.io/badge/Arduino-00979D?style=for-the-badge&logo=arduino&logoColor=white)
+![Obsidian](https://img.shields.io/badge/Obsidian-7C3AED?style=for-the-badge&logo=obsidian&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
+![Qt](https://img.shields.io/badge/Qt-41CD52?style=for-the-badge&logo=qt&logoColor=white)
+
 ---
 
 ## <font color="#9B0000">🎮 Game Dev</font>
