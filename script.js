@@ -15,7 +15,6 @@ var hudAmmo = document.getElementById("hudAmmo");
 var hudAmmoLabel = document.getElementById("hudAmmoLabel");
 var hudScore = document.getElementById("hudScore");
 var hudFiles = document.getElementById("hudFiles");
-var hudSector = document.getElementById("hudSector");
 var muzzle = document.getElementById("muzzle");
 var hitmarker = document.getElementById("hitmarker");
 var toast = document.getElementById("toast");
@@ -298,7 +297,6 @@ function updatePanelFor(x, y) {
   lastSectorKey = k;
   panelTitle.textContent = PANELS[k].title;
   panelBody.innerHTML = PANELS[k].body;
-  hudSector.textContent = PANELS[k].title;
 }
 
 /* ============ helpers ============ */
