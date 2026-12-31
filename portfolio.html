@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>movdy2 — Portfolio</title>
+  <meta name="description" content="movdy2: game dev and CS student from Egypt / UAE. Languages, tools, game dev (Roblox Lua, Unreal C++), computational physics, embedded systems, Linux/IT/Bash scripting." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23121214'/><text x='50' y='70' font-size='54' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%239B0000'>m2</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #9B0000;
+      --accent-bright: #e02020;
+      --accent-soft: #ff6b6b;
+      --border: #5c0d0d;
+      --text: #f2f2f7;
+      --muted: #c9c9d2;
+      --bg: #0d0d10;
+      --panel: #131316;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      line-height: 1.65;
+    }
+    a { color: var(--accent-soft); }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 0 18px 48px; }
+
+    .hero { text-align: center; padding: 56px 0 8px; }
+    .hero h1 {
+      font-family: "Press Start 2P", monospace;
+      font-size: clamp(2rem, 7vw, 3.4rem);
+      color: var(--accent-bright);
+      text-shadow: 4px 4px 0 #000, 0 0 24px rgba(155,0,0,.55);
+      letter-spacing: 2px;
+    }
+    .hero .tag { margin-top: 16px; color: var(--accent-soft); font-size: 1.05rem; }
+    .hero .flags { margin-top: 10px; font-size: 1.15rem; }
+    .hero-actions { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 12px 20px; text-decoration: none;
+      color: #fff; background: var(--accent); border: 2px solid var(--accent-bright);
+      font-family: "Press Start 2P", monospace; font-size: .72rem; letter-spacing: 1px;
+      box-shadow: 0 4px 0 #000;
+    }
+    .btn:hover { background: var(--accent-bright); }
+    .btn.ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+    .btn.ghost:hover { color: #fff; border-color: var(--accent-bright); }
+
+    section {
+      background: var(--panel); border: 1px solid var(--border); border-top: 4px solid var(--accent);
+      padding: 26px 22px; margin-top: 30px;
+    }
+    section h2 {
+      font-family: "Press Start 2P", monospace; font-size: 1rem; color: var(--accent-bright);
+      margin-bottom: 16px; text-shadow: 2px 2px 0 #000;
+    }
+    section p { margin-bottom: 12px; color: var(--muted); }
+    section p b, section li b { color: var(--text); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .badges img { height: 28px; }
+    ul { list-style: none; }
+    ul li { margin-bottom: 10px; color: var(--muted); }
+
+    .table-scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 520px; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: var(--accent); color: #fff; font-family: "Press Start 2P", monospace; font-size: .68rem; letter-spacing: 1px; }
+    tr:nth-child(even) td { background: rgba(155,0,0,.08); }
+    td { color: var(--muted); }
+    td:first-child { color: var(--text); }
+
+    .center { text-align: center; }
+    .stats-img { max-width: 100%; height: auto; }
+    .pac-img { max-width: 100%; height: auto; }
+    footer { text-align: center; margin-top: 40px; color: var(--muted); }
+    footer .powered { color: var(--accent-bright); margin-top: 6px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>MOVDY2</h1>
+    <p class="tag">Game Dev · Embedded Systems · Computational Physics</p>
+    <p class="flags">📍 Egypt 🇪🇬 · UAE 🇦🇪</p>
+    <div class="hero-actions">
+      <a class="btn" href="index.html">🎮 PLAY THE 3D GAME</a>
+      <a class="btn ghost" href="https://github.com/movdy2" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn ghost" href="https://www.roblox.com/ar/users/981486857/profile" target="_blank" rel="noopener">Roblox ↗</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>👋 ABOUT ME</h2>
+    <p>Hello! I'm <b>movdy2</b> — a game dev and Computer Science student from Egypt 🇪🇬 / UAE 🇦🇪.
+      مطوّر ألعاب وطالب علوم حاسب.</p>
+    <p>I build games, embedded systems (for fun!), and computational physics tools — all on <b>Arch Linux</b>.</p>
+    <p>Prefer games? My portfolio is also a playable 3D maze — hit <b>🎮 PLAY THE 3D GAME</b> above, walk into each room, collect the project files, and try the Pac-Man mode.</p>
+  </section>
+
+  <section>
+    <h2>⚡ LANGUAGES</h2>
+    <div class="badges">
+      <img src="https://img.shields.io/badge/C%2B%2B-9B0000?style=for-the-badge&logo=c%2B%2B&logoColor=white" alt="C++" />
+      <img src="https://img.shields.io/badge/Lua-9B0000?style=for-the-badge&logo=lua&logoColor=white" alt="Lua" />
+      <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+      <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML" />
+      <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS" />
+      <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" />
+      <img src="https://img.shields.io/badge/C_for_Embedded-A8B9CC?style=for-the-badge&logo=c&logoColor=black" alt="C for Embedded" />
+      <img src="https://img.shields.io/badge/8086_Assembly-4B4B4B?style=for-the-badge&logo=assembly&logoColor=white" alt="8086 Assembly" />
+    </div>
+    <p>Lua · C++ · C for Embedded · HTML · CSS · JS · Python · 8086 Assembly</p>
+  </section>
+
+  <section>
+    <h2>🛠️ TOOLS</h2>
+    <div class="badges">
+      <img src="https://img.shields.io/badge/ESP32-000000?style=for-the-badge&logo=espressif&logoColor=white" alt="ESP32" />
+      <img src="https://img.shields.io/badge/Arduino-00979D?style=for-the-badge&logo=arduino&logoColor=white" alt="Arduino" />
+      <img src="https://img.shields.io/badge/Obsidian-7C3AED?style=for-the-badge&logo=obsidian&logoColor=white" alt="Obsidian" />
+      <img src="https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white" alt="Flask" />
+      <img src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white" alt="Git" />
+      <img src="https://img.shields.io/badge/Qt-41CD52?style=for-the-badge&logo=qt&logoColor=white" alt="Qt" />
+    </div>
+    <p>ESP32 · Arduino · Obsidian · Flask · Git · Qt</p>
+  </section>
+
+  <section>
+    <h2>🎮 GAME DEV</h2>
+    <div class="badges">
+      <img src="https://img.shields.io/badge/Roblox_Studio-00A2FF?style=for-the-badge&logo=roblox&logoColor=white" alt="Roblox Studio" />
+      <img src="https://img.shields.io/badge/Unreal_Engine-0E1128?style=for-the-badge&logo=unrealengine&logoColor=white" alt="Unreal Engine" />
+      <img src="https://img.shields.io/badge/Blender_3D-F5792A?style=for-the-badge&logo=blender&logoColor=white" alt="Blender 3D" />
+      <img src="https://img.shields.io/badge/Retro_Games_%26_Mods-9B0000?style=for-the-badge&logo=retroarch&logoColor=white" alt="Retro Games &amp; Mods" />
+    </div>
+    <ul>
+      <li>🎮 <b>Roblox Studio (Lua)</b> — published Roblox games: gameplay systems, UI, events</li>
+      <li>🎯 <b>Unreal Engine (C++)</b> — gameplay programming</li>
+      <li>🧊 <b>Blender 3D</b> — 3D models &amp; game assets</li>
+      <li>🕹️ <b>Retro games &amp; mods</b> — custom mods, classic-game projects</li>
+    </ul>
+    <div class="badges" style="margin-top:14px;">
+      <a href="https://www.roblox.com/ar/users/981486857/profile" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/My_Roblox_Account-9B0000?style=for-the-badge&logo=roblox&logoColor=white" alt="My Roblox Account" /></a>
+      <a href="https://www.roblox.com/ar/communities/32961154/helal-studio#!/about" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/Helal_Studio_Group-9B0000?style=for-the-badge&logo=roblox&logoColor=white" alt="Helal Studio Group" /></a>
+      <a href="https://www.roblox.com/share/g/32961154" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/Helal_Studio_Share-333333?style=for-the-badge&logo=roblox&logoColor=white" alt="Helal Studio Share" /></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>🔬 COMPUTATIONAL PHYSICS</h2>
+    <div class="badges">
+      <img src="https://img.shields.io/badge/Physics_Optical_Assistant-9B0000?style=for-the-badge" alt="Physics Optical Assistant" />
+      <img src="https://img.shields.io/badge/Sigmos-9B0000?style=for-the-badge" alt="Sigmos" />
+    </div>
+    <p>Full workflow on Linux (Arch) in <b>C++</b>: build → run → visualize → iterate.</p>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Project</th><th>What it is</th><th>Stack</th></tr>
+        <tr>
+          <td>🔭 <b>Physics Optical Assistant</b></td>
+          <td>Optical physics simulations &amp; calculations: lenses, light behavior, optical systems</td>
+          <td>C++</td>
+        </tr>
+        <tr>
+          <td>📊 <b><a href="https://github.com/movdy2/Sigmos" target="_blank" rel="noopener">Sigmos</a></b></td>
+          <td>Math &amp; probability: Normal / Binomial / Custom distributions, ASCII/GUI charts</td>
+          <td>C++</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>🔌 EMBEDDED &amp; COMPUTER ARCHITECTURE</h2>
+    <div class="badges">
+      <img src="https://img.shields.io/badge/Bakery_Oven_Controller-9B0000?style=for-the-badge" alt="Bakery Oven Controller" />
+      <img src="https://img.shields.io/badge/SAP-1_Computer-9B0000?style=for-the-badge" alt="SAP-1 Computer" />
+      <img src="https://img.shields.io/badge/ESP32-000000?style=for-the-badge&logo=espressif&logoColor=white" alt="ESP32" />
+      <img src="https://img.shields.io/badge/Arduino-00979D?style=for-the-badge&logo=arduino&logoColor=white" alt="Arduino" />
+      <img src="https://img.shields.io/badge/C_for_Embedded-A8B9CC?style=for-the-badge&logo=c&logoColor=black" alt="C for Embedded" />
+      <img src="https://img.shields.io/badge/8086_Assembly-4B4B4B?style=for-the-badge&logo=assembly&logoColor=white" alt="8086 Assembly" />
+    </div>
+    <p>Embedded for fun 🛠️ — from bakery ovens to building a computer from scratch.</p>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Project</th><th>What it is</th><th>Stack</th></tr>
+        <tr>
+          <td>🥖 <b><a href="https://github.com/movdy2/Bakery-Oven-Temperature-Controller" target="_blank" rel="noopener">Bakery-Oven-Temperature-Controller</a></b></td>
+          <td>Sensor feedback, control logic, monitoring dashboard</td>
+          <td>Python · Flask · Arduino</td>
+        </tr>
+        <tr>
+          <td>🖥️ <b>SAP-1 Computer</b></td>
+          <td>8-bit computer from scratch: registers, ALU, control unit</td>
+          <td>8-bit architecture</td>
+        </tr>
+        <tr>
+          <td>🔌 <b>ESP32 / Arduino</b></td>
+          <td>Microcontroller projects</td>
+          <td>C for Embedded</td>
+        </tr>
+        <tr>
+          <td>⚙️ <b>8086 Emulator</b></td>
+          <td>Instruction decoding, CPU internals</td>
+          <td>8086 Assembly</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>🐧 IT, LINUX, NETWORKS &amp; BASH SCRIPTING</h2>
+    <div class="badges">
+      <img src="https://img.shields.io/badge/Arch_Linux-1793D1?style=for-the-badge&logo=archlinux&logoColor=white" alt="Arch Linux" />
+      <img src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux" />
+      <img src="https://img.shields.io/badge/Bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white" alt="Bash" />
+      <img src="https://img.shields.io/badge/Cisco_Packet_Tracer-1BA0D7?style=for-the-badge&logo=cisco&logoColor=white" alt="Cisco Packet Tracer" />
+      <img src="https://img.shields.io/badge/Wireshark-1679A7?style=for-the-badge&logo=wireshark&logoColor=white" alt="Wireshark" />
+    </div>
+    <p>One place for everything systems:</p>
+    <ul>
+      <li>🐧 <b>Linux</b> — Arch Linux daily driver: <code>pacman</code>/AUR, systemd, permissions, storage, troubleshooting</li>
+      <li>🌐 <b>Networks &amp; IT</b> — TCP/IP, subnetting, Cisco Packet Tracer labs, Wireshark, support &amp; debugging</li>
+      <li>🛠️ <b>Bash Scripting</b> — automation for setups, backups, monitoring</li>
+    </ul>
+    <p>📂 Toolkit:
+      <a href="https://github.com/movdy2/movdy2/tree/main/scripts/sysinfo.sh" target="_blank" rel="noopener"><code>sysinfo.sh</code></a> ·
+      <a href="https://github.com/movdy2/movdy2/tree/main/scripts/backup.sh" target="_blank" rel="noopener"><code>backup.sh</code></a> ·
+      <a href="https://github.com/movdy2/movdy2/tree/main/scripts/dev-setup.sh" target="_blank" rel="noopener"><code>dev-setup.sh</code></a>
+    </p>
+  </section>
+
+  <section>
+    <h2>📊 GITHUB STATS</h2>
+    <div class="center">
+      <a href="https://github.com/movdy2" target="_blank" rel="noopener">
+        <img class="stats-img" src="https://streak-stats.demolab.com/?user=movdy2&theme=dark&background=0D1117&border=9B0000&dates=ffffff&currStreakLabel=9B0000&ring=9B0000&fire=9B0000" width="520" alt="movdy2 GitHub streak stats" />
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2>🕹️ PAC-MAN HEATMAP</h2>
+    <div class="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/movdy2/movdy2/output/pacman-contribution-graph-dark.svg" />
+        <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/movdy2/movdy2/output/pacman-contribution-graph.svg" />
+        <img class="pac-img" alt="Pac-Man eating my contribution graph" src="https://raw.githubusercontent.com/movdy2/movdy2/output/pacman-contribution-graph.svg" />
+      </picture>
+    </div>
+  </section>
+
+  <footer>
+    <p>📍 Egypt 🇪🇬 · UAE 🇦🇪</p>
+    <p class="powered">Powered by Arch Linux 🐧</p>
+    <p style="margin-top:14px;"><a class="btn" href="index.html">🎮 BACK TO THE GAME</a></p>
+  </footer>
+
+</div>
+</body>
+</html>

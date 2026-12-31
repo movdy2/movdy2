@@ -668,7 +668,7 @@ function renderWolf() {
     if (side === 0 && rayDirX > 0) texX = 63 - texX;
     if (side === 1 && rayDirY < 0) texX = 63 - texX;
 
-    ctx.drawImage(TEX[hitCell - 1], texX, 0, 1, 64, x, drawStart, 1, lineH);
+    ctx.drawImage(TEX[hitCell - 1] || TEX[0], texX, 0, 1, 64, x, drawStart, 1, lineH);
     if (side === 1) {
       ctx.fillStyle = "rgba(0,0,0,0.38)";
       ctx.fillRect(x, drawStart, 1, lineH);
@@ -698,7 +698,7 @@ function renderWolf() {
       if (tY >= zBuffer[stripe]) continue;
       var texCol = Math.floor((stripe - startX) / size * 64);
       if (texCol < 0 || texCol > 63) continue;
-      ctx.drawImage(s.tex, texCol, 0, 1, 64, stripe, drawStartY, 1, size);
+      if (s.tex) ctx.drawImage(s.tex, texCol, 0, 1, 64, stripe, drawStartY, 1, size);
     }
   });
 
@@ -848,8 +848,13 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-touch]"), function
 /* ============ main loop ============ */
 var lastTime = performance.now();
 function loop(now) {
-  var dt = Math.min((now - lastTime) / 1000, 0.05);
-  lastTime = now;
+  requestAnimationFrame(loop);
+  try { loopFrame(now); } catch (e) { console.error(e); }
+}
+function loopFrame(now) {
+  var dt = Math.min(((now || 0) - lastTime) / 1000, 0.05);
+  if (dt < 0) dt = 0;
+  lastTime = now || lastTime;
 
   if (started && !invOpen) {
     if (gameMode === "pacman") {
@@ -878,9 +883,8 @@ function loop(now) {
 
   if (gameMode === "pacman") renderPacman(now);
   else renderWolf();
-  requestAnimationFrame(loop);
 }
-setMode("heat");
-setYear(2026);
-updatePanelFor(player.x, player.y);
+try { setMode("heat"); } catch (e) { console.error(e); }
+try { setYear(2026); } catch (e) { console.error(e); }
+try { updatePanelFor(player.x, player.y); } catch (e) { console.error(e); }
 requestAnimationFrame(loop);
