@@ -3,18 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>movdy2 — Game Dev · Embedded · Computational Physics</title>
-  <meta name="description" content="Portfolio of movdy2 — game dev (Roblox Lua, Unreal C++), embedded systems, and computational physics tools built on Linux." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%231c1c1e'/><text x='50' y='68' font-size='52' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%239B0000'>m2</text></svg>" />
+  <title>movdy2 — 8-Bit Wolfenstein Portfolio</title>
+  <meta name="description" content="movdy2: an 8-bit Wolfenstein 3D / Doom style portfolio — game dev (Roblox Lua, Unreal C++), computational physics, embedded & computer architecture, Linux/IT/Bash." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23121214'/><text x='50' y='70' font-size='54' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%239B0000'>m2</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="logo" href="#top">movdy<span>2</span></a>
+      <a class="logo" href="#top">MOVDY<span>2</span></a>
       <nav class="nav" aria-label="Main">
-        <a href="#projects">Projects</a>
+        <a href="#play">Play</a>
+        <a href="#projects">Work</a>
         <a href="#games">Game Dev</a>
         <a href="#skills">Skills</a>
         <a class="nav-btn" href="https://github.com/movdy2" target="_blank" rel="noopener">GitHub ↗</a>
@@ -24,170 +27,174 @@
 
   <main id="top">
 
-    <!-- HERO -->
-    <section class="hero wrap">
-      <p class="eyebrow">CS Student · Egypt / UAE</p>
-      <h1>I build <span class="accent-text">games</span>, embedded systems &amp; physics tools.</h1>
-      <p class="type-line">&gt; <span id="typed"></span><span class="cursor" aria-hidden="true">▌</span></p>
-      <p class="hero-sub">
-        Hello, I’m <strong>movdy2</strong> — a Computer Science student building from the
-        transistor up: Roblox games in Lua, Unreal Engine in C++, an 8-bit computer
-        from scratch, and computational physics on Arch Linux.
-      </p>
-      <div class="hero-actions">
-        <a class="btn primary" href="#projects">See my projects</a>
-        <a class="btn" href="#games">🎮 Game Dev — Roblox</a>
+    <!-- ===== WOLFENSTEIN GAME ===== -->
+    <section class="wrap hero" id="play">
+      <p class="eyebrow">Egypt 🇪🇬 · UAE 🇦🇪 — CS Student</p>
+      <h1 class="game-title">MOVDY2<span class="blink">_</span></h1>
+      <p class="sub">Not a normal portfolio. An 8-bit Wolfenstein engine — explore the rooms, find the sectors, shoot the barrels.</p>
+
+      <div class="game-shell">
+        <canvas id="game" width="640" height="360" tabindex="0" aria-label="Playable Wolfenstein style maze. Use WASD to move, drag mouse to look, click or space to shoot."></canvas>
+
+        <div class="scanlines" aria-hidden="true"></div>
+        <div class="crosshair" aria-hidden="true">+</div>
+        <div class="muzzle" id="muzzle" aria-hidden="true"></div>
+        <div class="hitmarker" id="hitmarker" aria-hidden="true">HIT!</div>
+
+        <div class="hud hud-tl">
+          <span>HP <b>100%</b></span>
+          <span>AMMO <b id="hudAmmo">30</b></span>
+          <span>SCORE <b id="hudScore">0</b></span>
+        </div>
+        <div class="hud hud-bl">SECTOR: <b id="hudSector">ARCH LINUX HQ</b></div>
+        <canvas id="minimap" width="128" height="128" class="minimap" aria-hidden="true"></canvas>
+
+        <div class="start-overlay" id="startOverlay">
+          <p class="start-title">▶ PRESS START</p>
+          <p>WASD move · Drag / ← → look · Click / SPACE shoot · R reload</p>
+          <button class="btn primary" id="startBtn" type="button">CLICK TO PLAY</button>
+        </div>
+      </div>
+
+      <div class="touch-controls" aria-label="Touch controls">
+        <button type="button" data-touch="left">◀ TURN</button>
+        <button type="button" data-touch="forward">▲ MOVE</button>
+        <button type="button" data-touch="right">TURN ▶</button>
+        <button type="button" data-touch="fire" class="fire">🔥 FIRE</button>
       </div>
     </section>
 
-    <!-- ABOUT -->
+    <!-- ===== ABOUT ===== -->
     <section class="section wrap" id="about">
-      <h2><span class="accent-text">01 /</span> About</h2>
-      <p>
-        I daily-drive <strong>Arch Linux</strong>, work on a computational physics workflow
-        entirely on Linux, and run embedded systems for fun — from a bakery oven
-        temperature controller to SAP-1, an 8-bit computer built from scratch.
-        مطوّر ألعاب وطالب علوم حاسب.
-      </p>
-      <ul class="facts">
-        <li><strong>Location</strong> — Egypt / UAE</li>
-        <li><strong>OS</strong> — Arch Linux (btw 🐧)</li>
-        <li><strong>Languages</strong> — Lua · C++ · C · HTML · CSS · JS · Python</li>
-        <li><strong>Focus</strong> — Game dev, embedded, computational physics</li>
-      </ul>
+      <h2><span class="accent-text">01 /</span> ABOUT</h2>
+      <div class="panel">
+        <p>
+          Game dev and Computer Science student from Egypt 🇪🇬 / UAE 🇦🇪 — مطوّر ألعاب وطالب علوم حاسب.
+          I build games, embedded systems, and computational physics tools on <strong>Arch Linux</strong> —
+          and run embedded systems for fun, from a bakery oven controller to an 8-bit computer built from scratch.
+        </p>
+        <p class="fact-line">
+          <b>Location</b> Egypt 🇪🇬 / UAE 🇦🇪 &nbsp;·&nbsp; <b>OS</b> Arch Linux 🐧 &nbsp;·&nbsp;
+          <b>Languages</b> Lua · C++ · C · HTML · CSS · JS · Python
+        </p>
+      </div>
     </section>
 
-    <!-- PROJECTS -->
+    <!-- ===== PROJECTS ===== -->
     <section class="section wrap" id="projects">
-      <h2><span class="accent-text">02 /</span> Projects</h2>
-      <p class="section-sub">Things I’ve built — code on GitHub where it’s public.</p>
+      <h2><span class="accent-text">02 /</span> MISSION FILES — MY WORK</h2>
+      <p class="section-sub">Pick a mission card. Real code on GitHub where it’s public.</p>
 
       <div class="grid">
         <article class="card">
           <p class="tag">C++ · Math &amp; Probability</p>
-          <h3>Sigmos</h3>
+          <h3>SIGMOS</h3>
           <p>Math &amp; probability app — Normal / Binomial / Custom distributions, statistics, and ASCII/GUI charts.</p>
-          <a class="card-link" href="https://github.com/movdy2/Sigmos" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="card-link" href="https://github.com/movdy2/Sigmos" target="_blank" rel="noopener">OPEN FILE ↗</a>
         </article>
 
         <article class="card">
           <p class="tag">Python · Flask · Arduino</p>
-          <h3>Bakery Oven Temperature Controller</h3>
-          <p>Embedded temperature controller for a bakery oven — sensor feedback, control logic, and a monitoring dashboard.</p>
-          <a class="card-link" href="https://github.com/movdy2/Bakery-Oven-Temperature-Controller" target="_blank" rel="noopener">GitHub ↗</a>
+          <h3>BAKERY OVEN CONTROLLER</h3>
+          <p>Embedded temperature controller — sensor feedback, control logic, and a monitoring dashboard.</p>
+          <a class="card-link" href="https://github.com/movdy2/Bakery-Oven-Temperature-Controller" target="_blank" rel="noopener">OPEN FILE ↗</a>
         </article>
 
         <article class="card">
           <p class="tag">C++ · Optical Physics</p>
-          <h3>Physics Optical Assistant</h3>
-          <p>Computational physics tool for optical physics — simulations and calculations for lenses, light behavior, and optical systems.</p>
+          <h3>PHYSICS OPTICAL ASSISTANT</h3>
+          <p>Computational physics — simulations &amp; calculations for lenses, light behavior, and optical systems.</p>
         </article>
 
         <article class="card">
           <p class="tag">C · Logisim</p>
-          <h3>SAP-1 Computer</h3>
-          <p>Simple-As-Possible 8-bit computer built from scratch — registers, ALU, and control unit, learned at gate level.</p>
+          <h3>SAP-1 COMPUTER</h3>
+          <p>8-bit computer built from scratch — registers, ALU, control unit, learned at gate level.</p>
         </article>
 
         <article class="card">
-          <p class="tag">C++ · x86 ASM</p>
-          <h3>8086 Emulator</h3>
-          <p>x86 8086 emulator built to understand instruction decoding and CPU internals.</p>
+          <p class="tag">C++ · 8086 Assembly</p>
+          <h3>8086 EMULATOR</h3>
+          <p>x86 8086 emulator — instruction decoding and CPU internals.</p>
         </article>
 
         <article class="card">
           <p class="tag">Bash · Linux</p>
-          <h3>Linux &amp; Bash Scripts</h3>
-          <p>My toolkit in the profile repo — system info, timestamped backups, and a one-command Arch dev setup.</p>
-          <a class="card-link" href="https://github.com/movdy2/movdy2/tree/main/scripts" target="_blank" rel="noopener">GitHub ↗</a>
+          <h3>LINUX &amp; BASH SCRIPTS</h3>
+          <p>Toolkit in the profile repo — system info, timestamped backups, and a one-command Arch dev setup.</p>
+          <a class="card-link" href="https://github.com/movdy2/movdy2/tree/main/scripts" target="_blank" rel="noopener">OPEN FILE ↗</a>
         </article>
       </div>
     </section>
 
-    <!-- GAME DEV -->
+    <!-- ===== GAME DEV ===== -->
     <section class="section wrap" id="games">
-      <h2><span class="accent-text">03 /</span> Game Dev</h2>
-      <p class="section-sub">Games are where the physics mindset meets play.</p>
+      <h2><span class="accent-text">03 /</span> GAME DEV LEVEL</h2>
 
       <div class="grid">
         <article class="card featured">
           <p class="tag">Lua · Roblox Studio</p>
-          <h3>🎮 Roblox Games</h3>
+          <h3>🎮 ROBLOX GAMES</h3>
           <p>Games built and published on Roblox using Lua and Roblox Studio — gameplay systems, UI, and events.</p>
+          <p class="card-links">
+            <a href="https://www.roblox.com/ar/users/981486857/profile" target="_blank" rel="noopener">My Roblox account ↗</a><br />
+            <a href="https://www.roblox.com/ar/communities/32961154/helal-studio#!/about" target="_blank" rel="noopener">Helal Studio group ↗</a>
+          </p>
         </article>
 
         <article class="card">
           <p class="tag">C++ · Unreal Engine</p>
-          <h3>Unreal Engine Projects</h3>
+          <h3>UNREAL ENGINE</h3>
           <p>Gameplay programming in C++ — engines, tools, and game physics.</p>
         </article>
 
         <article class="card">
-          <p class="tag">Retro · Modding</p>
-          <h3>Retro Games &amp; Mod Maker</h3>
-          <p>Old retro games and custom mod making — exploring how classic games work under the hood.</p>
+          <p class="tag">Blender 3D · Retro Mods</p>
+          <h3>BLENDER 3D + MODS</h3>
+          <p>3D modeling and assets for games, plus retro games &amp; custom mods — how classic games work under the hood.</p>
         </article>
       </div>
-
-      <p class="skills-line">
-        <strong>Skills:</strong> game loops · physics &amp; collision · gameplay scripting ·
-        UI &amp; events · modding · tooling · Blender assets
-      </p>
     </section>
 
-    <!-- SKILLS -->
+    <!-- ===== SKILLS ===== -->
     <section class="section wrap" id="skills">
-      <h2><span class="accent-text">04 /</span> Skills</h2>
+      <h2><span class="accent-text">04 /</span> ARSENAL — SKILLS</h2>
 
-      <h3>Languages</h3>
-      <div class="tags">
-        <span class="pill red">Lua</span>
-        <span class="pill red">C++</span>
-        <span class="pill red">C for Embedded</span>
-        <span class="pill red">HTML</span>
-        <span class="pill red">CSS</span>
-        <span class="pill red">JS</span>
-        <span class="pill red">Python</span>
+      <div class="panel">
+        <h3>LANGUAGES</h3>
+        <div class="tags">
+          <span class="pill red">Lua</span><span class="pill red">C++</span>
+          <span class="pill red">C for Embedded</span><span class="pill red">HTML</span>
+          <span class="pill red">CSS</span><span class="pill red">JS</span>
+          <span class="pill red">Python</span><span class="pill red">8086 Assembly</span>
+        </div>
+
+        <h3>TOOLS &amp; HARDWARE</h3>
+        <div class="tags">
+          <span class="pill">ESP32</span><span class="pill">Arduino</span>
+          <span class="pill">Unreal Engine</span><span class="pill">Roblox Studio</span>
+          <span class="pill">Blender 3D</span><span class="pill">Git</span>
+          <span class="pill">Qt</span><span class="pill">Flask</span><span class="pill">Obsidian</span>
+        </div>
+
+        <h3>🐧 IT, LINUX, NETWORKS &amp; BASH — ONE ROOM</h3>
+        <p>
+          Arch Linux sysadmin (`pacman`/AUR, systemd, permissions, troubleshooting) · Networks &amp; IT
+          (TCP/IP, Cisco Packet Tracer, Wireshark) · Bash automation —
+          <a href="https://github.com/movdy2/movdy2/tree/main/scripts" target="_blank" rel="noopener">scripts toolkit ↗</a>
+        </p>
       </div>
-
-      <h3>Game Dev &amp; Embedded</h3>
-      <div class="tags">
-        <span class="pill">Roblox Studio</span>
-        <span class="pill">Unreal Engine</span>
-        <span class="pill">Blender</span>
-        <span class="pill">ESP32</span>
-        <span class="pill">Arduino</span>
-        <span class="pill">Proteus</span>
-        <span class="pill">Logisim</span>
-      </div>
-
-      <h3>Linux, IT &amp; Tools</h3>
-      <div class="tags">
-        <span class="pill">Arch Linux</span>
-        <span class="pill">Bash</span>
-        <span class="pill">Git</span>
-        <span class="pill">Cisco Packet Tracer</span>
-        <span class="pill">Wireshark</span>
-        <span class="pill">Qt</span>
-        <span class="pill">Flask</span>
-        <span class="pill">Obsidian</span>
-      </div>
-
-      <p class="skills-line">
-        🐧 <strong>Linux, IT &amp; Bash in one place:</strong> Arch Linux sysadmin, networking labs
-        &amp; troubleshooting, and Bash automation — my
-        <a href="https://github.com/movdy2/movdy2/tree/main/scripts" target="_blank" rel="noopener">scripts toolkit ↗</a>
-        (sysinfo · backup · dev-setup).
-      </p>
     </section>
 
-    <!-- CONTACT -->
+    <!-- ===== CONTACT ===== -->
     <section class="section wrap" id="contact">
-      <h2><span class="accent-text">05 /</span> Contact</h2>
-      <p>Find my code, games, and experiments on GitHub — Egypt / UAE 🌍</p>
-      <div class="hero-actions">
-        <a class="btn primary" href="https://github.com/movdy2" target="_blank" rel="noopener">GitHub ↗</a>
-        <a class="btn" href="#top">Back to top ↑</a>
+      <h2><span class="accent-text">05 /</span> INSERT COIN</h2>
+      <div class="panel center-panel">
+        <p>Find my code, games, and experiments on GitHub — Egypt 🇪🇬 / UAE 🇦🇪 🌍</p>
+        <p class="hero-actions">
+          <a class="btn primary" href="https://github.com/movdy2" target="_blank" rel="noopener">GITHUB ↗</a>
+          <a class="btn" href="#play">↑ BACK TO GAME</a>
+        </p>
       </div>
     </section>
 
@@ -195,8 +202,8 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span class="logo small">movdy<span>2</span></span>
-      <p>© <span id="year"></span> movdy2 · Built with GitHub Pages · Powered by Arch Linux 🐧</p>
+      <span class="logo small">MOVDY<span>2</span></span>
+      <p>© <span id="year"></span> movdy2 · 8-BIT WOLFENSTEIN PORTFOLIO · ARCH LINUX 🐧</p>
     </div>
   </footer>
 
