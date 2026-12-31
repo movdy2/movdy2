@@ -57,8 +57,8 @@ I build games, embedded systems (for fun!), and computational physics tools — 
 ![Retro Games](https://img.shields.io/badge/Retro_Games_%26_Mods-9B0000?style=for-the-badge&logo=retroarch&logoColor=white)
 
 - 🎮 **Roblox Studio (Lua)** — published Roblox games: gameplay systems, UI, events
-  - 👤 **Account:** [roblox.com/ar/users/981486857](https://www.roblox.com/ar/users/981486857/profile)
-  - 👥 **Group — Helal Studio:** [group page](https://www.roblox.com/ar/communities/32961154/helal-studio#!/about) · [share link](https://www.roblox.com/share/g/32961154)
+  - [![My Roblox Account](https://img.shields.io/badge/My_Roblox_Account-9B0000?style=for-the-badge&logo=roblox&logoColor=white)](https://www.roblox.com/ar/users/981486857/profile)
+  - [![Helal Studio Group](https://img.shields.io/badge/Helal_Studio_Group-9B0000?style=for-the-badge&logo=roblox&logoColor=white)](https://www.roblox.com/ar/communities/32961154/helal-studio#!/about) [![Helal Studio Share](https://img.shields.io/badge/Helal_Studio_Share-333333?style=for-the-badge&logo=roblox&logoColor=white)](https://www.roblox.com/share/g/32961154)
 - 🎯 **Unreal Engine (C++)** — gameplay programming
 - 🧊 **Blender 3D** — 3D models & game assets
 - 🕹️ **Retro games & mods** — custom mods, classic-game projects
@@ -66,6 +66,9 @@ I build games, embedded systems (for fun!), and computational physics tools — 
 ---
 
 ## <font color="#9B0000">🔬 Computational Physics</font>
+
+![Physics Optical Assistant](https://img.shields.io/badge/Physics_Optical_Assistant-9B0000?style=for-the-badge)
+![Sigmos](https://img.shields.io/badge/Sigmos-9B0000?style=for-the-badge)
 
 Full workflow on Linux (Arch) in **C++**: build → run → visualize → iterate.
 
@@ -75,6 +78,12 @@ Full workflow on Linux (Arch) in **C++**: build → run → visualize → iterat
 ---
 
 ## <font color="#9B0000">🐧 IT, Linux, Networks & Bash Scripting</font>
+
+![Arch Linux](https://img.shields.io/badge/Arch_Linux-1793D1?style=for-the-badge&logo=archlinux&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)
+![Bash](https://img.shields.io/badge/Bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white)
+![Cisco Packet Tracer](https://img.shields.io/badge/Cisco_Packet_Tracer-1BA0D7?style=for-the-badge&logo=cisco&logoColor=white)
+![Wireshark](https://img.shields.io/badge/Wireshark-1679A7?style=for-the-badge&logo=wireshark&logoColor=white)
 
 One place for everything systems:
 
@@ -87,6 +96,13 @@ One place for everything systems:
 ---
 
 ## <font color="#9B0000">🔌 Embedded & Computer Architecture</font>
+
+![Bakery Oven Controller](https://img.shields.io/badge/Bakery_Oven_Controller-9B0000?style=for-the-badge)
+![SAP-1 Computer](https://img.shields.io/badge/SAP-1_Computer-9B0000?style=for-the-badge)
+![ESP32](https://img.shields.io/badge/ESP32-000000?style=for-the-badge&logo=espressif&logoColor=white)
+![Arduino](https://img.shields.io/badge/Arduino-00979D?style=for-the-badge&logo=arduino&logoColor=white)
+![C for Embedded](https://img.shields.io/badge/C_for_Embedded-A8B9CC?style=for-the-badge&logo=c&logoColor=black)
+![8086 Assembly](https://img.shields.io/badge/8086_Assembly-4B4B4B?style=for-the-badge&logo=assembly&logoColor=white)
 
 Embedded for fun 🛠️ — from bakery ovens to building a computer from scratch.
 
