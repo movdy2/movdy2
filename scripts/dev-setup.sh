@@ -2,7 +2,7 @@
 #
 # dev-setup.sh — bootstrap a dev environment on Arch Linux
 # Usage: ./dev-setup.sh [--yes]
-# Installs: git, base-devel, python, nodejs, docker, tmux, neofetch
+# Installs: git, base-devel, python, nodejs, tmux, neofetch
 # Safe to re-run: pacman skips already-installed packages.
 
 set -euo pipefail
@@ -18,7 +18,7 @@ fi
 
 PACKAGES=(
     git base-devel python python-pip nodejs npm
-    docker tmux neofetch htop curl wget unzip
+    tmux neofetch htop curl wget unzip
 )
 
 echo "Packages to install:"
@@ -35,12 +35,9 @@ sudo pacman -Syu --noconfirm
 echo "Installing dev tools..."
 sudo pacman -S --needed --noconfirm "${PACKAGES[@]}"
 
-echo "Enabling Docker service..."
-sudo systemctl enable --now docker 2>/dev/null || echo "  (docker service: start manually with 'sudo systemctl start docker')"
 
 echo
 echo "Done! Installed versions:"
 git --version
 python --version
 node --version 2>/dev/null || true
-docker --version 2>/dev/null || true

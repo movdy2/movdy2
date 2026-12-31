@@ -9,7 +9,7 @@ Part of my [profile README](../README.md#-bash-scripting--code-programming).
 | :--- | :--- | :--- |
 | [`sysinfo.sh`](sysinfo.sh) | Prints a clean system report: OS, kernel, CPU, memory, disk, uptime. | `./sysinfo.sh` |
 | [`backup.sh`](backup.sh) | Timestamped `.tar.gz` backup of a directory, with automatic rotation (keeps newest N). | `./backup.sh <source_dir> [dest_dir] [keep_count]` |
-| [`dev-setup.sh`](dev-setup.sh) | One-command Arch Linux dev environment bootstrap (git, python, node, docker, tmux…). | `./dev-setup.sh [--yes]` |
+| [`dev-setup.sh`](dev-setup.sh) | One-command Arch Linux dev environment bootstrap (git, python, node, tmux…). | `./dev-setup.sh [--yes]` |
 
 ## Quick Start
 
