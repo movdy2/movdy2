@@ -423,15 +423,35 @@ modeBtn.addEventListener("click", function () {
 /* ============ Pac-Man mode ============ */
 var pac = { x: 8.5, y: 13.5, dirX: 0, dirY: -1, face: -Math.PI / 2 };
 var pacLives = 3;
-var dots = new Set();
+var dotGrid = new Uint8Array(MW * MH);
+var dotCount = 0;
+var pacWantX = 0, pacWantY = -1; /* buffered direction from keydown */
 function resetDots() {
-  dots.clear();
+  dotCount = 0;
   for (var y = 0; y < MH; y++) for (var x = 0; x < MW; x++) {
-    if (MAP[y].charAt(x) === "0") dots.add(x + "," + y);
+    var open = MAP[y].charAt(x) === "0";
+    dotGrid[y * MW + x] = open ? 1 : 0;
+    if (open) dotCount++;
   }
-  dots.delete("8,13"); /* spawn clear */
+  dotGrid[13 * MW + 8] = 0; /* spawn clear */
+  dotCount--;
 }
 resetDots();
+
+function eatDot(cx, cy) {
+  var idx = cy * MW + cx;
+  if (!dotGrid[idx]) return;
+  dotGrid[idx] = 0;
+  dotCount--;
+  score += 10;
+  hudScore.textContent = score;
+  if (dotCount === 0) {
+    score += 250; hudScore.textContent = score;
+    showToast("🏆 YOU WIN! +250");
+    blip(523, 1046, 0.2);
+    resetDots();
+  }
+}
 
 var ghosts = [
   { x: 5.5, y: 3.5, dirX: -1, dirY: 0, color: "#e02020" },
@@ -440,32 +460,32 @@ var ghosts = [
 ];
 function resetPacPositions() {
   pac.x = 8.5; pac.y = 13.5; pac.dirX = 0; pac.dirY = -1; pac.face = -Math.PI / 2;
+  pacWantX = 0; pacWantY = -1;
   ghosts[0].x = 5.5; ghosts[0].y = 3.5; ghosts[0].dirX = -1; ghosts[0].dirY = 0;
   ghosts[1].x = 10.5; ghosts[1].y = 11.5; ghosts[1].dirX = 1; ghosts[1].dirY = 0;
   ghosts[2].x = 7.5; ghosts[2].y = 7.5; ghosts[2].dirX = 0; ghosts[2].dirY = -1;
 }
 
+var bfsCache = { key: -1, dist: null };
 function bfsDistances(sx, sy) {
-  var dist = [];
-  var x, y;
-  for (y = 0; y < MH; y++) {
-    dist.push([]);
-    for (x = 0; x < MW; x++) dist[y].push(9999);
+  var key = sy * MW + sx;
+  if (bfsCache.key === key && bfsCache.dist) return bfsCache.dist;
+  var dist = new Int16Array(MW * MH).fill(9999);
+  var q = new Int16Array(MW * MH);
+  var head = 0, tail = 0, start = sy * MW + sx;
+  dist[start] = 0;
+  q[tail++] = start;
+  while (head < tail) {
+    var cur = q[head++];
+    var cx = cur % MW, cy = (cur / MW) | 0;
+    var nd = dist[cur] + 1, n;
+    if (cx + 1 < MW) { n = cur + 1; if (dist[n] === 9999 && openCell(cx + 1, cy)) { dist[n] = nd; q[tail++] = n; } }
+    if (cx > 0)      { n = cur - 1; if (dist[n] === 9999 && openCell(cx - 1, cy)) { dist[n] = nd; q[tail++] = n; } }
+    if (cy + 1 < MH) { n = cur + MW; if (dist[n] === 9999 && openCell(cx, cy + 1)) { dist[n] = nd; q[tail++] = n; } }
+    if (cy > 0)      { n = cur - MW; if (dist[n] === 9999 && openCell(cx, cy - 1)) { dist[n] = nd; q[tail++] = n; } }
   }
-  var q = [[sx, sy]];
-  dist[sy][sx] = 0;
-  while (q.length) {
-    var cur = q.shift();
-    var cx = cur[0], cy = cur[1];
-    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-    for (var i = 0; i < dirs.length; i++) {
-      var nx = cx + dirs[i][0], ny = cy + dirs[i][1];
-      if (openCell(nx, ny) && dist[ny][nx] === 9999) {
-        dist[ny][nx] = dist[cy][cx] + 1;
-        q.push([nx, ny]);
-      }
-    }
-  }
+  bfsCache.key = key;
+  bfsCache.dist = dist;
   return dist;
 }
 
@@ -473,7 +493,6 @@ function bfsDistances(sx, sy) {
 function stepEntity(e, wantX, wantY, speed, dt, isPlayer, onArrive) {
   var cx = Math.floor(e.x), cy = Math.floor(e.y);
   var centerX = cx + 0.5, centerY = cy + 0.5;
-  var distC = Math.hypot(centerX - e.x, centerY - e.y);
   var step = speed * dt;
 
   if (e.dirX === 0 && e.dirY === 0) {
@@ -483,7 +502,12 @@ function stepEntity(e, wantX, wantY, speed, dt, isPlayer, onArrive) {
     } else return;
   }
 
-  if (distC <= step + 0.001) {
+  /* signed distance to the tile center along the movement direction:
+     negative once past the center — only snap while still approaching it,
+     otherwise the entity oscillates around the center and stalls */
+  var along = (centerX - e.x) * e.dirX + (centerY - e.y) * e.dirY;
+
+  if (along >= -0.001 && along <= step + 0.001) {
     e.x = centerX; e.y = centerY;
     if (onArrive) onArrive(cx, cy);
     if (isPlayer) {
@@ -500,13 +524,14 @@ function stepEntity(e, wantX, wantY, speed, dt, isPlayer, onArrive) {
       if (opts.length) {
         var nonRev = opts.filter(function (d) { return !(d[0] === -e.dirX && d[1] === -e.dirY); });
         var pool = nonRev.length ? nonRev : opts;
-        pool.sort(function (a, b) { return dists[cy + a[1]][cx + a[0]] - dists[cy + b[1]][cx + b[0]]; });
+        pool.sort(function (a, b) { return dists[(cy + a[1]) * MW + cx + a[0]] - dists[(cy + b[1]) * MW + cx + b[0]]; });
         e.dirX = pool[0][0]; e.dirY = pool[0][1];
       }
     }
     if ((e.dirX || e.dirY) && openCell(cx + e.dirX, cy + e.dirY)) {
-      e.x += e.dirX * (step - distC);
-      e.y += e.dirY * (step - distC);
+      var leftover = step - Math.max(along, 0);
+      e.x += e.dirX * leftover;
+      e.y += e.dirY * leftover;
     }
   } else {
     e.x += e.dirX * step;
@@ -515,25 +540,30 @@ function stepEntity(e, wantX, wantY, speed, dt, isPlayer, onArrive) {
 }
 
 function updatePacman(dt) {
-  var wantX = 0, wantY = 0;
+  /* buffered direction (remembers quick taps) + live keys/touch override */
+  var wantX = pacWantX, wantY = pacWantY;
   if (keys["ArrowLeft"] || keys["KeyA"] || touch.left) { wantX = -1; wantY = 0; }
   if (keys["ArrowRight"] || keys["KeyD"] || touch.right) { wantX = 1; wantY = 0; }
   if (keys["ArrowUp"] || keys["KeyW"] || touch.forward) { wantX = 0; wantY = -1; }
   if (keys["ArrowDown"] || keys["KeyS"] || touch.fire) { wantX = 0; wantY = 1; }
 
-  stepEntity(pac, wantX, wantY, 3.2, dt, true, function (cx, cy) {
-    var k = cx + "," + cy;
-    if (dots.has(k)) {
-      dots.delete(k);
-      score += 10; hudScore.textContent = score;
-      if (dots.size === 0) {
-        score += 250; hudScore.textContent = score;
-        showToast("🏆 YOU WIN! +250");
-        blip(523, 1046, 0.2);
-        resetDots();
-      }
+  /* instant reverse — never wait for the next tile center */
+  if ((pac.dirX || pac.dirY) && (wantX || wantY) && wantX === -pac.dirX && wantY === -pac.dirY) {
+    pac.dirX = wantX; pac.dirY = wantY;
+  }
+  /* early turn: snap to the junction center and turn just before reaching it */
+  else if ((wantX || wantY) && (pac.dirX || pac.dirY) && !(wantX === pac.dirX && wantY === pac.dirY)) {
+    var pcx = Math.floor(pac.x), pcy = Math.floor(pac.y);
+    var dcx = pcx + 0.5, dcy = pcy + 0.5;
+    var remaining = (dcx - pac.x) * pac.dirX + (dcy - pac.y) * pac.dirY;
+    var crossOff = pac.dirX ? Math.abs(pac.y - dcy) : Math.abs(pac.x - dcx);
+    if (remaining >= -0.02 && remaining <= 0.3 && crossOff <= 0.3 && openCell(pcx + wantX, pcy + wantY)) {
+      pac.x = dcx; pac.y = dcy; pac.dirX = wantX; pac.dirY = wantY;
+      eatDot(pcx, pcy);
     }
-  });
+  }
+
+  stepEntity(pac, wantX, wantY, 3.2, dt, true, eatDot);
   if (pac.dirX || pac.dirY) pac.face = Math.atan2(pac.dirY, pac.dirX);
 
   for (var i = 0; i < ghosts.length; i++) {
@@ -584,13 +614,12 @@ function renderPacman(now) {
   ctx.strokeRect(ox, oy, s * MW, s * MH);
 
   ctx.fillStyle = "#ffb300";
-  dots.forEach(function (key) {
-    var parts = key.split(",");
-    var dx = Number(parts[0]), dy = Number(parts[1]);
+  for (var gy = 0; gy < MH; gy++) for (var gx = 0; gx < MW; gx++) {
+    if (!dotGrid[gy * MW + gx]) continue;
     ctx.beginPath();
-    ctx.arc(ox + (dx + 0.5) * s, oy + (dy + 0.5) * s, Math.max(2, s * 0.11), 0, Math.PI * 2);
+    ctx.arc(ox + (gx + 0.5) * s, oy + (gy + 0.5) * s, Math.max(2, s * 0.11), 0, Math.PI * 2);
     ctx.fill();
-  });
+  }
 
   /* ghosts */
   ghosts.forEach(function (g) {
@@ -805,8 +834,15 @@ window.addEventListener("keydown", function (e) {
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].indexOf(e.code) >= 0 && started) e.preventDefault();
   keys[e.code] = true;
   if (e.code === "KeyR" && gameMode === "wolf") reload();
+  if (gameMode === "pacman") {
+    if (e.code === "ArrowLeft" || e.code === "KeyA") { pacWantX = -1; pacWantY = 0; }
+    else if (e.code === "ArrowRight" || e.code === "KeyD") { pacWantX = 1; pacWantY = 0; }
+    else if (e.code === "ArrowUp" || e.code === "KeyW") { pacWantX = 0; pacWantY = -1; }
+    else if (e.code === "ArrowDown" || e.code === "KeyS") { pacWantX = 0; pacWantY = 1; }
+  }
 });
 window.addEventListener("keyup", function (e) { keys[e.code] = false; });
+window.addEventListener("blur", function () { for (var bk in keys) keys[bk] = false; });
 
 document.addEventListener("mousemove", function (e) {
   if (started && !invOpen && gameMode === "wolf" && document.pointerLockElement === canvas) {
