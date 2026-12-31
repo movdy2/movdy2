@@ -10,9 +10,10 @@
 
 # movdy2
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=IBM+Plex+Mono&weight=500&size=18&duration=2800&pause=900&color=FF3B3B&center=true&vCenter=true&width=680&lines=Computer+Science+Student;Linux+%26+Bash+Scripting;Computer+Architecture+%26+Embedded+Systems;IT+%26+Networking;Game+Dev+%26+Retro+Mod+Maker;I+use+Arch+Linux%2C+btw)](https://movdy2.github.io)
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=IBM+Plex+Mono&weight=500&size=18&duration=2800&pause=900&color=FF3B3B&center=true&vCenter=true&width=680&lines=Game+Dev+%7C+C%2B%2B+%26+Lua;Computational+Physics+on+Linux;Embedded+Systems+%28for+fun%29;Computer+Architecture+%26+IT;Linux+%26+Bash+Scripting;I+use+Arch+Linux%2C+btw)](https://movdy2.github.io)
 
 [![Portfolio](https://img.shields.io/badge/🌐_Portfolio-movdy2.github.io-ff3b3b?style=for-the-badge&logo=googlechrome&logoColor=white)](https://movdy2.github.io)
+[![Main Languages](https://img.shields.io/badge/⭐_Main_Languages-C++_&_Lua-ff3b3b?style=for-the-badge)](#-tech-stack)
 [![Arch Linux](https://img.shields.io/badge/Arch_Linux-I_use_Arch_btw-1793d1?style=for-the-badge&logo=archlinux&logoColor=white)](https://archlinux.org)
 [![Bash](https://img.shields.io/badge/Bash-Scripting-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white)](#-bash-scripting--code-programming)
 [![Location](https://img.shields.io/badge/📍_Location-Egypt_/_UAE-2c2c2e?style=for-the-badge&logo=googlemaps&logoColor=ff3b3b)](#)
@@ -25,7 +26,7 @@
 
 ### 📑 Table of Contents
 
-[About Me](#-about-me) · [What I Do](#-what-i-do) · [Tech Stack](#-tech-stack) · [🐧 Linux & Systems](#-linux--systems) · [💼 IT Experience](#-it-experience) · [🛠️ Bash Scripting](#-bash-scripting--code-programming) · [📊 System Metrics](#-system-metrics) · [📈 GitHub Stats](#-github-stats) · [🛠️ Featured Projects](#-featured-projects) · [🎯 Currently Learning](#-currently-learning) · [💡 Principles](#-principles) · [🇪🇬 العربية](#-نبذة-عني-بالعربية) · [📫 Connect](#-connect)
+[About Me](#-about-me) · [What I Do](#-what-i-do) · [Tech Stack](#-tech-stack) · [🐧 Linux & Systems](#-linux--systems) · [💼 IT Experience](#-it-experience) · [🛠️ Bash Scripting](#-bash-scripting--code-programming) · [🎮 Game Dev Experience](#-game-dev-experience) · [🔌 Embedded Systems](#-embedded-systems) · [🔬 Computational Physics](#-computational-physics) · [📊 System Metrics](#-system-metrics) · [📈 GitHub Stats](#-github-stats) · [🛠️ Featured Projects](#-featured-projects) · [🎯 Currently Learning](#-currently-learning) · [💡 Principles](#-principles) · [🇪🇬 العربية](#-نبذة-عني-بالعربية) · [📫 Connect](#-connect)
 
 </div>
 
@@ -35,7 +36,8 @@
 
 ## 👋 About Me
 
-Computer Science student passionate about **computer architecture**, **embedded systems**, **Linux & systems programming**, **IT & networking**, **game development**, **retro games & modding**, and **computational physics**.  
+I'm a **game dev** and Computer Science student. My **main languages are C++ and Lua** — C++ for engines, tools, and computational physics; Lua for Roblox game scripting. I work on a **computational physics workflow on Linux** (Arch Linux, btw 🐧), and I **run embedded systems for fun** — from bakery oven controllers to building an 8-bit computer from scratch.
+
 I daily-drive **Arch Linux**, build low-level projects from the transistor up, automate everything with **Bash**, and love understanding how everything works under the hood.
 
 🌐 **Website:** **[movdy2.github.io](https://movdy2.github.io)**
@@ -50,13 +52,13 @@ I daily-drive **Arch Linux**, build low-level projects from the transistor up, a
 
 | Area | What I Work On |
 | :--- | :--- |
-| 🖥️ **Computer Architecture** | CPU design, instruction decoding, 8-bit computers from scratch (SAP-1), x86 8086 emulation |
-| 🔌 **Embedded Systems** | ESP32, Arduino, C for microcontrollers, hardware-software integration |
+| 🎮 **Game Dev & Modding** | Roblox Studio (Lua), Unreal Engine (C++), retro games & custom mods — my main languages are **C++ & Lua** |
+| 🔬 **Computational Physics** | Optical physics simulations, Sigmos math & probability app — full workflow on Linux |
+| 🔌 **Embedded Systems** | Bakery oven temperature controller, SAP-1 8-bit computer, ESP32 — *for fun* 🛠️ |
+| 🖥️ **Computer Architecture** | CPU design, instruction decoding, 8-bit computers from scratch, x86 8086 emulation |
 | 🐧 **Linux & Systems** | Arch Linux daily driver, CLI workflows, system administration, troubleshooting |
 | 🛠️ **Bash Scripting** | Automation, dev-environment setup, backups, system monitoring scripts |
 | 🌐 **IT & Networking** | Network design & labs (Cisco Packet Tracer), troubleshooting, hardware support |
-| 🎮 **Game Dev & Modding** | Roblox Studio (Lua), Unreal Engine, retro games & custom mods |
-| 🔬 **Computational Physics** | Math tools, probability & chart apps, optical simulations |
 
 </div>
 
@@ -66,13 +68,16 @@ I daily-drive **Arch Linux**, build low-level projects from the transistor up, a
 
 ## ⚡ Tech Stack
 
-**— Languages & Scripting —**
+**— ⭐ Main Languages —**
 
-![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white)
+![C++](https://img.shields.io/badge/C++-Main-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white)
+![Lua](https://img.shields.io/badge/Lua-Main-2C2D72?style=for-the-badge&logo=lua&logoColor=white)
+
+**— Other Languages & Scripting —**
+
 ![C](https://img.shields.io/badge/C-A8B9CC?style=for-the-badge&logo=c&logoColor=black)
 ![Bash](https://img.shields.io/badge/Bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Lua](https://img.shields.io/badge/Lua-2C2D72?style=for-the-badge&logo=lua&logoColor=white)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![x86 ASM](https://img.shields.io/badge/x86_ASM_(8086)-4B4B4B?style=for-the-badge&logo=assembly&logoColor=white)
@@ -120,7 +125,7 @@ I daily-drive **Arch Linux**, build low-level projects from the transistor up, a
 
 ## 🐧 Linux & Systems
 
-I daily-drive **Arch Linux** (yes, btw 🐧) — not just as a user, but as someone who understands what's happening under the hood: package management, kernel modules, systemd services, permissions, networking, and the filesystem hierarchy.
+I daily-drive **Arch Linux** (yes, btw 🐧) — not just as a user, but as someone who understands what's happening under the hood: package management, kernel modules, systemd services, permissions, networking, and the filesystem hierarchy. My whole **computational physics & game dev workflow runs on Linux**.
 
 <div align="left">
 
@@ -174,9 +179,9 @@ Hands-on IT experience built through **coursework, labs, and self-directed proje
 | :--- | :--- |
 | 🎓 **CS Studies** | Computer architecture, embedded systems, networking & programming coursework |
 | 🐧 **Linux Journey** | Switched to Arch Linux as daily driver; learned CLI, Bash, systemd & system maintenance |
-| 🔌 **Embedded Projects** | ESP32 & Arduino builds, SAP-1 8-bit computer, 8086 emulator |
+| 🎮 **Game Dev** | Roblox Studio games (Lua), Unreal Engine (C++), retro modding |
+| 🔌 **Embedded Projects** | Bakery oven controller, SAP-1 8-bit computer, ESP32 builds, 8086 emulator |
 | 🌐 **Networking Labs** | Cisco Packet Tracer topologies, subnetting, troubleshooting exercises |
-| 🎮 **Game Dev** | Roblox Studio games (Lua), Unreal Engine exploration, retro modding |
 | 🔬 **Math & Physics Tools** | Sigmos (C++ probability app), Physics Optical Assistant |
 
 ---
@@ -228,6 +233,88 @@ chmod +x scripts/*.sh
 
 ---
 
+## 🎮 Game Dev Experience
+
+I'm a **game dev** — my two main languages are **C++** (engines, tools, physics) and **Lua** (Roblox scripting). I build games, mods, and retro projects, and I bring my **computational physics** mindset to game mechanics and simulations.
+
+| Platform / Engine | What I Do |
+| :--- | :--- |
+| 🟥 **Roblox Studio (Lua)** | Published Roblox games — game logic, events, UI, leaderboards, data handling in **Lua** |
+| 🔷 **Unreal Engine (C++)** | Gameplay programming in **C++**, Blueprints, learning engine internals |
+| 🕹️ **Retro Games & Mods** | Classic retro games, custom mods, ROM/modding workflows |
+| 🎨 **Blender** | 3D assets & models for game projects |
+
+**Game dev skills:**
+
+- ✅ Game loops, input handling, collision & physics
+- ✅ Scripting gameplay systems (Lua) & engine-level code (C++)
+- ✅ UI/HUD design and player experience
+- ✅ Asset pipeline: modeling → texturing → in-engine
+- ✅ Modding: understanding game internals to extend them
+- ✅ Physics-based mechanics — informed by my computational physics work
+
+> *My physics background makes me think about games differently: every jump, bounce, and simulation is just math I can model.*
+
+---
+
+## 🔌 Embedded Systems
+
+I **run embedded systems for fun** 🛠️ — real hardware, real control loops, and even a computer built from scratch. Embedded is where my C, architecture, and Linux skills meet the physical world.
+
+| Project | What It Is | Stack |
+| :--- | :--- | :--- |
+| 🥖 **[Bakery-Oven-Temperature-Controller](https://github.com/movdy2/Bakery-Oven-Temperature-Controller)** | Temperature controller for a bakery oven — sensor feedback, control logic, and a monitoring dashboard. Real-world embedded control. | Python · Flask |
+| 🖥️ **SAP-1 Computer** | Simple-As-Possible 8-bit computer built from scratch — registers, ALU, control unit, and machine code, from the transistor up. | C · Logisim |
+| 🔌 **ESP32 Project** | Embedded build on the ESP32 microcontroller — sensors, GPIO, and firmware in C. | C · ESP32 |
+| ⚙️ **8086 Emulator** | x86 8086 emulator to understand instruction decoding & CPU internals. | C++ · x86 ASM |
+
+**Embedded skills:**
+
+- ✅ C for microcontrollers (ESP32, Arduino)
+- ✅ Sensors, actuators & feedback control loops
+- ✅ Digital logic & computer design (Logisim, SAP-1)
+- ✅ Hardware-software integration & debugging
+- ✅ Proteus circuit simulation
+
+> *Embedded for fun: if it blinks, beeps, or heats up — I probably built it.*
+
+---
+
+## 🔬 Computational Physics
+
+My **computational physics workflow runs entirely on Linux** — writing, compiling, and visualizing simulations in **C++** on Arch Linux. Two main projects:
+
+| Project | What It Does | Stack |
+| :--- | :--- | :--- |
+| 🔭 **[Physics_Optical_Assistant](https://github.com/movdy2/Physics_Optical_Assistant)** | **Optical physics** tool — simulations and calculations for optics: lenses, light behavior, and optical systems. | C++ |
+| 📊 **[Sigmos](https://github.com/movdy2/Sigmos)** | **Math & probability** app — Normal / Binomial / Custom distributions, statistics, and ASCII/GUI charts. | C++ |
+
+**Computational physics skills:**
+
+- ✅ Numerical methods & scientific computing in C++
+- ✅ Optical physics: ray behavior, lenses, optical calculations
+- ✅ Probability & statistics: distributions, mean/variance, charting
+- ✅ Data visualization: ASCII & GUI charts
+- ✅ Linux workflow: build → run → visualize → iterate
+
+<div align="left">
+
+```text
+$ sigmos --chart --probability
+──────────────────────────────────────────────────
+  App           Sigmos (C++ Math Probability & Chart App)
+  Distribution  Normal / Binomial / Custom
+  Output        ASCII / GUI Charts
+
+  P(x)  ▁▂▃▅▇█▇▅▃▂▁
+        └─────────┘   μ ± σ
+──────────────────────────────────────────────────
+```
+
+</div>
+
+---
+
 <div align="center">
 
 ## 📊 System Metrics
@@ -241,21 +328,10 @@ $ neofetch --user movdy2
   Location      Egypt / UAE
   OS            Arch Linux x86_64 (btw)
   Shell         Bash
-  Focus         CS · Architecture · Embedded · Linux · IT
+  Main Langs    C++ · Lua
+  Focus         Game Dev · Physics · Embedded · Linux · IT
   Website       https://movdy2.github.io
-  Top Languages C++ · Python · C · Bash · Lua · HTML/CSS/JS
-──────────────────────────────────────────────────
-```
-
-```text
-$ sigmos --chart --probability
-──────────────────────────────────────────────────
-  App           Sigmos (C++ Math Probability & Chart App)
-  Distribution  Normal / Binomial / Custom
-  Output        ASCII / GUI Charts
-
-  P(x)  ▁▂▃▅▇█▇▅▃▂▁
-        └─────────┘   μ ± σ
+  Top Languages C++ · Lua · Python · C · Bash · HTML/CSS/JS
 ──────────────────────────────────────────────────
 ```
 
@@ -305,13 +381,14 @@ $ ./scripts/sysinfo.sh
 | :--- | :--- | :--- |
 | 🌐 **[Portfolio Website](https://movdy2.github.io)** | Personal GitHub Pages site — red & grey box theme, interactive 3D network background. | HTML · CSS · JS |
 | 🐧 **[Linux & Bash Scripts](scripts/)** | My Bash toolkit — system info, backup & dev-setup scripts for Arch Linux. | Bash · Linux |
-| 📊 **[Sigmos](https://github.com/movdy2/Sigmos)** | Math probability & chart application built in C++. | C++ |
-| 🔬 **[Physics_Optical_Assistant](https://github.com/movdy2/Physics_Optical_Assistant)** | Computational physics tool for optical simulations and calculations. | C++ |
-| 🥖 **[Bakery-Oven-Temperature-Controller](https://github.com/movdy2/Bakery-Oven-Temperature-Controller)** | Temperature controller system for a bakery oven. | Python · Flask |
-| 🎮 **Roblox Games** | Games built and published on Roblox using Lua and Roblox Studio. | Lua · Roblox Studio |
+| 🎮 **Roblox Games** | Games built and published on Roblox — gameplay systems, UI, and events in Lua. | Lua · Roblox Studio |
+| 🔷 **Unreal Engine Projects** | Gameplay programming in C++ with Unreal Engine. | C++ · Unreal Engine |
 | 🕹️ **Retro Games & Mods** | Old retro games and custom mod making. | Retro · Modding |
+| 📊 **[Sigmos](https://github.com/movdy2/Sigmos)** | Math probability & chart application — Normal/Binomial/Custom distributions with ASCII & GUI charts. | C++ |
+| 🔭 **[Physics_Optical_Assistant](https://github.com/movdy2/Physics_Optical_Assistant)** | Computational physics tool for optical physics simulations and calculations. | C++ |
+| 🥖 **[Bakery-Oven-Temperature-Controller](https://github.com/movdy2/Bakery-Oven-Temperature-Controller)** | Embedded temperature controller for a bakery oven — sensor feedback, control logic & monitoring dashboard. | Python · Flask |
+| 🖥️ **SAP-1 Computer** | Simple-As-Possible (SAP-1) 8-bit computer built from scratch — registers, ALU & control unit. | C · Logisim |
 | 🔌 **ESP32 Project** | Embedded systems project built on the ESP32 microcontroller. | C · ESP32 |
-| 🖥️ **SAP-1 Computer** | Simple-As-Possible (SAP-1) 8-bit computer built from scratch in C. | C · Logisim |
 | ⚙️ **8086 Emulator** | x86 8086 emulator built to understand instruction decoding & CPU internals. | C++ · x86 ASM |
 
 </div>
@@ -324,13 +401,14 @@ $ ./scripts/sysinfo.sh
 
 | Topic | Why |
 | :--- | :--- |
+| 🎮 **Unreal Engine C++ Gameplay** | Bigger, polished game projects with engine-level C++ |
+| 🔬 **Advanced Optical Physics** | Deeper simulations for Physics Optical Assistant |
 | 🐧 **Advanced Bash & Shell Scripting** | Better automation, error handling, and reusable script libraries |
 | 🌐 **Networking Deep Dive** | TCP/IP, DNS, firewalls, and Linux network administration |
 | 🔌 **Embedded Linux** | Running Linux on microcontrollers & single-board computers |
 | ⚙️ **Computer Architecture** | Pipelining, cache, and CPU design beyond the 8086 |
-| 🎮 **Unreal Engine** | C++ gameplay programming for bigger game projects |
 
-**2026 Goals:** 🚀 Ship a polished open-source project · 🐧 Master Linux sysadmin skills · 🌐 Earn a networking certification · 🎮 Release a complete game
+**2026 Goals:** 🚀 Ship a polished open-source project · 🎮 Release a complete game · 🐧 Master Linux sysadmin skills · 🌐 Earn a networking certification
 
 </div>
 
@@ -352,13 +430,15 @@ $ ./scripts/sysinfo.sh
 
 ## 🇪🇬 نبذة عني بالعربية
 
-طالب **علوم حاسب** مهتم بـ **معمارية الحاسوب**، **الأنظمة المدمجة (Embedded)**، **لينكس والبرمجة النصية Bash**، **تكنولوجيا المعلومات والشبكات (IT)**، **تطوير الألعاب**، **تعديل ألعاب الريترو**، و**الفيزياء الحسابية**.  
-أستخدم **Arch Linux** يوميًا، وأكتب سكربتات Bash لأتمتة كل شيء، وأحب بناء المشاريع منخفضة المستوى من الترانزستور للأعلى.
+أنا **مطوّر ألعاب (Game Dev)** وطالب **علوم حاسب**. لغتاي الأساسيتان هما **C++ و Lua** — C++ للمحركات والأدوات والفيزياء الحسابية، و Lua لبرمجة ألعاب Roblox. أعمل على **سير عمل الفيزياء الحسابية على لينكس** (Arch Linux)، وأشغّل **الأنظمة المدمجة للمتعة** — من وحدات تحكم أفران المخبز إلى بناء حاسوب 8-بت من الصفر.
 
-- 🌐 **الموقع الشخصي:** [movdy2.github.io](https://movdy2.github.io)
+- 🎮 **تطوير الألعاب:** Roblox Studio (Lua)، Unreal Engine (C++)، تعديل ألعاب الريترو
+- 🔬 **الفيزياء الحسابية:** فيزياء بصرية (Optical Physics) وتطبيق Sigmos للرياضيات والاحتمالات — كلها على لينكس
+- 🔌 **الأنظمة المدمجة:** وحدة تحكم حرارة فرن المخبز، حاسوب SAP-1، ESP32 — للمتعة!
 - 🐧 **نظام التشغيل:** Arch Linux (btw)
 - 🛠️ **البرمجة النصية:** Bash — أتمتة، نسخ احتياطي، وإعداد بيئات التطوير
 - 💼 **خبرة IT:** إدارة أنظمة لينكس، الشبكات (Cisco Packet Tracer)، واستكشاف الأعطال
+- 🌐 **الموقع الشخصي:** [movdy2.github.io](https://movdy2.github.io)
 - 🌍 **الموقع:** مصر / الإمارات
 - 🤝 **أدعم:** المصادر المفتوحة، الخصوصية، البرمجيات العربية والتعريب.
 
