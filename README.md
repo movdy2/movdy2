@@ -34,7 +34,9 @@ I build games, embedded systems, and computational physics tools on **Arch Linux
 ![C for Embedded](https://img.shields.io/badge/C_for_Embedded-A8B9CC?style=for-the-badge&logo=c&logoColor=black)
 ![8086 Assembly](https://img.shields.io/badge/8086_Assembly-4B4B4B?style=for-the-badge&logo=assembly&logoColor=white)
 
-**Tools**
+---
+
+## <font color="#9B0000">🛠️ Tools</font>
 
 ![ESP32](https://img.shields.io/badge/ESP32-000000?style=for-the-badge&logo=espressif&logoColor=white)
 ![Arduino](https://img.shields.io/badge/Arduino-00979D?style=for-the-badge&logo=arduino&logoColor=white)
@@ -51,7 +53,8 @@ I build games, embedded systems, and computational physics tools on **Arch Linux
   - 👤 **My Roblox account:** [roblox.com/ar/users/981486857](https://www.roblox.com/ar/users/981486857/profile)
   - 👥 **My Roblox group — Helal Studio:** [group page](https://www.roblox.com/ar/communities/32961154/helal-studio#!/about) · [share link](https://www.roblox.com/share/g/32961154)
 - 🎯 **Unreal Engine (C++)** — gameplay programming in C++
-- 🕹️ **Retro games & mods** — custom mods and classic-game projects, plus Blender assets
+- 🧊 **Blender 3D** — 3D modeling and assets for games
+- 🕹️ **Retro games & mods** — custom mods and classic-game projects
 
 **Skills:** game loops · physics & collision · gameplay scripting · UI & events · modding
 
