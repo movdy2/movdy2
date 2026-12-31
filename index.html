@@ -17,6 +17,7 @@
     <canvas id="game" width="640" height="360" tabindex="0" aria-label="Playable full-screen Wolfenstein portfolio maze with Pac-Man mode. WASD move, drag mouse to look, click or space to shoot, walk into rooms and pickups to see projects."></canvas>
 
     <div class="scanlines" aria-hidden="true"></div>
+    <div id="damageFlash" aria-hidden="true"></div>
     <div class="crosshair" aria-hidden="true">+</div>
     <div class="muzzle" id="muzzle" aria-hidden="true"></div>
     <div class="hitmarker" id="hitmarker" aria-hidden="true">HIT!</div>
@@ -34,7 +35,8 @@
     </header>
 
     <div class="hud hud-tl">
-      <span>HP <b>100%</b></span>
+      <div class="face-box"><canvas id="faceCanvas" width="48" height="56" aria-label="Doom-style face that reacts to gameplay"></canvas></div>
+      <span>HP <b id="hudHp">100%</b></span>
       <span><b id="hudAmmoLabel">AMMO</b> <b id="hudAmmo">30</b></span>
       <span>SCORE <b id="hudScore">0</b></span>
       <span>FILES <b id="hudFiles">0/12</b></span>
@@ -118,6 +120,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>
