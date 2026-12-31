@@ -51,6 +51,11 @@ I build games, embedded systems (for fun!), and computational physics tools — 
 
 ## <font color="#9B0000">🎮 Game Dev</font>
 
+![Roblox Studio](https://img.shields.io/badge/Roblox_Studio-00A2FF?style=for-the-badge&logo=roblox&logoColor=white)
+![Unreal Engine](https://img.shields.io/badge/Unreal_Engine-0E1128?style=for-the-badge&logo=unrealengine&logoColor=white)
+![Blender 3D](https://img.shields.io/badge/Blender_3D-F5792A?style=for-the-badge&logo=blender&logoColor=white)
+![Retro Games](https://img.shields.io/badge/Retro_Games_%26_Mods-9B0000?style=for-the-badge&logo=retroarch&logoColor=white)
+
 - 🎮 **Roblox Studio (Lua)** — published Roblox games: gameplay systems, UI, events
   - 👤 **Account:** [roblox.com/ar/users/981486857](https://www.roblox.com/ar/users/981486857/profile)
   - 👥 **Group — Helal Studio:** [group page](https://www.roblox.com/ar/communities/32961154/helal-studio#!/about) · [share link](https://www.roblox.com/share/g/32961154)
