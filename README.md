@@ -4,9 +4,9 @@
 
 <p><font color="#9B0000">Game Dev · Embedded Systems · Computational Physics</font></p>
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=16&pause=1200&color=9B0000&center=true&vCenter=true&width=650&lines=Game+Dev+%7C+C%2B%2B+%26+Lua;Computational+Physics+on+Linux;Embedded+Systems+%28for+fun%29;I+use+Arch+Linux%2C+btw)](https://github.com/movdy2/movdy2/tree/main/docs)
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=16&pause=1200&color=9B0000&center=true&vCenter=true&width=650&lines=Game+Dev+%7C+C%2B%2B+%26+Lua;Computational+Physics+on+Linux;Embedded+Systems+%28for+fun%29;I+use+Arch+Linux%2C+btw)](https://github.com/movdy2/movdy2/tree/gh-pages)
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-in_this_repo-9B0000?style=for-the-badge&logo=firefox&logoColor=white)](https://github.com/movdy2/movdy2/tree/main/docs)
+[![Portfolio](https://img.shields.io/badge/Portfolio-in_this_repo-9B0000?style=for-the-badge&logo=firefox&logoColor=white)](https://github.com/movdy2/movdy2/tree/gh-pages)
 [![GitHub](https://img.shields.io/badge/GitHub-movdy2-9B0000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/movdy2)
 
 </div>
@@ -69,7 +69,7 @@ My toolkit is in [`scripts/`](scripts/): [`sysinfo.sh`](scripts/sysinfo.sh) · [
 
 ## <font color="#9B0000">🚀 Projects</font>
 
-- 💼 **Portfolio (in this repo → [`docs/`](docs/))** — simple dark-red single-page site: projects, 🎮 Roblox game dev, and skills
+- 💼 **Portfolio (on the [`gh-pages`](https://github.com/movdy2/movdy2/tree/gh-pages) branch of this repo)** — simple dark-red single-page site: projects, 🎮 Roblox game dev, and skills
 
 - 🔭 **[Physics_Optical_Assistant](https://github.com/movdy2/Physics_Optical_Assistant)** — optical physics simulations & calculations (C++)
 - 📊 **[Sigmos](https://github.com/movdy2/Sigmos)** — math & probability app: Normal / Binomial / Custom distributions, ASCII & GUI charts (C++)
