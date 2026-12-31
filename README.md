@@ -21,7 +21,7 @@
 ║  $ whoami                                             ║
 ║                                                       ║
 ║  > Game dev & Computer Science student                ║
-║  > Main languages: C++ & Lua                          ║
+║  > Languages: Lua, C++, C, HTML, CSS, JS, Python      ║
 ║  > Computational physics workflow on Linux (Arch)     ║
 ║  > Embedded systems for fun — bakery oven controller  ║
 ║    to SAP-1, an 8-bit computer built from scratch     ║
@@ -34,16 +34,14 @@
 
 <h2 align="center"><font color="#9B0000">⚡ Tech Stack</font></h2>
 
-<h4 align="center">— Main Languages —</h4>
-<p align="center">
-  <img src="https://img.shields.io/badge/C%2B%2B-9B0000?style=for-the-badge&logo=c%2B%2B&logoColor=white" alt="C++"/>
-  <img src="https://img.shields.io/badge/Lua-9B0000?style=for-the-badge&logo=lua&logoColor=white" alt="Lua"/>
-</p>
-
 <h4 align="center">— Languages —</h4>
 <p align="center">
-  <img src="https://img.shields.io/badge/C-A8B9CC?style=for-the-badge&logo=c&logoColor=black" alt="C"/>
-  <img src="https://img.shields.io/badge/Bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white" alt="Bash"/>
+  <img src="https://img.shields.io/badge/Lua-9B0000?style=for-the-badge&logo=lua&logoColor=white" alt="Lua"/>
+  <img src="https://img.shields.io/badge/C%2B%2B-9B0000?style=for-the-badge&logo=c%2B%2B&logoColor=white" alt="C++"/>
+  <img src="https://img.shields.io/badge/C_for_Embedded-A8B9CC?style=for-the-badge&logo=c&logoColor=black" alt="C for Embedded"/>
+  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML"/>
+  <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS"/>
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript"/>
   <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>
 </p>
 
@@ -58,6 +56,7 @@
 
 <h4 align="center">— Linux, IT & Tools —</h4>
 <p align="center">
+  <img src="https://img.shields.io/badge/Bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white" alt="Bash"/>
   <img src="https://img.shields.io/badge/Arch_Linux-1793D1?style=for-the-badge&logo=archlinux&logoColor=white" alt="Arch Linux"/>
   <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"/>
   <img src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white" alt="Git"/>
