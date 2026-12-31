@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>movdy2 — 8-Bit Wolfenstein Portfolio</title>
-  <meta name="description" content="movdy2: a full-screen 8-bit Wolfenstein 3D portfolio game — explore rooms for game dev (Roblox Lua, Unreal C++), computational physics, embedded & computer architecture, Linux/IT/Bash." />
+  <meta name="description" content="movdy2: a full-screen 8-bit Wolfenstein 3D portfolio game with a Pac-Man mode — rooms for game dev (Roblox Lua, Unreal C++), computational physics, embedded & computer architecture, languages, tools, and Linux/IT/Bash." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23121214'/><text x='50' y='70' font-size='54' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%239B0000'>m2</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
@@ -14,7 +14,7 @@
 
   <div class="game-shell" id="gameShell">
 
-    <canvas id="game" width="640" height="360" tabindex="0" aria-label="Playable full-screen Wolfenstein style portfolio maze. WASD move, drag mouse to look, click or space to shoot, walk into rooms and pickups to see projects."></canvas>
+    <canvas id="game" width="640" height="360" tabindex="0" aria-label="Playable full-screen Wolfenstein portfolio maze with Pac-Man mode. WASD move, drag mouse to look, click or space to shoot, walk into rooms and pickups to see projects."></canvas>
 
     <div class="scanlines" aria-hidden="true"></div>
     <div class="crosshair" aria-hidden="true">+</div>
@@ -26,6 +26,7 @@
       <a class="logo" href="#top">MOVDY<span>2</span></a>
       <span class="topbar-flags" title="Egypt / UAE">🇪🇬 · 🇦🇪</span>
       <nav class="top-actions" aria-label="Quick actions">
+        <button class="mini-btn" id="modeBtn" type="button">🕹 PAC-MAN</button>
         <button class="mini-btn" id="inventoryBtn" type="button">🎒 INVENTORY [I]</button>
         <a class="mini-btn" href="https://github.com/movdy2" target="_blank" rel="noopener">GitHub ↗</a>
       </nav>
@@ -33,9 +34,9 @@
 
     <div class="hud hud-tl">
       <span>HP <b>100%</b></span>
-      <span>AMMO <b id="hudAmmo">30</b></span>
+      <span><b id="hudAmmoLabel">AMMO</b> <b id="hudAmmo">30</b></span>
       <span>SCORE <b id="hudScore">0</b></span>
-      <span>FILES <b id="hudFiles">0/7</b></span>
+      <span>FILES <b id="hudFiles">0/12</b></span>
     </div>
 
     <div class="map-widget">
@@ -61,7 +62,7 @@
 
     <!-- Sector info panel: content changes by the room you walk into -->
     <section class="info-panel" id="infoPanel" aria-live="polite">
-      <h2 id="panelTitle">ARCH LINUX HQ</h2>
+      <h2 id="panelTitle">🐧 ARCH LINUX HQ</h2>
       <div id="panelBody">
         <p>📍 Egypt 🇪🇬 · UAE 🇦🇪 — game dev &amp; CS student. Walk into the other rooms to load their files.</p>
         <p><b>Languages:</b> Lua · C++ · C for Embedded · HTML · CSS · JS · Python · 8086 Assembly</p>
@@ -73,7 +74,7 @@
 
     <div class="start-overlay" id="startOverlay">
       <p class="start-title">▶ MOVDY2_3D</p>
-      <p class="start-sub">THE GAME IS THE PORTFOLIO — walk into rooms, collect project files, shoot barrels.</p>
+      <p class="start-sub">THE GAME IS THE PORTFOLIO — one room per topic, project files to collect, plus a Pac-Man mode (top-right button).</p>
       <p class="controls-help">WASD move · Drag / ← → look · Click / SPACE shoot · R reload · I inventory</p>
       <button class="btn primary" id="startBtn" type="button">CLICK TO PLAY</button>
     </div>
@@ -88,7 +89,8 @@
         <button class="mini-btn" id="inventoryClose" type="button">✖ CLOSE</button>
       </div>
 
-      <h3>⚡ LANGUAGES</h3>
+      <h3>⚡ LANGUAGES — 8-BIT ICONS</h3>
+      <div class="pixel-row" id="pixelRow"></div>
       <p>Lua · C++ · C for Embedded · HTML · CSS · JS · Python · 8086 Assembly</p>
 
       <h3>🛠️ TOOLS</h3>

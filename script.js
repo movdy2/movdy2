@@ -1,8 +1,6 @@
 "use strict";
 
-/* ============ footer-less fullscreen game ============ */
-document.getElementById("year") && (document.getElementById("year").textContent = new Date().getFullYear());
-
+/* ============ fullscreen game shell ============ */
 var canvas = document.getElementById("game");
 var ctx = canvas.getContext("2d");
 var shell = document.getElementById("gameShell");
@@ -14,6 +12,7 @@ var mctx = mini.getContext("2d");
 mctx.imageSmoothingEnabled = false;
 
 var hudAmmo = document.getElementById("hudAmmo");
+var hudAmmoLabel = document.getElementById("hudAmmoLabel");
 var hudScore = document.getElementById("hudScore");
 var hudFiles = document.getElementById("hudFiles");
 var hudSector = document.getElementById("hudSector");
@@ -25,7 +24,6 @@ var panelTitle = document.getElementById("panelTitle");
 var panelBody = document.getElementById("panelBody");
 var inventory = document.getElementById("inventory");
 
-/* Resize backing store to window aspect (chunky pixels via CSS upscale) */
 function resize() {
   var iw = window.innerWidth, ih = window.innerHeight;
   var h = Math.max(240, Math.min(600, Math.floor(ih / 2)));
@@ -40,23 +38,23 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
-/* ============ map (1=brick 2=tech 3=lab hazard 4=server) ============ */
+/* ============ 6-room map (1=brick 2=tech 3=lab 4=server) ============ */
 var MAP = [
   "1111111111111111",
-  "1000000110000001",
-  "1011100101110101",
-  "1000100000100001",
-  "1000102220100001",
-  "1000002000001001",
-  "1110110000111001",
-  "1000100003300001",
-  "1000100003300001",
-  "1000004000001101",
-  "1011104011100001",
-  "1000100000100001",
-  "1000110000111001",
-  "1000000000100001",
-  "1000000000000001",
+  "1000010000100001",
+  "1000010000100001",
+  "1022000330000401",
+  "1020010000104401",
+  "1000010000100001",
+  "1000010000100001",
+  "1101111011110111",
+  "1000010000100001",
+  "1000010000100001",
+  "1040010010100201",
+  "1004000100002001",
+  "1000010000100001",
+  "1000010000100001",
+  "1000010000100001",
   "1111111111111111"
 ];
 var MW = MAP[0].length, MH = MAP.length;
@@ -66,8 +64,9 @@ function cellAt(x, y) {
   var c = MAP[y].charAt(x);
   return c === "0" ? 0 : parseInt(c, 10);
 }
+function openCell(x, y) { return cellAt(x, y) === 0; }
 
-/* ============ procedural 8-bit textures ============ */
+/* ============ procedural 8-bit wall textures ============ */
 function makeTex(paint) {
   var c = document.createElement("canvas");
   c.width = c.height = 64;
@@ -144,47 +143,115 @@ function makePickupTex(letter, bg) {
     g.fillStyle = bg; g.fillRect(10, 10, 44, 44);
     g.strokeStyle = "#d8b25c"; g.lineWidth = 4; g.strokeRect(10, 10, 44, 44);
     g.fillStyle = "#ffffff";
-    g.font = "bold 34px monospace"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = "bold " + (letter.length > 1 ? 26 : 34) + "px monospace";
+    g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText(letter, 32, 34);
     g.fillStyle = "#d8b25c";
     g.fillRect(14, 14, 4, 4); g.fillRect(46, 14, 4, 4); g.fillRect(14, 46, 4, 4); g.fillRect(46, 46, 4, 4);
   });
 }
 
+/* ============ 5x7 pixel font (for 8-bit skill icons) ============ */
+var FONT5 = {
+  "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+  "C": [".####", "#....", "#....", "#....", "#....", "#....", ".####"],
+  "H": ["#...#", "#...#", "#####", "#...#", "#...#", "#...#", "#...#"],
+  "J": ["..###", "....#", "....#", "....#", "....#", "#...#", ".###."],
+  "L": ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+  "M": ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
+  "N": ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
+  "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+  "P": ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+  "S": [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+  "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+  "U": ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+  "Y": ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
+  "0": [".###.", "#..##", "#.#.#", "##..#", "#...#", "#...#", ".###."],
+  "6": [".###.", "#....", "#....", "####.", "#...#", "#...#", ".###."],
+  "8": [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
+  "+": [".....", "..#..", "..#..", ".###.", "..#..", "..#..", "....."]
+};
+function makePixelTile(label, bg, fg) {
+  var scale = 3, pad = 9;
+  var units = label.length * 6 - 1;
+  var c = document.createElement("canvas");
+  c.width = units * scale + pad * 2;
+  c.height = 7 * scale + pad * 2;
+  var g = c.getContext("2d");
+  g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = "#000000";
+  g.fillRect(0, 0, c.width, 3); g.fillRect(0, c.height - 3, c.width, 3);
+  g.fillRect(0, 0, 3, c.height); g.fillRect(c.width - 3, 0, 3, c.height);
+  g.fillStyle = fg || "#ffffff";
+  for (var i = 0; i < label.length; i++) {
+    var pat = FONT5[label.charAt(i)];
+    if (!pat) continue;
+    for (var r = 0; r < 7; r++) {
+      for (var col = 0; col < 5; col++) {
+        if (pat[r].charAt(col) === "#") {
+          g.fillRect(pad + (i * 6 + col) * scale, pad + r * scale, scale, scale);
+        }
+      }
+    }
+  }
+  return c;
+}
+function buildPixelTiles() {
+  var row = document.getElementById("pixelRow");
+  if (!row) return;
+  var tiles = [
+    { text: "C++", bg: "#9B0000", cap: "C++", big: true },
+    { text: "LUA", bg: "#2C2D72", cap: "Lua" },
+    { text: "PYTHON", bg: "#3776AB", cap: "Python" },
+    { text: "HTML", bg: "#E34F26", cap: "HTML" },
+    { text: "CSS", bg: "#1572B6", cap: "CSS" },
+    { text: "JS", bg: "#F7DF1E", cap: "JS", fg: "#111111" },
+    { text: "C", bg: "#A8B9CC", cap: "C for Embedded", fg: "#111111" },
+    { text: "8086", bg: "#4B4B4B", cap: "8086 Assembly" }
+  ];
+  tiles.forEach(function (t) {
+    var div = document.createElement("div");
+    div.className = "pixel-tile" + (t.big ? " big" : "");
+    div.appendChild(makePixelTile(t.text, t.bg, t.fg));
+    var cap = document.createElement("span");
+    cap.textContent = t.cap;
+    div.appendChild(cap);
+    row.appendChild(div);
+  });
+}
+buildPixelTiles();
+
 /* ============ player / state ============ */
 var player = { x: 8.5, y: 13.5, dirX: 0, dirY: -1, planeX: 0.66, planeY: 0 };
 var keys = {}, touch = {};
 var started = false, invOpen = false;
+var gameMode = "wolf"; /* wolf | pacman */
 var ammo = 30, score = 0, filesFound = 0, centerDist = 99, lastShot = 0;
 
 var barrels = [
-  { x: 3.5, y: 3.5, alive: true, tex: BARREL },
-  { x: 12.5, y: 4.5, alive: true, tex: BARREL },
-  { x: 2.5, y: 11.5, alive: true, tex: BARREL },
-  { x: 8.5, y: 12.5, alive: true, tex: BARREL },
-  { x: 13.5, y: 12.5, alive: true, tex: BARREL }
+  { x: 5.5, y: 3.5, alive: true, tex: BARREL },
+  { x: 10.5, y: 11.5, alive: true, tex: BARREL },
+  { x: 7.5, y: 7.5, alive: true, tex: BARREL },
+  { x: 12.5, y: 7.5, alive: true, tex: BARREL }
 ];
 
 var pickups = [
-  { x: 2.5, y: 5.5, name: "ROBLOX FILE", tex: makePickupTex("R", "#9B0000"), taken: false },
-  { x: 6.5, y: 1.5, name: "UNREAL FILE", tex: makePickupTex("U", "#33415c"), taken: false },
-  { x: 12.5, y: 2.5, name: "SIGMOS FILE", tex: makePickupTex("S", "#8a6d00"), taken: false },
-  { x: 9.5, y: 5.5, name: "OPTICAL FILE", tex: makePickupTex("O", "#1d5c4d"), taken: false },
+  { x: 2.5, y: 2.5, name: "ROBLOX FILE", tex: makePickupTex("R", "#9B0000"), taken: false },
+  { x: 3.5, y: 5.5, name: "UNREAL FILE", tex: makePickupTex("U", "#33415c"), taken: false },
+  { x: 7.5, y: 2.5, name: "OPTICAL FILE", tex: makePickupTex("O", "#1d5c4d"), taken: false },
+  { x: 8.5, y: 5.5, name: "SIGMOS FILE", tex: makePickupTex("S", "#8a6d00"), taken: false },
+  { x: 12.5, y: 2.5, name: "CPP FILE", tex: makePickupTex("C+", "#9B0000"), taken: false },
+  { x: 13.5, y: 5.5, name: "PYTHON FILE", tex: makePickupTex("P", "#3776AB"), taken: false },
   { x: 2.5, y: 9.5, name: "BAKERY FILE", tex: makePickupTex("B", "#8a4d1f"), taken: false },
-  { x: 2.5, y: 12.5, name: "SAP-1 FILE", tex: makePickupTex("8", "#5c2a72"), taken: false },
-  { x: 14.5, y: 9.5, name: "SCRIPTS FILE", tex: makePickupTex(">", "#1d5c2a"), taken: false }
+  { x: 3.5, y: 12.5, name: "SAP-1 FILE", tex: makePickupTex("8", "#5c2a72"), taken: false },
+  { x: 8.5, y: 9.5, name: "SCRIPTS FILE", tex: makePickupTex(">", "#1d5c2a"), taken: false },
+  { x: 6.5, y: 11.5, name: "LINUX FILE", tex: makePickupTex("L", "#44444d"), taken: false },
+  { x: 12.5, y: 9.5, name: "ESP32 FILE", tex: makePickupTex("E", "#333333"), taken: false },
+  { x: 13.5, y: 12.5, name: "TOOLS FILE", tex: makePickupTex("G", "#9B0000"), taken: false }
 ];
 
-/* ============ sector panels (the rooms ARE the portfolio) ============ */
+/* ============ sector panels (rooms = topics) ============ */
 var PANELS = {
-  HQ: {
-    title: "🐧 ARCH LINUX HQ",
-    body: "<p>📍 Egypt 🇪🇬 · UAE 🇦🇪 — game dev &amp; CS student. Walk into the other rooms to load their files.</p>" +
-      "<p><b>Languages:</b> Lua · C++ · C for Embedded · HTML · CSS · JS · Python · 8086 Assembly</p>" +
-      "<p><b>Tools:</b> ESP32 · Arduino · Obsidian · Flask · Git · Qt</p>" +
-      "<p>🐧 <b>IT, Linux, Networks &amp; Bash Scripting</b> — Arch sysadmin, Cisco/Wireshark networking, Bash automation: " +
-      "<a href=\"https://github.com/movdy2/movdy2/tree/main/scripts\" target=\"_blank\" rel=\"noopener\">scripts toolkit ↗</a></p>"
-  },
   GAME: {
     title: "🎮 GAME DEV LAB",
     body: "<p>🎮 <b>Roblox Games (Lua, Roblox Studio)</b> — gameplay systems, UI, events.</p>" +
@@ -197,22 +264,36 @@ var PANELS = {
     body: "<p>🔭 <b>Physics Optical Assistant</b> — optical physics simulations &amp; calculations: lenses, light behavior, optical systems (C++ on Linux).</p>" +
       "<p>📊 <b><a href=\"https://github.com/movdy2/Sigmos\" target=\"_blank\" rel=\"noopener\">Sigmos ↗</a></b> — math &amp; probability: Normal / Binomial / Custom distributions, ASCII/GUI charts.</p>"
   },
+  LANG: {
+    title: "⚡ LANGUAGES VAULT",
+    body: "<p><b>C++</b> · <b>Lua</b> · <b>Python</b> · <b>HTML</b> · <b>CSS</b> · <b>JS</b> · <b>C for Embedded</b> · <b>8086 Assembly</b></p>" +
+      "<p>🎒 Press <b>I</b> to see every language as an <b>8-bit pixel icon</b> in your Inventory.</p>"
+  },
   EMBEDDED: {
     title: "🔌 EMBEDDED BAY",
     body: "<p>🥖 <b><a href=\"https://github.com/movdy2/Bakery-Oven-Temperature-Controller\" target=\"_blank\" rel=\"noopener\">Bakery Oven Temperature Controller ↗</a></b> — sensor feedback, control logic, dashboard.</p>" +
       "<p>🖥️ <b>SAP-1 Computer</b> — 8-bit computer built from scratch · ⚙️ <b>8086 Emulator</b> (8086 Assembly) · 🔌 ESP32 / Arduino in C for Embedded</p>"
+  },
+  HQ: {
+    title: "🐧 ARCH LINUX HQ",
+    body: "<p>📍 Egypt 🇪🇬 · UAE 🇦🇪 — game dev &amp; CS student. Walk into the other rooms to load their files.</p>" +
+      "<p>🐧 <b>IT, Linux, Networks &amp; Bash Scripting</b> — Arch sysadmin, Cisco/Wireshark networking, Bash automation: " +
+      "<a href=\"https://github.com/movdy2/movdy2/tree/main/scripts\" target=\"_blank\" rel=\"noopener\">scripts toolkit ↗</a></p>"
+  },
+  TOOLS: {
+    title: "🛠️ TOOLS ARMORY",
+    body: "<p><b>ESP32</b> · <b>Arduino</b> · <b>Obsidian</b> · <b>Flask</b> · <b>Git</b> · <b>Qt</b></p>" +
+      "<p>Hardware, dev tools, and notes — everything needed to build the rooms around you.</p>"
   }
 };
 var lastSectorKey = "";
-function sectorKey() {
-  var west = player.x < MW / 2, north = player.y < MH / 2;
-  if (north && west) return "GAME";
-  if (north) return "PHYSICS";
-  if (west) return "EMBEDDED";
-  return "HQ";
+function sectorKeyFrom(x, y) {
+  var col = x < 5.5 ? 0 : x < 10.5 ? 1 : 2;
+  var row = y < 7.5 ? 0 : 1;
+  return [["GAME", "PHYSICS", "LANG"], ["EMBEDDED", "HQ", "TOOLS"]][row][col];
 }
-function updatePanel() {
-  var k = sectorKey();
+function updatePanelFor(x, y) {
+  var k = sectorKeyFrom(x, y);
   if (k === lastSectorKey) return;
   lastSectorKey = k;
   panelTitle.textContent = PANELS[k].title;
@@ -260,7 +341,7 @@ function reload() { ammo = 30; hudAmmo.textContent = ammo; blip(330, 660, 0.1); 
 
 function shoot() {
   var now = performance.now();
-  if (!started || invOpen || now - lastShot < 180) return;
+  if (!started || invOpen || gameMode !== "wolf" || now - lastShot < 180) return;
   lastShot = now;
   if (ammo <= 0) { reload(); return; }
   ammo--; hudAmmo.textContent = ammo;
@@ -317,75 +398,238 @@ function setInventory(open) {
 document.getElementById("inventoryBtn").addEventListener("click", function () { setInventory(!invOpen); });
 document.getElementById("inventoryClose").addEventListener("click", function () { setInventory(false); });
 
-/* ============ input ============ */
-function startGame() {
-  if (started) return;
-  started = true;
-  overlay.classList.add("hidden");
+/* ============ mode switch: Wolfenstein <-> Pac-Man ============ */
+var modeBtn = document.getElementById("modeBtn");
+function setGameMode(m) {
+  gameMode = m;
+  shell.classList.toggle("pacman-mode", m === "pacman");
+  modeBtn.textContent = m === "pacman" ? "🔫 WOLFENSTEIN" : "🕹 PAC-MAN";
+  hudAmmoLabel.textContent = m === "pacman" ? "LIVES" : "AMMO";
+  hudAmmo.textContent = m === "pacman" ? pacLives : ammo;
+  var fireBtn = document.querySelector('[data-touch="fire"]');
+  if (fireBtn) fireBtn.textContent = m === "pacman" ? "▼" : "🔥";
+  if (m === "pacman") {
+    if (document.pointerLockElement) document.exitPointerLock();
+    showToast("🕹 PAC-MAN MODE");
+    updatePanelFor(pac.x, pac.y);
+  } else {
+    showToast("🔫 WOLFENSTEIN MODE");
+    updatePanelFor(player.x, player.y);
+  }
   canvas.focus();
-  /* fullscreen first, then pointer lock (both best-effort) */
-  try {
-    var fs = shell.requestFullscreen && shell.requestFullscreen();
-    if (fs && fs.then) fs.then(lockPointer).catch(lockPointer);
-    else lockPointer();
-  } catch (e) { lockPointer(); }
-  function lockPointer() {
-    try {
-      var p = canvas.requestPointerLock && canvas.requestPointerLock();
-      if (p && p.catch) p.catch(function () { /* drag-look fallback */ });
-    } catch (e) { /* drag-look fallback */ }
+}
+modeBtn.addEventListener("click", function () {
+  setGameMode(gameMode === "wolf" ? "pacman" : "wolf");
+});
+
+/* ============ Pac-Man mode ============ */
+var pac = { x: 8.5, y: 13.5, dirX: 0, dirY: -1, face: -Math.PI / 2 };
+var pacLives = 3;
+var dots = new Set();
+function resetDots() {
+  dots.clear();
+  for (var y = 0; y < MH; y++) for (var x = 0; x < MW; x++) {
+    if (MAP[y].charAt(x) === "0") dots.add(x + "," + y);
+  }
+  dots.delete("8,13"); /* spawn clear */
+}
+resetDots();
+
+var ghosts = [
+  { x: 5.5, y: 3.5, dirX: -1, dirY: 0, color: "#e02020" },
+  { x: 10.5, y: 11.5, dirX: 1, dirY: 0, color: "#3b82f6" },
+  { x: 7.5, y: 7.5, dirX: 0, dirY: -1, color: "#ff9f1c" }
+];
+function resetPacPositions() {
+  pac.x = 8.5; pac.y = 13.5; pac.dirX = 0; pac.dirY = -1; pac.face = -Math.PI / 2;
+  ghosts[0].x = 5.5; ghosts[0].y = 3.5; ghosts[0].dirX = -1; ghosts[0].dirY = 0;
+  ghosts[1].x = 10.5; ghosts[1].y = 11.5; ghosts[1].dirX = 1; ghosts[1].dirY = 0;
+  ghosts[2].x = 7.5; ghosts[2].y = 7.5; ghosts[2].dirX = 0; ghosts[2].dirY = -1;
+}
+
+function bfsDistances(sx, sy) {
+  var dist = [];
+  var x, y;
+  for (y = 0; y < MH; y++) {
+    dist.push([]);
+    for (x = 0; x < MW; x++) dist[y].push(9999);
+  }
+  var q = [[sx, sy]];
+  dist[sy][sx] = 0;
+  while (q.length) {
+    var cur = q.shift();
+    var cx = cur[0], cy = cur[1];
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (var i = 0; i < dirs.length; i++) {
+      var nx = cx + dirs[i][0], ny = cy + dirs[i][1];
+      if (openCell(nx, ny) && dist[ny][nx] === 9999) {
+        dist[ny][nx] = dist[cy][cx] + 1;
+        q.push([nx, ny]);
+      }
+    }
+  }
+  return dist;
+}
+
+/* tile-center movement shared by Pac-Man and ghosts */
+function stepEntity(e, wantX, wantY, speed, dt, isPlayer, onArrive) {
+  var cx = Math.floor(e.x), cy = Math.floor(e.y);
+  var centerX = cx + 0.5, centerY = cy + 0.5;
+  var distC = Math.hypot(centerX - e.x, centerY - e.y);
+  var step = speed * dt;
+
+  if (e.dirX === 0 && e.dirY === 0) {
+    if ((wantX || wantY) && openCell(cx + wantX, cy + wantY)) {
+      e.dirX = wantX; e.dirY = wantY;
+      if (onArrive) onArrive(cx, cy);
+    } else return;
+  }
+
+  if (distC <= step + 0.001) {
+    e.x = centerX; e.y = centerY;
+    if (onArrive) onArrive(cx, cy);
+    if (isPlayer) {
+      if ((wantX || wantY) && openCell(cx + wantX, cy + wantY)) {
+        e.dirX = wantX; e.dirY = wantY;
+      } else if (!openCell(cx + e.dirX, cy + e.dirY)) {
+        e.dirX = 0; e.dirY = 0;
+        return;
+      }
+    } else {
+      var dists = bfsDistances(Math.floor(pac.x), Math.floor(pac.y));
+      var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      var opts = dirs.filter(function (d) { return openCell(cx + d[0], cy + d[1]); });
+      if (opts.length) {
+        var nonRev = opts.filter(function (d) { return !(d[0] === -e.dirX && d[1] === -e.dirY); });
+        var pool = nonRev.length ? nonRev : opts;
+        pool.sort(function (a, b) { return dists[cy + a[1]][cx + a[0]] - dists[cy + b[1]][cx + b[0]]; });
+        e.dirX = pool[0][0]; e.dirY = pool[0][1];
+      }
+    }
+    if ((e.dirX || e.dirY) && openCell(cx + e.dirX, cy + e.dirY)) {
+      e.x += e.dirX * (step - distC);
+      e.y += e.dirY * (step - distC);
+    }
+  } else {
+    e.x += e.dirX * step;
+    e.y += e.dirY * step;
   }
 }
-document.getElementById("startBtn").addEventListener("click", startGame);
-overlay.addEventListener("click", startGame);
 
-window.addEventListener("keydown", function (e) {
-  if (e.code === "Tab") { e.preventDefault(); setInventory(!invOpen); return; }
-  if (e.code === "KeyI") { setInventory(!invOpen); return; }
-  if (e.code === "Escape") { setInventory(false); return; }
-  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].indexOf(e.code) >= 0 && started) e.preventDefault();
-  keys[e.code] = true;
-  if (e.code === "KeyR") reload();
-});
-window.addEventListener("keyup", function (e) { keys[e.code] = false; });
+function updatePacman(dt) {
+  var wantX = 0, wantY = 0;
+  if (keys["ArrowLeft"] || keys["KeyA"] || touch.left) { wantX = -1; wantY = 0; }
+  if (keys["ArrowRight"] || keys["KeyD"] || touch.right) { wantX = 1; wantY = 0; }
+  if (keys["ArrowUp"] || keys["KeyW"] || touch.forward) { wantX = 0; wantY = -1; }
+  if (keys["ArrowDown"] || keys["KeyS"] || touch.fire) { wantX = 0; wantY = 1; }
 
-document.addEventListener("mousemove", function (e) {
-  if (started && !invOpen && document.pointerLockElement === canvas) rotatePlayer(e.movementX * 0.0022);
-});
+  stepEntity(pac, wantX, wantY, 3.2, dt, true, function (cx, cy) {
+    var k = cx + "," + cy;
+    if (dots.has(k)) {
+      dots.delete(k);
+      score += 10; hudScore.textContent = score;
+      if (dots.size === 0) {
+        score += 250; hudScore.textContent = score;
+        showToast("🏆 YOU WIN! +250");
+        blip(523, 1046, 0.2);
+        resetDots();
+      }
+    }
+  });
+  if (pac.dirX || pac.dirY) pac.face = Math.atan2(pac.dirY, pac.dirX);
 
-var dragging = false, dragLastX = 0, dragMoved = 0;
-canvas.addEventListener("pointerdown", function (e) {
-  canvas.focus();
-  if (!started || invOpen) return;
-  dragging = true; dragMoved = 0; dragLastX = e.clientX;
-  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-});
-canvas.addEventListener("pointermove", function (e) {
-  if (!dragging || !started || invOpen || document.pointerLockElement === canvas) return;
-  var dx = e.clientX - dragLastX;
-  dragLastX = e.clientX;
-  dragMoved += Math.abs(dx);
-  rotatePlayer(dx * 0.0035);
-});
-canvas.addEventListener("pointerup", function () {
-  if (dragging && dragMoved < 6) shoot();
-  dragging = false;
-});
-canvas.addEventListener("pointercancel", function () { dragging = false; });
-canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  for (var i = 0; i < ghosts.length; i++) {
+    stepEntity(ghosts[i], 0, 0, 2.3, dt, false, null);
+    var g = ghosts[i];
+    var d = Math.hypot(g.x - pac.x, g.y - pac.y);
+    if (d < 0.55) {
+      pacLives--;
+      hudAmmo.textContent = pacLives;
+      blip(300, 60, 0.25);
+      if (pacLives <= 0) {
+        showToast("👻 GAME OVER");
+        score = 0; hudScore.textContent = score;
+        pacLives = 3; hudAmmo.textContent = pacLives;
+        resetDots();
+      } else {
+        showToast("👻 CAUGHT! Lives: " + pacLives);
+      }
+      resetPacPositions();
+      break;
+    }
+  }
+  updatePanelFor(pac.x, pac.y);
+}
 
-Array.prototype.forEach.call(document.querySelectorAll("[data-touch]"), function (btn) {
-  var name = btn.getAttribute("data-touch");
-  function on(e) { e.preventDefault(); touch[name] = true; btn.classList.add("held"); canvas.focus(); }
-  function off(e) { e.preventDefault(); touch[name] = false; btn.classList.remove("held"); }
-  btn.addEventListener("pointerdown", on);
-  btn.addEventListener("pointerup", off);
-  btn.addEventListener("pointercancel", off);
-  btn.addEventListener("pointerleave", off);
-});
+function renderPacman(now) {
+  ctx.fillStyle = "#050505";
+  ctx.fillRect(0, 0, W, H);
 
-/* ============ rendering ============ */
-function render() {
+  var availH = H * 0.64;
+  var s = Math.floor(Math.min(W - 16, availH - 8) / MW);
+  if (s < 8) s = 8;
+  var ox = Math.floor((W - s * MW) / 2);
+  var oy = Math.floor(44 + Math.max(0, (availH - s * MH) / 2));
+
+  var x, y;
+  for (y = 0; y < MH; y++) {
+    for (x = 0; x < MW; x++) {
+      var id = cellAt(x, y);
+      if (id > 0) {
+        ctx.fillStyle = miniColors[id];
+        ctx.fillRect(ox + x * s + 1, oy + y * s + 1, s - 2, s - 2);
+      }
+    }
+  }
+  ctx.strokeStyle = "#9B0000";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(ox, oy, s * MW, s * MH);
+
+  ctx.fillStyle = "#ffb300";
+  dots.forEach(function (key) {
+    var parts = key.split(",");
+    var dx = Number(parts[0]), dy = Number(parts[1]);
+    ctx.beginPath();
+    ctx.arc(ox + (dx + 0.5) * s, oy + (dy + 0.5) * s, Math.max(2, s * 0.11), 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  /* ghosts */
+  ghosts.forEach(function (g) {
+    var gx = ox + g.x * s, gy = oy + g.y * s, r = s * 0.42;
+    ctx.fillStyle = g.color;
+    ctx.beginPath();
+    ctx.arc(gx, gy - r * 0.15, r, Math.PI, 0);
+    ctx.lineTo(gx + r, gy + r * 0.85);
+    for (var i = 0; i < 4; i++) {
+      var lx = gx + r - (i + 0.5) * (r / 2);
+      ctx.lineTo(lx, gy + r * 0.55);
+      ctx.lineTo(lx - r / 4, gy + r * 0.85);
+    }
+    ctx.closePath();
+    ctx.fill();
+    var ex = g.dirX * r * 0.25, ey = g.dirY * r * 0.2;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(gx - r * 0.35 + ex, gy - r * 0.25 + ey, r * 0.24, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(gx + r * 0.35 + ex, gy - r * 0.25 + ey, r * 0.24, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#111122";
+    ctx.beginPath(); ctx.arc(gx - r * 0.35 + ex * 2, gy - r * 0.25 + ey * 2, r * 0.12, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(gx + r * 0.35 + ex * 2, gy - r * 0.25 + ey * 2, r * 0.12, 0, Math.PI * 2); ctx.fill();
+  });
+
+  /* Pac-Man */
+  var px = ox + pac.x * s, py = oy + pac.y * s, pr = s * 0.44;
+  var mouth = (0.12 + 0.22 * Math.abs(Math.sin(now * 0.012))) * Math.PI;
+  ctx.fillStyle = "#ffe135";
+  ctx.beginPath();
+  ctx.moveTo(px, py);
+  ctx.arc(px, py, pr, pac.face + mouth, pac.face + Math.PI * 2 - mouth);
+  ctx.closePath();
+  ctx.fill();
+}
+
+/* ============ Wolfenstein rendering ============ */
+function renderWolf() {
   var grad = ctx.createLinearGradient(0, H / 2, 0, H);
   grad.addColorStop(0, "#3a2a20");
   grad.addColorStop(1, "#14100d");
@@ -434,7 +678,6 @@ function render() {
     if (x === (W >> 1)) centerDist = perp;
   }
 
-  /* sprites: barrels + pickups, far to near */
   var drawList = [];
   barrels.forEach(function (s) { if (s.alive) drawList.push(s); });
   pickups.forEach(function (p) { if (!p.taken) drawList.push(p); });
@@ -464,9 +707,10 @@ function render() {
   renderMinimap();
 }
 
+/* ============ minimap: maze or heatmap graph ============ */
 var miniColors = ["#26262b", "#8a2a22", "#2e4a66", "#3d5a2e", "#8a6d1f"];
 var HEAT_COLORS = ["#17171c", "#4a0d0d", "#7a1010", "#b80000", "#ff3b30"];
-var MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+var MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 var mapMode = "heat", heatYear = "2026";
 
 function setMode(mode) {
@@ -535,6 +779,74 @@ function renderMinimap() {
   mctx.stroke();
 }
 
+/* ============ input ============ */
+function startGame() {
+  if (started) return;
+  started = true;
+  overlay.classList.add("hidden");
+  canvas.focus();
+  try {
+    var fs = shell.requestFullscreen && shell.requestFullscreen();
+    if (fs && fs.then) fs.then(lockPointer).catch(lockPointer);
+    else lockPointer();
+  } catch (e) { lockPointer(); }
+  function lockPointer() {
+    try {
+      var p = canvas.requestPointerLock && canvas.requestPointerLock();
+      if (p && p.catch) p.catch(function () { /* drag-look fallback */ });
+    } catch (e) { /* drag-look fallback */ }
+  }
+}
+document.getElementById("startBtn").addEventListener("click", startGame);
+overlay.addEventListener("click", startGame);
+
+window.addEventListener("keydown", function (e) {
+  if (e.code === "Tab") { e.preventDefault(); setInventory(!invOpen); return; }
+  if (e.code === "KeyI") { setInventory(!invOpen); return; }
+  if (e.code === "Escape") { setInventory(false); return; }
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].indexOf(e.code) >= 0 && started) e.preventDefault();
+  keys[e.code] = true;
+  if (e.code === "KeyR" && gameMode === "wolf") reload();
+});
+window.addEventListener("keyup", function (e) { keys[e.code] = false; });
+
+document.addEventListener("mousemove", function (e) {
+  if (started && !invOpen && gameMode === "wolf" && document.pointerLockElement === canvas) {
+    rotatePlayer(e.movementX * 0.0022);
+  }
+});
+
+var dragging = false, dragLastX = 0, dragMoved = 0;
+canvas.addEventListener("pointerdown", function (e) {
+  canvas.focus();
+  if (!started || invOpen) return;
+  dragging = true; dragMoved = 0; dragLastX = e.clientX;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+});
+canvas.addEventListener("pointermove", function (e) {
+  if (!dragging || !started || invOpen || gameMode !== "wolf" || document.pointerLockElement === canvas) return;
+  var dx = e.clientX - dragLastX;
+  dragLastX = e.clientX;
+  dragMoved += Math.abs(dx);
+  rotatePlayer(dx * 0.0035);
+});
+canvas.addEventListener("pointerup", function () {
+  if (dragging && dragMoved < 6 && gameMode === "wolf") shoot();
+  dragging = false;
+});
+canvas.addEventListener("pointercancel", function () { dragging = false; });
+canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+Array.prototype.forEach.call(document.querySelectorAll("[data-touch]"), function (btn) {
+  var name = btn.getAttribute("data-touch");
+  function on(e) { e.preventDefault(); touch[name] = true; btn.classList.add("held"); canvas.focus(); }
+  function off(e) { e.preventDefault(); touch[name] = false; btn.classList.remove("held"); }
+  btn.addEventListener("pointerdown", on);
+  btn.addEventListener("pointerup", off);
+  btn.addEventListener("pointercancel", off);
+  btn.addEventListener("pointerleave", off);
+});
+
 /* ============ main loop ============ */
 var lastTime = performance.now();
 function loop(now) {
@@ -542,30 +854,35 @@ function loop(now) {
   lastTime = now;
 
   if (started && !invOpen) {
-    var speed = (keys["ShiftLeft"] || keys["ShiftRight"]) ? 3.4 : 2.1;
-    var turn = 2.4 * dt;
-    if (keys["ArrowLeft"] || touch.left) rotatePlayer(-turn);
-    if (keys["ArrowRight"] || touch.right) rotatePlayer(turn);
+    if (gameMode === "pacman") {
+      updatePacman(dt);
+    } else {
+      var speed = (keys["ShiftLeft"] || keys["ShiftRight"]) ? 3.4 : 2.1;
+      var turn = 2.4 * dt;
+      if (keys["ArrowLeft"] || touch.left) rotatePlayer(-turn);
+      if (keys["ArrowRight"] || touch.right) rotatePlayer(turn);
 
-    var rx = player.planeX / 0.66, ry = player.planeY / 0.66;
-    var mx = 0, my = 0;
-    if (keys["KeyW"] || keys["ArrowUp"] || touch.forward) { mx += player.dirX; my += player.dirY; }
-    if (keys["KeyS"] || keys["ArrowDown"]) { mx -= player.dirX; my -= player.dirY; }
-    if (keys["KeyD"]) { mx += rx; my += ry; }
-    if (keys["KeyA"]) { mx -= rx; my -= ry; }
-    if (mx !== 0 || my !== 0) {
-      var len = Math.sqrt(mx * mx + my * my);
-      tryMove(mx / len * speed * dt, my / len * speed * dt);
+      var rx = player.planeX / 0.66, ry = player.planeY / 0.66;
+      var mx = 0, my = 0;
+      if (keys["KeyW"] || keys["ArrowUp"] || touch.forward) { mx += player.dirX; my += player.dirY; }
+      if (keys["KeyS"] || keys["ArrowDown"]) { mx -= player.dirX; my -= player.dirY; }
+      if (keys["KeyD"]) { mx += rx; my += ry; }
+      if (keys["KeyA"]) { mx -= rx; my -= ry; }
+      if (mx !== 0 || my !== 0) {
+        var len = Math.sqrt(mx * mx + my * my);
+        tryMove(mx / len * speed * dt, my / len * speed * dt);
+      }
+      if (keys["Space"] || touch.fire) shoot();
+      checkPickups();
+      updatePanelFor(player.x, player.y);
     }
-    if (keys["Space"] || touch.fire) shoot();
-    checkPickups();
-    updatePanel();
   }
 
-  render();
+  if (gameMode === "pacman") renderPacman(now);
+  else renderWolf();
   requestAnimationFrame(loop);
 }
 setMode("heat");
 setYear(2026);
-updatePanel();
+updatePanelFor(player.x, player.y);
 requestAnimationFrame(loop);
