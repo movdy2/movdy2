@@ -1,13 +1,14 @@
 <div align="center">
 
-<h1><font color="#9B0000">Hi, I'm movdy2 👋</font></h1>
+# <font color="#9B0000">movdy2</font>
 
-<p><font color="#9B0000">Game Dev · Embedded &amp; Computer Architecture · Computational Physics</font></p>
+### <font color="#9B0000">Game Dev · Embedded Systems · Computational Physics</font>
 
 [![Typing SVG](https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=16&pause=1200&color=9B0000&center=true&vCenter=true&width=650&lines=Game+Dev+%7C+C%2B%2B+%26+Lua;Computational+Physics+on+Linux;Embedded+Systems+%28for+fun%29;I+use+Arch+Linux%2C+btw)](https://movdy2.github.io/movdy2/)
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-movdy2.github.io-9B0000?style=for-the-badge&logo=firefox&logoColor=white)](https://movdy2.github.io/movdy2/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-Play_My_Site-9B0000?style=for-the-badge&logo=firefox&logoColor=white)](https://movdy2.github.io/movdy2/)
 [![GitHub](https://img.shields.io/badge/GitHub-movdy2-9B0000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/movdy2)
+[![Roblox](https://img.shields.io/badge/Roblox-Profile-9B0000?style=for-the-badge&logo=roblox&logoColor=white)](https://www.roblox.com/ar/users/981486857/profile)
 
 <p>📍 Egypt 🇪🇬 · UAE 🇦🇪</p>
 
@@ -17,9 +18,10 @@
 
 ## <font color="#9B0000">👋 About Me</font>
 
-Game dev and Computer Science student from Egypt 🇪🇬 / UAE 🇦🇪 — مطوّر ألعاب وطالب علوم حاسب.
+Hello! I'm **movdy2** — a game dev and Computer Science student from Egypt 🇪🇬 / UAE 🇦🇪.
+مطوّر ألعاب وطالب علوم حاسب.
 
-I build games, embedded systems, and computational physics tools on **Arch Linux** — and I run embedded systems for fun, from a bakery oven controller to an 8-bit computer built from scratch.
+I build games, embedded systems (for fun!), and computational physics tools — all on **Arch Linux**.
 
 ---
 
@@ -49,46 +51,44 @@ I build games, embedded systems, and computational physics tools on **Arch Linux
 
 ## <font color="#9B0000">🎮 Game Dev</font>
 
-- 🎮 **Roblox Studio (Lua)** — games built and published on Roblox: gameplay systems, UI, and events
-  - 👤 **My Roblox account:** [roblox.com/ar/users/981486857](https://www.roblox.com/ar/users/981486857/profile)
-  - 👥 **My Roblox group — Helal Studio:** [group page](https://www.roblox.com/ar/communities/32961154/helal-studio#!/about) · [share link](https://www.roblox.com/share/g/32961154)
-- 🎯 **Unreal Engine (C++)** — gameplay programming in C++
-- 🧊 **Blender 3D** — 3D modeling and assets for games
-- 🕹️ **Retro games & mods** — custom mods and classic-game projects
-
-**Skills:** game loops · physics & collision · gameplay scripting · UI & events · modding
+- 🎮 **Roblox Studio (Lua)** — published Roblox games: gameplay systems, UI, events
+  - 👤 **Account:** [roblox.com/ar/users/981486857](https://www.roblox.com/ar/users/981486857/profile)
+  - 👥 **Group — Helal Studio:** [group page](https://www.roblox.com/ar/communities/32961154/helal-studio#!/about) · [share link](https://www.roblox.com/share/g/32961154)
+- 🎯 **Unreal Engine (C++)** — gameplay programming
+- 🧊 **Blender 3D** — 3D models & game assets
+- 🕹️ **Retro games & mods** — custom mods, classic-game projects
 
 ---
 
 ## <font color="#9B0000">🔬 Computational Physics</font>
 
-My computational physics workflow runs entirely on Linux (Arch) — build → run → visualize → iterate, in **C++**.
+Full workflow on Linux (Arch) in **C++**: build → run → visualize → iterate.
 
-- 🔭 **Physics Optical Assistant** — optical physics: simulations & calculations for lenses, light behavior, and optical systems
-- 📊 **[Sigmos](https://github.com/movdy2/Sigmos)** — math & probability: Normal / Binomial / Custom distributions, statistics, ASCII/GUI charts
+- 🔭 **Physics Optical Assistant** — optical physics simulations & calculations: lenses, light behavior, optical systems
+- 📊 **[Sigmos](https://github.com/movdy2/Sigmos)** — math & probability: Normal / Binomial / Custom distributions, ASCII/GUI charts
 
 ---
 
 ## <font color="#9B0000">🐧 IT, Linux, Networks & Bash Scripting</font>
 
-Everything systems in one place — my Arch Linux daily driver, IT/networking work, and Bash automation.
+One place for everything systems:
 
-- 🐧 **Linux** — Arch Linux sysadmin: `pacman`/AUR, systemd services, permissions, storage, troubleshooting
-- 🌐 **Networks & IT** — TCP/IP, subnetting, routing/switching labs in Cisco Packet Tracer, Wireshark, hardware/software troubleshooting
-- 🛠️ **Bash Scripting** — automation for setups, backups, and monitoring
+- 🐧 **Linux** — Arch Linux daily driver: `pacman`/AUR, systemd, permissions, storage, troubleshooting
+- 🌐 **Networks & IT** — TCP/IP, subnetting, Cisco Packet Tracer labs, Wireshark, support & debugging
+- 🛠️ **Bash Scripting** — automation for setups, backups, monitoring
 
-📂 **Scripts toolkit:** [`sysinfo.sh`](scripts/sysinfo.sh) · [`backup.sh`](scripts/backup.sh) · [`dev-setup.sh`](scripts/dev-setup.sh)
+📂 Toolkit: [`sysinfo.sh`](scripts/sysinfo.sh) · [`backup.sh`](scripts/backup.sh) · [`dev-setup.sh`](scripts/dev-setup.sh)
 
 ---
 
 ## <font color="#9B0000">🔌 Embedded & Computer Architecture</font>
 
-I run embedded for fun 🛠️ — where C, architecture, and Linux meet the physical world.
+Embedded for fun 🛠️ — from bakery ovens to building a computer from scratch.
 
-- 🥖 **[Bakery-Oven-Temperature-Controller](https://github.com/movdy2/Bakery-Oven-Temperature-Controller)** — oven temperature control: sensor feedback, control logic, monitoring dashboard (Python · Flask · Arduino)
-- 🖥️ **SAP-1 Computer** — 8-bit computer built from scratch: registers, ALU, control unit
+- 🥖 **[Bakery-Oven-Temperature-Controller](https://github.com/movdy2/Bakery-Oven-Temperature-Controller)** — sensor feedback, control logic, monitoring dashboard (Python · Flask · Arduino)
+- 🖥️ **SAP-1 Computer** — 8-bit computer from scratch: registers, ALU, control unit
 - 🔌 **ESP32 / Arduino** — microcontroller projects in C for embedded
-- ⚙️ **8086 Emulator** — x86 8086 emulator in **8086 Assembly** — instruction decoding and CPU internals
+- ⚙️ **8086 Emulator** — 8086 Assembly, instruction decoding, CPU internals
 
 ---
 
