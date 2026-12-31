@@ -38,7 +38,19 @@
       <span>FILES <b id="hudFiles">0/7</b></span>
     </div>
 
-    <canvas id="minimap" width="128" height="128" class="minimap" aria-hidden="true"></canvas>
+    <div class="map-widget">
+      <div class="map-modes">
+        <button class="map-btn" id="modeMapBtn" type="button">🗺 MAP</button>
+        <button class="map-btn active" id="modeHeatBtn" type="button">🔥 HEATMAP</button>
+      </div>
+      <div class="map-years" id="yearRow">
+        <button class="map-btn year-btn active" data-year="2026" type="button">2026</button>
+        <button class="map-btn year-btn" data-year="2027" type="button">2027</button>
+        <span id="heatTotal"></span>
+      </div>
+      <canvas id="minimap" width="320" height="64" class="minimap heat" aria-label="Contribution heatmap graph"></canvas>
+      <div class="heat-legend" id="heatLegend">LESS <span style="color:#17171c">■</span><span style="color:#4a0d0d">■</span><span style="color:#7a1010">■</span><span style="color:#b80000">■</span><span style="color:#ff3b30">■</span> MORE</div>
+    </div>
 
     <div class="touch-controls" aria-label="Touch controls">
       <button type="button" data-touch="forward">▲</button>

@@ -43,14 +43,14 @@ resize();
 /* ============ map (1=brick 2=tech 3=lab hazard 4=server) ============ */
 var MAP = [
   "1111111111111111",
-  "1000000000000001",
-  "1011100111000101",
+  "1000000110000001",
+  "1011100101110101",
   "1000100000100001",
-  "1000102210100001",
-  "1000002200001001",
+  "1000102220100001",
+  "1000002000001001",
   "1110110000111001",
-  "1000103300100001",
-  "1000103300100001",
+  "1000100003300001",
+  "1000100003300001",
   "1000004000001101",
   "1011104011100001",
   "1000100000100001",
@@ -60,6 +60,7 @@ var MAP = [
   "1111111111111111"
 ];
 var MW = MAP[0].length, MH = MAP.length;
+var HEAT = {"2026":{"total":614,"weeks":["0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000100","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000040","0000103","4443444","0123000","302442"]},"2027":{"total":4,"weeks":["0000020","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000"]}};
 function cellAt(x, y) {
   if (x < 0 || y < 0 || x >= MW || y >= MH) return 1;
   var c = MAP[y].charAt(x);
@@ -464,7 +465,55 @@ function render() {
 }
 
 var miniColors = ["#26262b", "#8a2a22", "#2e4a66", "#3d5a2e", "#8a6d1f"];
+var HEAT_COLORS = ["#17171c", "#4a0d0d", "#7a1010", "#b80000", "#ff3b30"];
+var MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+var mapMode = "heat", heatYear = "2026";
+
+function setMode(mode) {
+  mapMode = mode;
+  var heat = mode === "heat";
+  mini.width = heat ? 320 : 128;
+  mini.height = heat ? 64 : 128;
+  mini.className = heat ? "minimap heat" : "minimap maze";
+  mctx.imageSmoothingEnabled = false;
+  document.getElementById("modeHeatBtn").classList.toggle("active", heat);
+  document.getElementById("modeMapBtn").classList.toggle("active", !heat);
+  document.getElementById("yearRow").style.display = heat ? "flex" : "none";
+  document.getElementById("heatLegend").style.display = heat ? "flex" : "none";
+}
+function setYear(y) {
+  heatYear = String(y);
+  document.querySelectorAll(".year-btn").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-year") === heatYear);
+  });
+  document.getElementById("heatTotal").textContent =
+    heatYear + " · " + HEAT[heatYear].total + " contributions";
+}
+document.getElementById("modeHeatBtn").addEventListener("click", function () { setMode("heat"); });
+document.getElementById("modeMapBtn").addEventListener("click", function () { setMode("maze"); });
+Array.prototype.forEach.call(document.querySelectorAll(".year-btn"), function (b) {
+  b.addEventListener("click", function () { setYear(b.getAttribute("data-year")); });
+});
+
+function drawHeatmap() {
+  var data = HEAT[heatYear];
+  mctx.fillStyle = "#0d0d10";
+  mctx.fillRect(0, 0, mini.width, mini.height);
+  mctx.font = "8px monospace";
+  mctx.fillStyle = "#8a8a95";
+  data.weeks.forEach(function (week, wi) {
+    var d = new Date(Date.UTC(Number(heatYear), 0, 1 + wi * 7));
+    if (d.getUTCDate() <= 7) mctx.fillText(MONTHS[d.getUTCMonth()], 2 + wi * 6, 10);
+    for (var di = 0; di < 7; di++) {
+      var lvl = parseInt(week.charAt(di) || "0", 10);
+      mctx.fillStyle = HEAT_COLORS[lvl] || HEAT_COLORS[0];
+      mctx.fillRect(2 + wi * 6, 14 + di * 6, 5, 5);
+    }
+  });
+}
+
 function renderMinimap() {
+  if (mapMode === "heat") { drawHeatmap(); return; }
   var s = 128 / MW;
   for (var y = 0; y < MH; y++) {
     for (var x = 0; x < MW; x++) {
@@ -472,7 +521,6 @@ function renderMinimap() {
       mctx.fillRect(x * s, y * s, s - 1, s - 1);
     }
   }
-  /* pickups as gold dots */
   mctx.fillStyle = "#ffb300";
   pickups.forEach(function (p) {
     if (!p.taken) mctx.fillRect(p.x * s - 2, p.y * s - 2, 4, 4);
@@ -517,5 +565,7 @@ function loop(now) {
   render();
   requestAnimationFrame(loop);
 }
+setMode("heat");
+setYear(2026);
 updatePanel();
 requestAnimationFrame(loop);
