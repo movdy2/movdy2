@@ -72,8 +72,10 @@ I build games, embedded systems (for fun!), and computational physics tools — 
 
 Full workflow on Linux (Arch) in **C++**: build → run → visualize → iterate.
 
-- 🔭 **Physics Optical Assistant** — optical physics simulations & calculations: lenses, light behavior, optical systems
-- 📊 **[Sigmos](https://github.com/movdy2/Sigmos)** — math & probability: Normal / Binomial / Custom distributions, ASCII/GUI charts
+| Project | What it is | Stack |
+| --- | --- | --- |
+| 🔭 **Physics Optical Assistant** | Optical physics simulations & calculations: lenses, light behavior, optical systems | C++ |
+| 📊 **[Sigmos](https://github.com/movdy2/Sigmos)** | Math & probability: Normal / Binomial / Custom distributions, ASCII/GUI charts | C++ |
 
 ---
 
@@ -106,10 +108,12 @@ One place for everything systems:
 
 Embedded for fun 🛠️ — from bakery ovens to building a computer from scratch.
 
-- 🥖 **[Bakery-Oven-Temperature-Controller](https://github.com/movdy2/Bakery-Oven-Temperature-Controller)** — sensor feedback, control logic, monitoring dashboard (Python · Flask · Arduino)
-- 🖥️ **SAP-1 Computer** — 8-bit computer from scratch: registers, ALU, control unit
-- 🔌 **ESP32 / Arduino** — microcontroller projects in C for embedded
-- ⚙️ **8086 Emulator** — 8086 Assembly, instruction decoding, CPU internals
+| Project | What it is | Stack |
+| --- | --- | --- |
+| 🥖 **[Bakery-Oven-Temperature-Controller](https://github.com/movdy2/Bakery-Oven-Temperature-Controller)** | Sensor feedback, control logic, monitoring dashboard | Python · Flask · Arduino |
+| 🖥️ **SAP-1 Computer** | 8-bit computer from scratch: registers, ALU, control unit | 8-bit architecture |
+| 🔌 **ESP32 / Arduino** | Microcontroller projects | C for Embedded |
+| ⚙️ **8086 Emulator** | Instruction decoding, CPU internals | 8086 Assembly |
 
 ---
 
@@ -117,8 +121,7 @@ Embedded for fun 🛠️ — from bakery ovens to building a computer from scrat
 
 <div align="center">
 
-[![GitHub Stats](https://github-readme-stats.vercel.app/api?username=movdy2&show_icons=true&title_color=9B0000&icon_color=9B0000&text_color=ffffff&bg_color=0d1117&border_color=9B0000)](https://github.com/movdy2)
-[![Top Languages](https://github-readme-stats.vercel.app/api/top-langs/?username=movdy2&layout=compact&title_color=9B0000&text_color=ffffff&bg_color=0d1117&border_color=9B0000)](https://github.com/movdy2)
+<a href="https://github.com/movdy2"><img src="https://streak-stats.demolab.com/?user=movdy2&theme=dark&background=0D1117&border=9B0000&dates=ffffff&currStreakLabel=9B0000&ring=9B0000&fire=9B0000" width="520" alt="movdy2 GitHub streak stats" /></a>
 
 </div>
 
