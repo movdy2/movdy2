@@ -100,6 +100,20 @@ I run embedded for fun 🛠️ — where C, architecture, and Linux meet the phy
 
 ---
 
+## <font color="#9B0000">🕹️ Pac-Man Heatmap</font>
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/movdy2/movdy2/output/pacman-contribution-graph-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/movdy2/movdy2/output/pacman-contribution-graph.svg">
+  <img alt="Pac-Man eating my contribution graph" src="https://raw.githubusercontent.com/movdy2/movdy2/output/pacman-contribution-graph.svg">
+</picture>
+
+</div>
+
+---
+
 <div align="center">
 
 <p>📍 Egypt 🇪🇬 · UAE 🇦🇪</p>
