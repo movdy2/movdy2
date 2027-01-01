@@ -28,6 +28,7 @@ var muteBtn = document.getElementById("muteBtn");
 var muteIcon = document.getElementById("muteIcon");
 var muteLabel = document.getElementById("muteLabel");
 var gameOver = false;
+var dodoPowers = false; /* Dodo Room powers — once earned, they continue in the normal game for the whole session */
 var currentDiff = "normal";
 var DIFFS = { easy: { hp: 0.7, dmg: 0.7 }, normal: { hp: 1, dmg: 1 }, hard: { hp: 1.4, dmg: 1.4 } };
 var masterVol = 1;
@@ -927,7 +928,7 @@ function respawnPlayer() {
   if (document.pointerLockElement !== canvas) { try { var pr = canvas.requestPointerLock && canvas.requestPointerLock(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
 }
 function damagePlayer(amount) {
-  if (player.x >= 20) return; /* DODO ROOM: infinite health — nothing can hurt you in here */
+  if (dodoPowers) return; /* permanent once earned in the Dodo Room: infinite health everywhere */
   if (playerHp <= 0) return;
   setHp(playerHp - amount);
   faceHurtUntil = performance.now() + 350;
@@ -1513,12 +1514,13 @@ overlay.addEventListener("click", startGame);
 function toggleSecret() {
   if (player.x >= 20) {
     player.x = 8.5; player.y = 13.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
-    showToast("<canvas class='pxico' data-icon='door' width='10' height='12' aria-hidden='true'></canvas> BACK TO HQ");
+    showToast("<canvas class='pxico' data-icon='door' width='10' height='12' aria-hidden='true'></canvas> BACK TO HQ — DODO POWERS ACTIVE EVERYWHERE");
     if (objectiveEl) objectiveEl.textContent = "Collect files • Slay the Führer in HQ";
   } else {
     player.x = 22.5; player.y = 2.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
-    setHp(100); /* DODO ROOM powers: full HP, then infinite — damagePlayer ignores you in here */
-    showToast("<canvas class='pxico' data-icon='bluecircle' width='9' height='8' aria-hidden='true'></canvas> DODO ROOM — حبيبي يا نور العين — INFINITE HP + 1.5x SPEED <canvas class='pxico' data-icon='music' width='11' height='7' aria-hidden='true'></canvas>");
+    dodoPowers = true; /* permanent for this session — powers continue in the normal game after you leave */
+    setHp(100); /* full HP on entering; from now on damagePlayer ignores you everywhere */
+    showToast("<canvas class='pxico' data-icon='bluecircle' width='9' height='8' aria-hidden='true'></canvas> DODO ROOM — حبيبي يا نور العين — INFINITE HP + 1.5x SPEED FOREVER <canvas class='pxico' data-icon='music' width='11' height='7' aria-hidden='true'></canvas>");
     blip(659, 988, 0.18);
     if (objectiveEl) objectiveEl.textContent = "You found the DODO ROOM";
   }
@@ -1595,7 +1597,7 @@ function loopFrame(now) {
       if (keys["ArrowRight"] || touch.right) rotatePlayer(turn);
   if (!gameOver) {
       var speed = (keys["ShiftLeft"] || keys["ShiftRight"]) ? 3.4 : 2.1;
-      if (player.x >= 20) speed *= 1.5; /* DODO ROOM: 1.5x speed */
+      if (dodoPowers) speed *= 1.5; /* Dodo Room powers continue in the normal game: 1.5x speed everywhere */
 
       var rx = player.planeX / 0.66, ry = player.planeY / 0.66;
       var mx = 0, my = 0;
