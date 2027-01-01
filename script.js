@@ -15,6 +15,11 @@ var hudAmmo = document.getElementById("hudAmmo");
 var hudAmmoLabel = document.getElementById("hudAmmoLabel");
 var hudScore = document.getElementById("hudScore");
 var hudFiles = document.getElementById("hudFiles");
+var hudKills = document.getElementById("hudKills");
+var objectiveEl = document.getElementById("objective");
+var crosshairEl = document.getElementById("crosshair");
+var kills = 0;
+var reloadUntil = 0;
 var hudHpEl = document.getElementById("hudHp");
 var damageFlash = document.getElementById("damageFlash");
 var faceCanvasEl = document.getElementById("faceCanvas");
@@ -618,6 +623,7 @@ function drawWeapon(now) {
   var bobX = Math.round(Math.cos(bobPhase * 0.5) * 2);
   var gx = Math.round((W - gw) / 2 + bobX);
   var gy = Math.round(H - gh + 6 + bobY - gunRecoil * 9);
+  if (now < reloadUntil) { var rp = 1 - (reloadUntil - now) / 450; gy += Math.round(Math.sin(rp * Math.PI) * gh * 0.22); } /* gun dips while reloading */
   ctx.drawImage(gunTex, gx, gy, gw, gh);
   if (now < gunFlashUntil) {
     var fx = gx + gw / 2, fy = gy + gh * 0.1;
@@ -888,6 +894,7 @@ function stepChaser(e, tx, ty, speed, dt) {
 function setHp(v) {
   playerHp = Math.max(0, Math.min(100, v));
   if (hudHpEl) hudHpEl.textContent = playerHp;
+  if (shell) shell.classList.toggle("lowhp", playerHp > 0 && playerHp <= 25);
 }
 function damagePlayer(amount) {
   if (playerHp <= 0) return;
@@ -960,7 +967,7 @@ function updateEnemies(dt, now) {
     if (en.state === "dead") {
       if (now > en.respawnAt) {
         en.x = en.sx + 0.5; en.y = en.sy + 0.5;
-        en.hp = en.maxHp || 3; en.state = "patrol"; en.wpi = 0;
+        en.hp = en.maxHp || 3; en.state = "patrol"; en.wpi = 0; en.introDone = false;
         en.dirX = 1; en.dirY = 0; en.tex = en.boss ? TEX_BOSS_A : TEX_SOLDIER_A; en.hScale = en.boss ? 1.0 : 0.72;
       }
       continue;
@@ -969,9 +976,10 @@ function updateEnemies(dt, now) {
     var dist = Math.hypot(dx, dy);
     var sees = dist < 9 && hasLOS(en.x, en.y, player.x, player.y);
     /* zombies only hunt what they can see — lose sight and they shamble back to patrol */
-    if (sees && en.state !== "chase") groan(en.boss);
+    if (sees && en.state !== "chase") { groan(en.boss); if (en.boss && !en.introDone) { en.introDone = true; showToast("<canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> THE FÜHRER AWAKENS!"); } }
     en.state = sees ? "chase" : "patrol";
     if (sees) en.lastSeen = now;
+    if (!sees && dist < 7 && Math.random() < dt * 0.05) groan(false, 0.04 + 0.09 * (1 - dist / 7)); /* distant zombies groan in the dark */
 
     if (en.state === "chase") {
       var melee = dist < 1.1;
@@ -1131,7 +1139,7 @@ function noiseBurst(dur, vol, freq) {
     src.start(t0); src.stop(t0 + dur + 0.02);
   } catch (e) { /* optional audio */ }
 }
-function groan(low) {
+function groan(low, vol) {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
@@ -1144,7 +1152,7 @@ function groan(low) {
     f.type = "lowpass"; f.frequency.value = 420;
     var g = audioCtx.createGain();
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.08);
+    g.gain.exponentialRampToValueAtTime(vol || 0.16, t0 + 0.08);
     g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.5);
     o.connect(f); f.connect(g); g.connect(audioCtx.destination);
     o.start(t0); o.stop(t0 + 0.55);
@@ -1158,11 +1166,11 @@ function showToast(text) {
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(function () { toast.classList.remove("on"); }, 1400);
 }
-function reload() { ammo = 30; hudAmmo.textContent = ammo; blip(330, 660, 0.1); }
+function reload() { reloadUntil = performance.now() + 450; ammo = 30; hudAmmo.textContent = ammo; blip(330, 660, 0.1); }
 
 function shoot() {
   var now = performance.now();
-  if (!started || invOpen || now - lastShot < 180) return;
+  if (!started || invOpen || now - lastShot < 180 || now < reloadUntil) return;
   lastShot = now;
   if (ammo <= 0) { reload(); return; }
   ammo--; hudAmmo.textContent = ammo;
@@ -1199,7 +1207,8 @@ function shoot() {
       hitE.state = "dead";
       hitE.respawnAt = performance.now() + 60000; /* back after 1 minute */
       hitE.tex = hitE.boss ? TEX_BOSS_DEAD : TEX_SOLDIER_DEAD; hitE.hScale = 0.8;
-      if (hitE.boss) bossKilled = true;
+      kills++; if (hudKills) hudKills.textContent = kills;
+      if (hitE.boss) { bossKilled = true; if (objectiveEl) objectiveEl.textContent = "Boss down! Type nour + Enter"; }
       score += hitE.boss ? 750 : 200; hudScore.textContent = score;
       setHp(playerHp + (hitE.boss ? 80 : 30)); /* killing heals: zombie +30 HP, boss +80 HP */
       showToast(hitE.boss ? "<canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> FUHRER ZOMBIE BOSS DOWN +800 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> +80 HP" : "<canvas class='pxico' data-icon='zombie' width='11' height='9' aria-hidden='true'></canvas> NAZI ZOMBIE DOWN +250 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> +30 HP");
@@ -1237,7 +1246,7 @@ function checkPickups() {
       setHp(100); /* every file you pick up refills your HP to full */
       showToast("<canvas class='pxico' data-icon='folder' width='11' height='7' aria-hidden='true'></canvas> FOUND: " + p.name + " +250 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> HP FULL");
       blip(523, 1046, 0.16);
-      if (filesFound === pickups.length) {
+      if (filesFound === pickups.length) { if (objectiveEl) objectiveEl.textContent = "All files found! Slay the Führer in HQ";
         setTimeout(function () { showToast("<canvas class='pxico' data-icon='trophy' width='11' height='9' aria-hidden='true'></canvas> ALL FILES FOUND!"); }, 1500);
       }
     }
@@ -1362,6 +1371,12 @@ function renderMovdyStein() {
       if (texCol < 0 || texCol >= tw) continue;
       ctx.drawImage(s.tex, texCol, 0, 1, th, stripe, drawStartY, 1, dh);
     }
+    if (s.maxHp && s.hp > 0 && s.hp < s.maxHp && screenX > 0 && screenX < W && tY < zBuffer[Math.max(0, Math.min(W - 1, screenX | 0))]) {
+      var bw = Math.max(18, size * 0.7), bx2 = screenX - bw / 2, by2 = drawStartY - 7;
+      ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillRect(bx2, by2, bw, 4);
+      ctx.fillStyle = s.boss ? "#ffe135" : "#e2231a";
+      ctx.fillRect(bx2 + 1, by2 + 1, (bw - 2) * s.hp / s.maxHp, 2);
+    }
   });
 
   drawWeapon(performance.now());
@@ -1441,10 +1456,12 @@ function toggleSecret() {
   if (player.x >= 20) {
     player.x = 8.5; player.y = 13.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
     showToast("<canvas class='pxico' data-icon='door' width='10' height='12' aria-hidden='true'></canvas> BACK TO HQ");
+    if (objectiveEl) objectiveEl.textContent = "Collect files • Slay the Führer in HQ";
   } else {
     player.x = 22.5; player.y = 2.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
     showToast("<canvas class='pxico' data-icon='bluecircle' width='9' height='8' aria-hidden='true'></canvas> DODO ROOM — حبيبي يا نور العين <canvas class='pxico' data-icon='music' width='11' height='7' aria-hidden='true'></canvas>");
     blip(659, 988, 0.18);
+    if (objectiveEl) objectiveEl.textContent = "You found the DODO ROOM";
   }
 }
 window.addEventListener("keydown", function (e) {
@@ -1540,6 +1557,7 @@ function loopFrame(now) {
   var lyT = (keys["KeyW"] || keys["ArrowUp"] || touch.forward) ? -1 : (keys["KeyS"] || keys["ArrowDown"]) ? 1 : 0;
   faceLookY += (lyT - faceLookY) * 0.12;
   gunRecoil = Math.max(0, gunRecoil - dt * 3.2);
+  if (crosshairEl) { var moving = keys["KeyW"] || keys["KeyA"] || keys["KeyS"] || keys["KeyD"] || keys["ArrowUp"] || keys["ArrowDown"]; crosshairEl.style.transform = "translate(-50%, -50%) scale(" + (1 + gunRecoil * 0.7 + (moving ? 0.3 : 0)).toFixed(2) + ")"; }
   drawFace(now || 0);
   renderMovdyStein();
 }
