@@ -420,6 +420,58 @@ var TEX_SOLDIER_DEAD = makeSpriteTex([
     ".BBB..RR..BBB...",
     "...RRRRRRRR.....",
 ], ZOMBIE_PAL);
+/* the Fuhrer Zombie boss: WW2 dictator villain, undead — side-part hair, toothbrush mustache, black tunic, medal, armband */
+var BOSS_BODY = [
+    "................",
+    "....NNNNNNNN....",
+    "...NNNNNNNNNN...",
+    "...NNNFFNNNNN...",
+    "....FFFFFFFF....",
+    "....FMMFFMMF....",
+    "....FEFFFFEF....",
+    "....TFFFFFFF....",
+    "....FFMMMMFF....",
+    "....DFFFFFFD....",
+    "...KKKKWWKKKK...",
+    "..WNNWKKWKKKKK..",
+    "..WWNKKWWWKKKK..",
+    "..WNNNKKWKKGKGS.",
+    "....DDDWWDDD....",
+    "....DDDDDDDD....",
+];
+var BOSS_PAL = { N: "#14100c", F: "#b8c4a4", E: "#ff2a1e", M: "#14100c", D: "#33362e", B: "#241d16", K: "#1d1f24", W: "#e8e6df", G: "#3a2c22", S: "#b8c4a4", T: "#c98a6a", R: "#5c0808" };
+var BOSS_HIT_PAL = { N: "#3a3428", F: "#e8e4c8", E: "#ffdd55", M: "#3a0d08", D: "#6e6a58", B: "#5a4638", K: "#5a5e6a", W: "#fff6e8", G: "#6e5138", S: "#e8e4c8", T: "#ff9a7a", R: "#ff2a1e" };
+function makeBossTex(legs, pal) { return makeSpriteTex(BOSS_BODY.concat(legs), pal || BOSS_PAL); }
+var TEX_BOSS_A = makeBossTex(ZOMBIE_LEGS_A);
+var TEX_BOSS_B = makeBossTex(ZOMBIE_LEGS_B);
+var TEX_BOSS_HIT = makeBossTex(ZOMBIE_LEGS_A, BOSS_HIT_PAL);
+var TEX_BOSS_DEAD = makeSpriteTex([
+    "................",
+    "................",
+    "....NNNNNN......",
+    "...NNNNNNNN.....",
+    "..KKKKKKKKKK....",
+    ".KKKTKKKRKKKK...",
+    ".SKKKKKKKKKKGGS.",
+    "..DDDDDDDDDD....",
+    ".BBB..RR..BBB...",
+    "...RRRRRRRR.....",
+], BOSS_PAL);
+var TEX_BOSS_FIRE = (function () {
+  var c = document.createElement("canvas");
+  c.width = 64; c.height = 88;
+  var g = c.getContext("2d");
+  g.drawImage(TEX_BOSS_A, 0, 0);
+  function F2(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
+  F2(48, 36, 4, 12, "#ff8a1c"); F2(48, 32, 4, 4, "#ffe135");
+  F2(48, 56, 4, 8, "#ff8a1c");
+  F2(34, 50, 12, 4, "#ffe135"); F2(54, 50, 6, 4, "#ffe135");
+  F2(38, 42, 4, 4, "#ff8a1c"); F2(56, 42, 4, 4, "#ff8a1c");
+  F2(38, 60, 4, 4, "#ff8a1c"); F2(56, 60, 4, 4, "#ff8a1c");
+  F2(44, 46, 12, 12, "#fff3b0"); F2(48, 50, 4, 4, "#ffffff");
+  return c;
+})();
+
 var GUN_ROWS = [
   "........................",
   "..........KKKK..........",
@@ -666,10 +718,13 @@ var enemies = [
 ].map(function (d) {
   return {
     x: d.sx + 0.5, y: d.sy + 0.5, sx: d.sx, sy: d.sy, wps: d.wp, wpi: 0,
-    dirX: 1, dirY: 0, hp: 3, state: "patrol", lastSeen: 0, nextAttack: 0,
+    dirX: 1, dirY: 0, hp: 3, maxHp: 3, state: "patrol", lastSeen: 0, nextAttack: 0,
     flashUntil: 0, muzzleUntil: 0, respawnAt: 0, tex: TEX_SOLDIER_A, hScale: 0.72
   };
 });
+/* the Fuhrer Zombie boss guards the HQ room: bigger, tougher, hits harder */
+var boss = enemies[4];
+boss.boss = true; boss.maxHp = 10; boss.hp = 10; boss.hScale = 1.0; boss.tex = TEX_BOSS_A;
 
 function hasLOS(x0, y0, x1, y1) {
   var dist = Math.hypot(x1 - x0, y1 - y0);
@@ -786,8 +841,8 @@ function updateEnemies(dt, now) {
     if (en.state === "dead") {
       if (now > en.respawnAt) {
         en.x = en.sx + 0.5; en.y = en.sy + 0.5;
-        en.hp = 3; en.state = "patrol"; en.wpi = 0;
-        en.dirX = 1; en.dirY = 0; en.tex = TEX_SOLDIER_A; en.hScale = 0.72;
+        en.hp = en.maxHp || 3; en.state = "patrol"; en.wpi = 0;
+        en.dirX = 1; en.dirY = 0; en.tex = en.boss ? TEX_BOSS_A : TEX_SOLDIER_A; en.hScale = en.boss ? 1.0 : 0.72;
       }
       continue;
     }
@@ -795,20 +850,22 @@ function updateEnemies(dt, now) {
     var dist = Math.hypot(dx, dy);
     var sees = dist < 9 && hasLOS(en.x, en.y, player.x, player.y);
     /* zombies only hunt what they can see — lose sight and they shamble back to patrol */
-    if (sees && en.state !== "chase") groan();
+    if (sees && en.state !== "chase") groan(en.boss);
     en.state = sees ? "chase" : "patrol";
     if (sees) en.lastSeen = now;
 
     if (en.state === "chase") {
       var melee = dist < 1.1;
       if (dist < 7.5 && now >= en.nextAttack) {
-        en.nextAttack = now + 900;
-        damagePlayer(melee ? 8 : 6 + (Math.random() * 7 | 0));
+        en.nextAttack = now + (en.boss ? 650 : 900);
+        var dmg = melee ? 8 : 6 + (Math.random() * 7 | 0);
+        if (en.boss) dmg = Math.round(dmg * 1.7);
+        damagePlayer(dmg);
         en.muzzleUntil = now + 90;
         noiseBurst(0.07, 0.22, 1500);
       }
       if (dist > 1.25) {
-        stepChaser(en, Math.floor(player.x), Math.floor(player.y), 1.9, dt);
+        stepChaser(en, Math.floor(player.x), Math.floor(player.y), en.boss ? 1.65 : 1.9, dt);
       }
     } else {
       var wp = en.wps[en.wpi];
@@ -827,7 +884,11 @@ function updateEnemies(dt, now) {
       if (openCell(Math.floor(nnx), Math.floor(nny))) { en.x = nnx; en.y = nny; }
     }
 
-    en.tex = now < en.flashUntil ? TEX_SOLDIER_HIT : (now < en.muzzleUntil ? TEX_SOLDIER_FIRE : ((((now / 340) | 0) % 2) ? TEX_SOLDIER_A : TEX_SOLDIER_B));
+    if (en.boss) {
+      en.tex = now < en.flashUntil ? TEX_BOSS_HIT : (now < en.muzzleUntil ? TEX_BOSS_FIRE : ((((now / 340) | 0) % 2) ? TEX_BOSS_A : TEX_BOSS_B));
+    } else {
+      en.tex = now < en.flashUntil ? TEX_SOLDIER_HIT : (now < en.muzzleUntil ? TEX_SOLDIER_FIRE : ((((now / 340) | 0) % 2) ? TEX_SOLDIER_A : TEX_SOLDIER_B));
+    }
   }
 }
 
@@ -942,15 +1003,15 @@ function noiseBurst(dur, vol, freq) {
     src.start(t0); src.stop(t0 + dur + 0.02);
   } catch (e) { /* optional audio */ }
 }
-function groan() {
+function groan(low) {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
     var t0 = audioCtx.currentTime;
     var o = audioCtx.createOscillator();
     o.type = "sawtooth";
-    o.frequency.setValueAtTime(85 + Math.random() * 25, t0);
-    o.frequency.exponentialRampToValueAtTime(45, t0 + 0.45);
+    o.frequency.setValueAtTime(low ? 52 + Math.random() * 10 : 85 + Math.random() * 25, t0);
+    o.frequency.exponentialRampToValueAtTime(low ? 36 : 45, t0 + 0.45);
     var f = audioCtx.createBiquadFilter();
     f.type = "lowpass"; f.frequency.value = 420;
     var g = audioCtx.createGain();
@@ -1008,9 +1069,9 @@ function shoot() {
     if (hitE.hp <= 0) {
       hitE.state = "dead";
       hitE.respawnAt = performance.now() + 18000;
-      hitE.tex = TEX_SOLDIER_DEAD; hitE.hScale = 0.8;
-      score += 200; hudScore.textContent = score;
-      showToast("🧟 NAZI ZOMBIE DOWN +250");
+      hitE.tex = hitE.boss ? TEX_BOSS_DEAD : TEX_SOLDIER_DEAD; hitE.hScale = 0.8;
+      score += hitE.boss ? 750 : 200; hudScore.textContent = score;
+      showToast(hitE.boss ? "👹 FUHRER ZOMBIE BOSS DOWN +800" : "🧟 NAZI ZOMBIE DOWN +250");
       blip(700, 900, 0.15);
     }
   }
@@ -1204,10 +1265,13 @@ function renderMinimap() {
   });
   enemies.forEach(function (en) {
     if (en.state === "dead") return;
-    mctx.fillStyle = "#e02020";
-    mctx.fillRect(en.x * s - 2, en.y * s - 2, 4, 4);
-    mctx.fillStyle = "#5c0d0d";
-    mctx.fillRect(en.x * s - 1, en.y * s - 1, 2, 2);
+    if (en.boss) {
+      mctx.fillStyle = "#14181d"; mctx.fillRect(en.x * s - 4, en.y * s - 4, 8, 8);
+      mctx.fillStyle = "#ffe135"; mctx.fillRect(en.x * s - 1, en.y * s - 1, 2, 2);
+    } else {
+      mctx.fillStyle = "#e02020"; mctx.fillRect(en.x * s - 2, en.y * s - 2, 4, 4);
+      mctx.fillStyle = "#5c0d0d"; mctx.fillRect(en.x * s - 1, en.y * s - 1, 2, 2);
+    }
   });
   drawMinimapHero(player.x * s, player.y * s);
   mctx.strokeStyle = "#57ff8a";
