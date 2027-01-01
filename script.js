@@ -521,21 +521,43 @@ var ZOMBIE_LEGS_B = [
     "..BBBB.....BBBB.",
 ];
 function makeZombieTex(legs, pal) { return makeSpriteTex(ZOMBIE_BODY.concat(legs), pal || ZOMBIE_PAL); }
-var TEX_SOLDIER_A = makeZombieTex(ZOMBIE_LEGS_A);
-var TEX_SOLDIER_B = makeZombieTex(ZOMBIE_LEGS_B);
-var TEX_SOLDIER_HIT = makeZombieTex(ZOMBIE_LEGS_A, { H: "#7d8474", F: "#d8dcb8", E: "#ffdd55", U: "#d98c7a", D: "#6e6a58", B: "#5a4638", G: "#6e5138", S: "#d8dcb8", R: "#ff2a1e", T: "#ff9a7a", M: "#5a1610", W: "#fff6e8", N: "#3a0d08" });
+/* normal enemy (Wolf3D guard homage): steel helmet, green-grey tunic, diagonal strap, belt, pistol in the right hand */
+var SOLDIER_PAL = { H: "#46525b", L: "#93a3ad", F: "#dfb48c", E: "#ff2a1e", M: "#1c0f0c", U: "#4c6248", D: "#3c463a", B: "#1d1f24", K: "#14161a", W: "#cfd3d9", G: "#23262b", S: "#dfb48c", R: "#b01e14", N: "#14100c", T: "#c98a6a" };
+var SOLDIER_HIT_PAL = { H: "#7d8b96", L: "#d6e2ea", F: "#ffe0b8", E: "#ffdd55", M: "#3a0d08", U: "#8ab084", D: "#6e7d68", B: "#5a4638", K: "#3a3428", W: "#fff6e8", G: "#5a5e6a", S: "#ffe0b8", R: "#ff2a1e", N: "#3a0d08", T: "#ff9a7a" };
+var SOLDIER_BODY = [
+    "................",
+    ".....HHHHHH.....",
+    "....HHLLHHHH....",
+    "...LLLLLLLLLL...",
+    "....FFFFFFFF....",
+    "....FMMFFMMF....",
+    "....FEFFFFEF....",
+    "....FFTTFFFF....",
+    "....FFFMMFFF....",
+    ".....FFFFFF.....",
+    "...UUUUUUUUUU...",
+    "..UUUKKUUUUUU...",
+    "..UUUUKKUUUUUU..",
+    "..SUUUUKKUUUSGG.",
+    "...UKKKWWKKKUUGG",
+    "....DDDDDDDD.G..",
+];
+function makeSoldierTex(legs, pal) { return makeSpriteTex(SOLDIER_BODY.concat(legs), pal || SOLDIER_PAL); }
+var TEX_SOLDIER_A = makeSoldierTex(ZOMBIE_LEGS_A);
+var TEX_SOLDIER_B = makeSoldierTex(ZOMBIE_LEGS_B);
+var TEX_SOLDIER_HIT = makeSoldierTex(ZOMBIE_LEGS_A, SOLDIER_HIT_PAL);
 var TEX_SOLDIER_DEAD = makeSpriteTex([
     "................",
     "................",
-    "....HHHHHH......",
-    "...HHHHHHHH.....",
+    "....HHHHHHH.....",
+    "...HHHHHHHHH....",
     "..UUUUUUUUUU....",
     ".UUUTUUURUUUU...",
     ".SUUUUUUUUUUGGS.",
     "..DDDDDDDDDD....",
     ".BBB..RR..BBB...",
     "...RRRRRRRR.....",
-], ZOMBIE_PAL);
+], SOLDIER_PAL);
 /* runner zombie: fast melee hunter in a purple shirt (Tools room) */
 var RUNNER_PAL = { H: "#2e2438", F: "#c2cf9f", E: "#ffdd55", U: "#6a2a9e", D: "#2c2434", B: "#1c1410", G: "#3a2c22", S: "#c2cf9f", R: "#5c0808", T: "#c98a6a", M: "#1c0f0c", W: "#e8e6df", N: "#14100c" };
 var RUNNER_HIT_PAL = { H: "#5a4a6e", F: "#e8e4c8", E: "#ffffff", U: "#b48ad9", D: "#6e5a7a", B: "#5a4638", G: "#6e5138", S: "#e8e4c8", R: "#ff2a1e", T: "#ff9a7a", M: "#5a1610", W: "#fff6e8", N: "#3a0d08" };
@@ -752,12 +774,10 @@ var TEX_SOLDIER_FIRE = (function () {
   var g = c.getContext("2d");
   g.drawImage(TEX_SOLDIER_A, 0, 0);
   function F2(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
-  F2(52, 36, 4, 12, "#ff8a1c"); F2(52, 32, 4, 4, "#ffe135");
-  F2(52, 56, 4, 8, "#ff8a1c");
-  F2(38, 50, 12, 4, "#ffe135"); F2(58, 50, 6, 4, "#ffe135");
-  F2(42, 42, 4, 4, "#ff8a1c"); F2(60, 42, 4, 4, "#ff8a1c");
-  F2(42, 60, 4, 4, "#ff8a1c"); F2(60, 60, 4, 4, "#ff8a1c");
-  F2(48, 46, 12, 12, "#fff3b0"); F2(52, 50, 4, 4, "#ffffff");
+  F2(52, 54, 4, 10, "#ff8a1c"); F2(52, 50, 4, 4, "#ffe135");
+  F2(56, 52, 4, 12, "#ff8a1c"); F2(56, 48, 4, 4, "#ffe135");
+  F2(48, 58, 12, 4, "#ffe135"); F2(50, 62, 10, 4, "#ff5722");
+  F2(52, 56, 4, 4, "#fff3b0"); F2(56, 56, 4, 4, "#ffffff");
   return c;
 })();
 
