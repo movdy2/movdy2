@@ -64,7 +64,9 @@ var MAP = [
   "1111111111111111"
 ];
 var MW = MAP[0].length, MH = MAP.length;
+var SECRET_MAP = ["55555", "50005", "50005", "50005", "55555"]; /* blue secret room east of the maze: cells x 20..24, y 0..4 (walls = cell 5) */
 function cellAt(x, y) {
+  if (x >= 20 && x < 25 && y >= 0 && y < 5) { var sc = SECRET_MAP[y].charAt(x - 20); return sc === "0" ? 0 : parseInt(sc, 10); }
   if (x < 0 || y < 0 || x >= MW || y >= MH) return 1;
   var c = MAP[y].charAt(x);
   return c === "0" ? 0 : parseInt(c, 10);
@@ -145,6 +147,24 @@ var TEX = [
     g.fillStyle = "#4c5054"; g.fillRect(0, 30, 64, 4);
     g.fillStyle = "#8a9096"; g.fillRect(0, 30, 64, 1);
     g.fillStyle = "#5c0a0a"; g.fillRect(6, 58, 18, 4); g.fillRect(40, 60, 12, 3);
+  }),
+  makeTex(function (g) { /* secret room: deep-blue starry stone */
+    g.fillStyle = "#0a1a3a"; g.fillRect(0, 0, 64, 64);
+    var shades = ["#1b3a6e", "#24477f", "#17325e", "#1e4076"];
+    for (var row = 0; row < 4; row++) {
+      var off = (row % 2) * -16;
+      for (var col = -1; col < 3; col++) {
+        g.fillStyle = shades[(row * 3 + col + 8) % 4];
+        g.fillRect(off + col * 32 + 1, row * 16 + 1, 30, 14);
+        g.fillStyle = "#4a7fc9"; g.fillRect(off + col * 32 + 1, row * 16 + 1, 30, 2);
+        g.fillStyle = "#0d2145"; g.fillRect(off + col * 32 + 1, row * 16 + 13, 30, 2);
+      }
+    }
+    rndDots(g, "#cfe6ff", 40);
+    g.fillStyle = "#ffffff";
+    g.fillRect(10, 12, 2, 6); g.fillRect(8, 14, 6, 2);
+    g.fillRect(48, 34, 2, 6); g.fillRect(46, 36, 6, 2);
+    g.fillRect(28, 52, 2, 6); g.fillRect(26, 54, 6, 2);
   })
 ];
 
@@ -657,6 +677,58 @@ var TEX_PROP_SAP1 = makeTex(function (g) {
   g.fillStyle = "#8a93a0"; g.font = "bold 7px monospace";
   g.fillText("FROM SCRATCH", 32, 59);
 });
+var TEX_PROP_NOUR = makeTex(function (g) { /* Nour El Ain painting: original pixel-art homage to the album cover layout */
+  g.clearRect(0, 0, 64, 64);
+  g.fillStyle = "#2a6ea8"; g.fillRect(0, 0, 64, 26);
+  g.fillStyle = "#5aa7d6"; g.fillRect(0, 22, 64, 6);
+  g.fillStyle = "#e3d3a8"; g.fillRect(0, 28, 64, 36);
+  g.strokeStyle = "#bfae84"; g.lineWidth = 2;
+  g.beginPath(); g.arc(12, 36, 8, 0.2, 2.4); g.stroke();
+  g.beginPath(); g.arc(28, 46, 10, 0.4, 2.6); g.stroke();
+  g.fillStyle = "#c98a5a"; g.fillRect(19, 12, 6, 6);
+  g.fillStyle = "#14100c"; g.fillRect(19, 11, 6, 3);
+  g.fillStyle = "#ddd3ae"; g.fillRect(16, 18, 12, 16);
+  g.fillStyle = "#cbbd94"; g.fillRect(24, 18, 4, 16);
+  g.fillStyle = "#f2ede2"; g.fillRect(17, 34, 4, 18); g.fillRect(23, 34, 4, 18);
+  g.fillStyle = "#8a5f36"; g.fillRect(17, 52, 4, 2); g.fillRect(23, 52, 4, 2);
+  g.fillStyle = "#ded2ef"; g.fillRect(50, 0, 14, 64);
+  g.font = "italic bold 9px Georgia, serif"; g.textAlign = "left";
+  g.fillStyle = "#7a5b1e"; g.fillText("Nour El Ain", 3, 10);
+  g.fillStyle = "#f4e3b2"; g.fillText("Nour El Ain", 2, 9);
+  g.save(); g.translate(57, 32); g.rotate(Math.PI / 2);
+  g.fillStyle = "#2a5fb0"; g.font = "bold 10px monospace"; g.textAlign = "center";
+  g.fillText("AMR DIAB", 0, 3);
+  g.restore();
+  g.strokeStyle = "#7a6a45"; g.lineWidth = 2; g.strokeRect(1, 1, 62, 62);
+});
+var TEX_PROP_DODO = makeTex(function (g) { /* card: dodo bird wearing a blue cap */
+  g.clearRect(0, 0, 64, 64);
+  g.fillStyle = "#fdf6e3"; g.fillRect(2, 2, 60, 60);
+  g.strokeStyle = "#1793D1"; g.lineWidth = 3; g.strokeRect(3, 3, 58, 58);
+  g.fillStyle = "#14181d"; g.font = "bold 10px monospace"; g.textAlign = "left";
+  g.fillText("DODO", 7, 13);
+  g.fillStyle = "#8d99ae";
+  g.beginPath(); g.ellipse(30, 34, 16, 13, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#6e7b8f";
+  g.beginPath(); g.ellipse(20, 30, 7, 9, -0.5, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#8d99ae"; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(15, 30); g.lineTo(7, 24); g.stroke();
+  g.beginPath(); g.moveTo(15, 34); g.lineTo(6, 34); g.stroke();
+  g.beginPath(); g.moveTo(16, 38); g.lineTo(8, 43); g.stroke();
+  g.fillStyle = "#8d99ae"; g.beginPath(); g.arc(42, 24, 9, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#e8a33d";
+  g.beginPath(); g.moveTo(48, 22); g.lineTo(58, 27); g.lineTo(47, 30); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(55, 26); g.lineTo(58, 27); g.lineTo(54, 31); g.closePath(); g.fill();
+  g.fillStyle = "#14181d"; g.beginPath(); g.arc(44, 22, 2, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#1793D1";
+  g.beginPath(); g.arc(42, 20, 10, Math.PI, 0); g.fill();
+  g.fillRect(40, 18, 20, 4);
+  g.fillStyle = "#0d6ea8"; g.fillRect(40, 21, 20, 2);
+  g.strokeStyle = "#e87d2d"; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(26, 46); g.lineTo(26, 53); g.stroke();
+  g.beginPath(); g.moveTo(36, 46); g.lineTo(36, 53); g.stroke();
+  g.fillStyle = "#e87d2d"; g.fillRect(21, 53, 9, 3); g.fillRect(31, 53, 9, 3);
+});
 var TEX_PROP_CODE = makePickupTex("</>", "#14301e");
 var TEX_PROP_ARCH = makeTex(function (g) {
   g.clearRect(0, 0, 64, 64);
@@ -702,7 +774,9 @@ var deptProps = [
   { x: 1.5, y: 2.5, tex: TEX_PROP_ROBLOX, hScale: 0.75 },
   { x: 4.5, y: 13.5, tex: TEX_PROP_SAP1, hScale: 0.75 },
   { x: 14.5, y: 9.5, tex: TEX_PROP_PC, hScale: 0.6 },
-  { x: 11.5, y: 11.5, tex: TEX_PROP_TOOLS, hScale: 0.6 }
+  { x: 11.5, y: 11.5, tex: TEX_PROP_TOOLS, hScale: 0.6 },
+  { x: 22.5, y: 1.5, tex: TEX_PROP_NOUR, hScale: 0.85 },
+  { x: 21.5, y: 3.5, tex: TEX_PROP_DODO, hScale: 0.75 }
 ];
 
 /* ============ Nazi zombie soldiers (patrol -> chase -> attack) ============ */
@@ -721,6 +795,8 @@ var enemies = [
   };
 });
 /* the Fuhrer Zombie boss guards the HQ room: bigger, tougher, hits harder */
+var bossKilled = false; /* typing nour + Enter after the boss dies opens the secret room */
+var secretBuf = "";
 var boss = enemies[4];
 boss.boss = true; boss.maxHp = 10; boss.hp = 10; boss.hScale = 1.0; boss.tex = TEX_BOSS_A;
 
@@ -925,6 +1001,12 @@ var PANELS = {
     title: "🛠️ TOOLS ARMORY",
     body: "<p><b>ESP32</b> · <b>Arduino</b> · <b>Obsidian</b> · <b>Flask</b> · <b>Git</b> · <b>Qt</b></p>" +
       "<p>Hardware, dev tools, and notes — everything needed to build the rooms around you.</p>"
+  },
+  SECRET: {
+    title: "🔵 SECRET ROOM",
+    body: "<p>🎶 <b>NOUR EL AIN</b> — you killed the Fuhrer and found the blue room.</p>" +
+      "<p>🖼️ The album painting hangs here. 🦤 A dodo in a blue cap watches over it.</p>" +
+      "<p>Type <b>nour</b> + <b>Enter</b> again to leave.</p>"
   }
 };
 var lastSectorKey = "";
@@ -940,10 +1022,11 @@ var SECTOR_TINT = {
   LANG:     { wall: "rgba(60, 220, 120, 0.18)", floor: "rgba(60, 220, 120, 0.09)" },
   EMBEDDED: { wall: "rgba(240, 160, 40, 0.20)", floor: "rgba(240, 160, 40, 0.10)" },
   HQ:       { wall: "rgba(210, 30, 30, 0.22)",  floor: "rgba(210, 30, 30, 0.11)" },
-  TOOLS:    { wall: "rgba(70, 110, 240, 0.20)", floor: "rgba(70, 110, 240, 0.10)" }
+  TOOLS:    { wall: "rgba(70, 110, 240, 0.20)", floor: "rgba(70, 110, 240, 0.10)" },
+  SECRET:  { wall: "rgba(50, 110, 255, 0.28)", floor: "rgba(50, 110, 255, 0.22)" }
 };
 function updatePanelFor(x, y) {
-  var k = sectorKeyFrom(x, y);
+  var k = x >= 20 ? "SECRET" : sectorKeyFrom(x, y); /* secret pocket lives east of the map */
   if (k === lastSectorKey) return;
   lastSectorKey = k;
   panelTitle.textContent = PANELS[k].title;
@@ -1069,6 +1152,7 @@ function shoot() {
       hitE.state = "dead";
       hitE.respawnAt = performance.now() + 60000; /* back after 1 minute */
       hitE.tex = hitE.boss ? TEX_BOSS_DEAD : TEX_SOLDIER_DEAD; hitE.hScale = 0.8;
+      if (hitE.boss) bossKilled = true;
       score += hitE.boss ? 750 : 200; hudScore.textContent = score;
       setHp(playerHp + (hitE.boss ? 80 : 30)); /* killing heals: zombie +30 HP, boss +80 HP */
       showToast(hitE.boss ? "👹 FUHRER ZOMBIE BOSS DOWN +800 ❤️ +80 HP" : "🧟 NAZI ZOMBIE DOWN +250 ❤️ +30 HP");
@@ -1154,10 +1238,10 @@ function renderMovdyStein() {
   ctx.fillRect(0, 0, W, H / 2);
   ctx.fillStyle = grad;
   ctx.fillRect(0, H / 2, W, H / 2);
-  ctx.fillStyle = SECTOR_TINT[sectorKeyFrom(player.x, player.y)].floor;
+  var roomKey = player.x >= 20 ? "SECRET" : sectorKeyFrom(player.x, player.y);
+  ctx.fillStyle = SECTOR_TINT[roomKey].floor;
   ctx.fillRect(0, H / 2, W, H / 2);
-  var roomKey = sectorKeyFrom(player.x, player.y);
-  var roomTex = TEX_ROOM[roomKey];
+  var roomTex = TEX_ROOM[roomKey] || TEX[4];
 
   for (var x = 0; x < W; x++) {
     var cameraX = 2 * x / W - 1;
@@ -1306,13 +1390,29 @@ function startGame() {
 document.getElementById("startBtn").addEventListener("click", startGame);
 overlay.addEventListener("click", startGame);
 
+function toggleSecret() {
+  if (player.x >= 20) {
+    player.x = 8.5; player.y = 13.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
+    showToast("🚪 BACK TO HQ");
+  } else {
+    player.x = 22.5; player.y = 2.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
+    showToast("🔵 SECRET ROOM — NOUR EL AIN 🎶");
+    blip(659, 988, 0.18);
+  }
+}
 window.addEventListener("keydown", function (e) {
+  if (e.key && e.key.length === 1) secretBuf = (secretBuf + e.key.toLowerCase()).slice(-8);
+  if (e.code === "Enter" && started && !invOpen && secretBuf.indexOf("nour") !== -1) {
+    if (bossKilled || player.x >= 20) toggleSecret();
+    else showToast("🔒 SECRET LOCKED — kill the Fuhrer boss first!");
+    secretBuf = "";
+  }
   if (e.code === "Tab") { e.preventDefault(); setInventory(!invOpen); return; }
   if (e.code === "KeyI") { setInventory(!invOpen); return; }
   if (e.code === "Escape") { setInventory(false); return; }
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].indexOf(e.code) >= 0 && started) e.preventDefault();
   keys[e.code] = true;
-  if (e.code === "KeyR") reload();
+  if (e.code === "KeyR" && secretBuf.slice(0, -1).slice(-3) !== "nou") reload(); /* typing "nour" must not reload mid-code */
 });
 window.addEventListener("keyup", function (e) { keys[e.code] = false; });
 window.addEventListener("blur", function () { for (var bk in keys) keys[bk] = false; });
