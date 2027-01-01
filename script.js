@@ -1702,6 +1702,7 @@ function shoot() {
   lastShot = now;
   if (ammo <= 0) { reload(); return; }
   ammo--; hudAmmo.textContent = ammo;
+  if (ammo <= 0) reload(); /* automatic reload only: last bullet fired -> gun auto-reloads (450ms dip) */
   noiseBurst(0.13, 0.5, 2200);
   faceGrimaceUntil = performance.now() + 200;
   gunRecoil = 1; gunFlashUntil = performance.now() + 60;
@@ -2067,7 +2068,6 @@ window.addEventListener("keydown", function (e) {
   if (e.code === "Escape") { setInventory(false); return; }
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].indexOf(e.code) >= 0 && started) e.preventDefault();
   keys[e.code] = true;
-  if (e.code === "KeyR" && secretBuf.slice(0, -1).slice(-3) !== "nou") reload(); /* typing "nour" must not reload mid-code */
 });
 window.addEventListener("keyup", function (e) { keys[e.code] = false; });
 window.addEventListener("blur", function () { for (var bk in keys) keys[bk] = false; });
