@@ -298,6 +298,61 @@ var FONT5 = {
   "8": [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
   "+": [".....", "..#..", "..#..", ".###.", "..#..", "..#..", "....."]
 };
+/* pixel-art UI icons: every emoji in the UI is hand-drawn pixel art in code (no AI images) */
+var ICON_PAL = { K: "#14181d", W: "#ffffff", R: "#e2231a", D: "#8a0d0d", G: "#57ff8a", g: "#2ea85c", B: "#2f6df6", b: "#1793D1", Y: "#ffe135", O: "#ff8a1c", P: "#b388ff", p: "#7a3ea8", S: "#d8a878", s: "#a8bfa0", T: "#9aa0a6", t: "#c8ccd0", N: "#6e4520", n: "#c98a5a", M: "#5c6066", A: "#e3d3a8", a: "#e3d3a8", I: "#9fd8ff", d: "#8d99ae", w: "#6e7b8f", E: "#14100c" };
+var ICONS = {
+  backpack: ["..OOOOOO..", ".ONNNNNNO.", ".ONNNNNNO.", "ONNNNNNNNO", "ONKNNNNKNO", "ONNNNNNNNO", ".ONRRRRNO.", ".ONRRRRNO.", ".ONNNNNNO.", "..ONNNNO..", "...OOOO..."],
+  person: ["...SSSS...", "...SSSS...", "...SSSS...", "..SSSSSS..", ".BBBBBBBB.", "BBBBBBBBBB", "BBB.BB.BBB", "BBB.BB.BBB", "BBB....BBB"],
+  people: ["..SSSS..SSSS..", "..SSSS..SSSS..", "..SSSS..SSSS..", ".BBBBBBBBBBBB.", "BBBBBBBBBBBBBB", "BBBBBBBBBBBBBB"],
+  gamepad: ["..pppppppp..", ".pppppppppp.", "pppppppppppp", "ppWWppppRRpp", "ppWWppppGGpp", "ppppppppBBpp", ".pppppppppp.", "..pp....pp.."],
+  penguin: ["...KKKK...", "..KKKKKK..", "..KWKKWK..", "...KOOOK..", "..KKKKKK..", ".KKWWWWKK.", ".KWWWWWWK.", ".KWWWWWWK.", ".KKWWWWKK.", "..KKKKKK..", "..OOOOOO.."],
+  plug: ["..tt..tt..", "..tt..tt..", "..OOOOOO..", ".OOOOOOOO.", ".OOOOOOOO.", "..OOOOOO..", "...OOOO...", "....OO....", "....MM...."],
+  bolt: [".....YYY.", "....YYY..", "...YYY...", "..YYYYYY.", "....YYY..", "...YYY...", "...YY....", "..YY.....", "..Y......"],
+  flask: ["...tttt...", "...t..t...", "...t..t...", "..tBBBBt..", "..tBBBBt..", ".tBBWWBBt.", ".tBBBBBBt.", ".tBBBBBBt.", "..tBBBBt..", "...tttt..."],
+  toolbox: ["...TTTTTT...", "..T......T..", "..TTTTTTTT..", ".RRRRRRRRRR.", "RRRRRRRRRRRR", "RRRRYYYYRRRR", "RRRRRRRRRRRR", ".RRRRRRRRRR."],
+  fire: [".....R....", "....RR....", "....ROR...", "...ROOR...", "...ROOOR..", "..ROOOOR..", "..ROYOYOR.", ".ROYOOYOR.", ".ROOOOOOR.", "..ROOOOR..", "...OOOO..."],
+  close: ["RR.....RR", "RRR...RRR", ".RRR.RRR.", "..RRRRR..", "...RRR...", "..RRRRR..", ".RRR.RRR.", "RRR...RRR", "RR.....RR"],
+  skull: ["...WWWWW...", "..WWWWWWW..", ".WWWWWWWWW.", ".WKWWKWKWW.", ".WWWWWWWWW.", "..WWKWWKWW.", "..WWWWWWW..", "...W.W.W...", "...W.W.W..."],
+  gear: ["..T.T.T..", ".TTTTTTT.", "T.TTT.T.T", "TTTKKKTTT", "TTKKKKKTT", "TTTKKKTTT", "T.TTT.T.T", ".TTTTTTT.", "..T.T.T.."],
+  heart: [".RR....RR.", "RRRR..RRRR", "RRRRRRRRRR", "RRRRRRRRRR", ".RRRRRRRR.", "..RRRRRR..", "...RRRR...", "....RR...."],
+  target: ["....RRR....", "..RRRRRRR..", ".RRWWWWRRR.", "RRWWBBBWWRR", "RWWBBBBBWWR", "RRWWBBBWWRR", ".RRWWWWRRR.", "..RRRRRRR..", "....RRR...."],
+  music: [".....BBBB..", ".....B..B..", ".....B..B..", ".....B..B..", ".....B..B..", ".BBBBBBBB..", "BBBBBBBBB.."],
+  trophy: [".YYYYYYYYY.", "YYKYYYYYKYY", "YYYYYYYYYYY", ".YYYYYYYYY.", "..YYYYYYY..", "...YYYYY...", "....YYY....", "....YYY....", "...YYYYY..."],
+  boss: ["...EEEEEE..", "..EEEEEEEE.", "..EEssssEE.", ".ssssssssss", ".sKKssssKKs", ".sRRssssRRs", ".sssssssss.", ".sssKKKKsss", "..sssssss..", "...sssss..."],
+  folder: ["YYYY.......", "YYYYYYYYYY.", "YYYYYYYYYYY", "YYKKKKKKKYY", "YYYYYYYYYYY", "YYYYYYYYYYY", ".YYYYYYYYY."],
+  chart: [".Y...G...B.", ".Y...G...B.", ".Y...G.G.B.", ".Y.Y.G.G.B.", ".Y.Y.G.G.B.", ".Y.Y.G.G.B.", ".YYYYYYYYYY", ".KKKKKKKKKK"],
+  telescope: ["..........BB", ".........BBB", "........BBB.", ".....TTTT...", "...TTTT.....", ".TTTT.......", "TTTT........", ".TT...T.....", ".T....T....."],
+  bluecircle: ["..BBBB...", ".BBBBBB..", "BBBBBBBB.", "BBBBBBBB.", "BBBBBBBB.", "BBBBBBBB.", ".BBBBBB..", "..BBBB..."],
+  joystick: ["....RRRR...", "...RRRRRR..", "...RRRRRR..", "....KKKK...", "....KKKK...", "....KKKK...", "..TTTTTT...", ".TTTTTTTT..", "TTTTTTTTTT.", ".TTTTTTTT.."],
+  desktop: [".TTTTTTTTTT.", "TTTTTTTTTTTT", "TTGGGGGGGGTT", "TTGTTGGTTGTT", "TTGGGGGGGGTT", ".TTTTTTTTTT.", ".....TT.....", "....TTTT....", "..TTTTTTTT.."],
+  painting: ["MMMMMMMMMMMM", "MbbbbbbbbbbM", "MbYbbbbbbbbM", "MbbbbbbbbbbM", "MbbbbbbbbbbM", "MaaaaaaaaaaM", "MaaaaaaaaaaM", "MaaaaaaaaaaM", "MMMMMMMMMMMM"],
+  lock: ["...tttt...", "..t....t..", "..t....t..", ".tttttttt.", "tttttttttt", "tttKKKKttt", "ttttKKtttt", "ttttKKtttt"],
+  door: [".MMMMMMMM.", ".MMMMMMMM.", ".MMKMMMMM.", ".MMMMMMMM.", ".MMMMMYMM.", ".MMMMMMMM.", ".MMMMMMMM.", ".MMMMMMMM.", ".MMMMMMMM.", ".MMMMMMMM.", ".MMMMMMMM.", ".MMMMMMMM."],
+  bread: ["....NNNN...", "..NNNNNNN..", ".NNNNNNNNN.", "NNNNNNKNNN.", "NNNNNNNNN..", ".NNNNNNK...", "..NNNN....."],
+  dodo: ["....BBBB....", "...BBBBBB...", "..ddddddddBB", "..ddKdddOOO.", "..ddddddddd.", ".dddddddddd.", ".wwdddddddd.", ".dddddddddd.", "..dd..dd....", "..OO..OO...."],
+  cube: ["..IIIIII..", ".IIIIIIII.", ".IWIIIIIIW", ".IIIIIIII.", ".IIIIIIII.", ".IIIIIIWII", "..IIIIII.."],
+  zombie: ["..KKKKKKK..", ".KsssssssK.", ".sssssssss.", ".sRRsssRRs.", ".sssssssss.", "..ssKKKss..", "..sRRRRRs..", "..sssssss..", "...KKKKK..."],
+  play: [".GGGG....", ".GGGGG...", ".GGGGGG..", ".GGGGGGG.", ".GGGGGG..", ".GGGGG...", ".GGGG...."],
+};
+function drawIcon(cv) {
+  var rows = ICONS[cv.getAttribute("data-icon")];
+  if (!rows) return;
+  cv.width = rows[0].length; cv.height = rows.length;
+  var g = cv.getContext("2d");
+  for (var r = 0; r < rows.length; r++) for (var c = 0; c < rows[r].length; c++) {
+    var col = ICON_PAL[rows[r].charAt(c)];
+    if (!col) continue;
+    g.fillStyle = col;
+    g.fillRect(c, r, 1, 1);
+  }
+}
+function hydrateIcons(root) {
+  if (!root || !root.querySelectorAll) return;
+  var list = root.querySelectorAll("canvas.pxico");
+  for (var i = 0; i < list.length; i++) drawIcon(list[i]);
+}
+hydrateIcons(document);
+
 function makePixelTile(label, bg, fg) {
   var scale = 3, pad = 9;
   var units = label.length * 6 - 1;
@@ -852,7 +907,7 @@ function damagePlayer(amount) {
   damageFlash.classList.add("on");
   setTimeout(function () { damageFlash.classList.remove("on"); }, 180);
   if (playerHp <= 0) {
-    showToast("☠️ YOU DIED — back at HQ (-200)");
+    showToast("<canvas class='pxico' data-icon='skull' width='11' height='9' aria-hidden='true'></canvas> YOU DIED — back at HQ (-200)");
     score = Math.max(0, score - 200); hudScore.textContent = score;
     player.x = 8.5; player.y = 13.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
     setHp(100);
@@ -970,42 +1025,42 @@ function updateEnemies(dt, now) {
 /* ============ sector panels (rooms = topics) ============ */
 var PANELS = {
   GAME: {
-    title: "🎮 GAME DEV LAB",
-    body: "<p>🎮 <b>Roblox Games (Lua, Roblox Studio)</b> — gameplay systems, UI, events.</p>" +
-      "<p>👤 <a href=\"https://www.roblox.com/ar/users/981486857/profile\" target=\"_blank\" rel=\"noopener\">My Roblox account ↗</a> · " +
-      "👥 <a href=\"https://www.roblox.com/ar/communities/32961154/helal-studio#!/about\" target=\"_blank\" rel=\"noopener\">Helal Studio group ↗</a></p>" +
-      "<p>🎯 <b>Unreal Engine (C++)</b> · 🧊 <b>Blender 3D</b> assets · 🕹️ Retro mods</p>"
+    title: "<canvas class='pxico' data-icon='gamepad' width='12' height='8' aria-hidden='true'></canvas> GAME DEV LAB",
+    body: "<p><canvas class='pxico' data-icon='gamepad' width='12' height='8' aria-hidden='true'></canvas> <b>Roblox Games (Lua, Roblox Studio)</b> — gameplay systems, UI, events.</p>" +
+      "<p><canvas class='pxico' data-icon='person' width='10' height='9' aria-hidden='true'></canvas> <a href=\"https://www.roblox.com/ar/users/981486857/profile\" target=\"_blank\" rel=\"noopener\">My Roblox account ↗</a> · " +
+      "<canvas class='pxico' data-icon='people' width='14' height='6' aria-hidden='true'></canvas> <a href=\"https://www.roblox.com/ar/communities/32961154/helal-studio#!/about\" target=\"_blank\" rel=\"noopener\">Helal Studio group ↗</a></p>" +
+      "<p><canvas class='pxico' data-icon='target' width='11' height='9' aria-hidden='true'></canvas> <b>Unreal Engine (C++)</b> · <canvas class='pxico' data-icon='cube' width='10' height='7' aria-hidden='true'></canvas> <b>Blender 3D</b> assets · <canvas class='pxico' data-icon='joystick' width='11' height='10' aria-hidden='true'></canvas> Retro mods</p>"
   },
   PHYSICS: {
-    title: "🔬 PHYSICS LAB",
-    body: "<p>🔭 <b>Physics Optical Assistant</b> — optical physics simulations &amp; calculations: lenses, light behavior, optical systems (C++ on Linux).</p>" +
-      "<p>📊 <b><a href=\"https://github.com/movdy2/Sigmos\" target=\"_blank\" rel=\"noopener\">Sigmos ↗</a></b> — math &amp; probability: Normal / Binomial / Custom distributions, ASCII/GUI charts.</p>"
+    title: "<canvas class='pxico' data-icon='flask' width='10' height='10' aria-hidden='true'></canvas> PHYSICS LAB",
+    body: "<p><canvas class='pxico' data-icon='telescope' width='12' height='9' aria-hidden='true'></canvas> <b>Physics Optical Assistant</b> — optical physics simulations &amp; calculations: lenses, light behavior, optical systems (C++ on Linux).</p>" +
+      "<p><canvas class='pxico' data-icon='chart' width='11' height='8' aria-hidden='true'></canvas> <b><a href=\"https://github.com/movdy2/Sigmos\" target=\"_blank\" rel=\"noopener\">Sigmos ↗</a></b> — math &amp; probability: Normal / Binomial / Custom distributions, ASCII/GUI charts.</p>"
   },
   LANG: {
-    title: "⚡ LANGUAGES VAULT",
+    title: "<canvas class='pxico' data-icon='bolt' width='9' height='9' aria-hidden='true'></canvas> LANGUAGES VAULT",
     body: "<p><b>C++</b> · <b>Lua</b> · <b>Python</b> · <b>HTML</b> · <b>CSS</b> · <b>JS</b> · <b>C for Embedded</b> · <b>8086 Assembly</b></p>" +
-      "<p>🎒 Press <b>I</b> to see every language as an <b>8-bit pixel icon</b> in your Inventory.</p>"
+      "<p><canvas class='pxico' data-icon='backpack' width='10' height='11' aria-hidden='true'></canvas> Press <b>I</b> to see every language as an <b>8-bit pixel icon</b> in your Inventory.</p>"
   },
   EMBEDDED: {
-    title: "🔌 EMBEDDED BAY",
-    body: "<p>🥖 <b><a href=\"https://github.com/movdy2/Bakery-Oven-Temperature-Controller\" target=\"_blank\" rel=\"noopener\">Bakery Oven Temperature Controller ↗</a></b> — sensor feedback, control logic, dashboard.</p>" +
-      "<p>🖥️ <b>SAP-1 Computer</b> — 8-bit computer built from scratch · ⚙️ <b>8086 Emulator</b> (8086 Assembly) · 🔌 ESP32 / Arduino in C for Embedded</p>"
+    title: "<canvas class='pxico' data-icon='plug' width='10' height='9' aria-hidden='true'></canvas> EMBEDDED BAY",
+    body: "<p><canvas class='pxico' data-icon='bread' width='11' height='7' aria-hidden='true'></canvas> <b><a href=\"https://github.com/movdy2/Bakery-Oven-Temperature-Controller\" target=\"_blank\" rel=\"noopener\">Bakery Oven Temperature Controller ↗</a></b> — sensor feedback, control logic, dashboard.</p>" +
+      "<p><canvas class='pxico' data-icon='desktop' width='12' height='9' aria-hidden='true'></canvas> <b>SAP-1 Computer</b> — 8-bit computer built from scratch · <canvas class='pxico' data-icon='gear' width='9' height='9' aria-hidden='true'></canvas> <b>8086 Emulator</b> (8086 Assembly) · <canvas class='pxico' data-icon='plug' width='10' height='9' aria-hidden='true'></canvas> ESP32 / Arduino in C for Embedded</p>"
   },
   HQ: {
-    title: "🐧 ARCH LINUX HQ",
+    title: "<canvas class='pxico' data-icon='penguin' width='10' height='11' aria-hidden='true'></canvas> ARCH LINUX HQ",
     body: "<p>Game dev &amp; CS student. Walk into the other rooms to load their files.</p>" +
-      "<p>🐧 <b>IT, Linux, Networks &amp; Bash Scripting</b> — Arch sysadmin, Cisco/Wireshark networking, Bash automation: " +
+      "<p><canvas class='pxico' data-icon='penguin' width='10' height='11' aria-hidden='true'></canvas> <b>IT, Linux, Networks &amp; Bash Scripting</b> — Arch sysadmin, Cisco/Wireshark networking, Bash automation: " +
       "<a href=\"https://github.com/movdy2/movdy2/tree/main/scripts\" target=\"_blank\" rel=\"noopener\">scripts toolkit ↗</a></p>"
   },
   TOOLS: {
-    title: "🛠️ TOOLS ARMORY",
+    title: "<canvas class='pxico' data-icon='toolbox' width='12' height='8' aria-hidden='true'></canvas> TOOLS ARMORY",
     body: "<p><b>ESP32</b> · <b>Arduino</b> · <b>Obsidian</b> · <b>Flask</b> · <b>Git</b> · <b>Qt</b></p>" +
       "<p>Hardware, dev tools, and notes — everything needed to build the rooms around you.</p>"
   },
   SECRET: {
-    title: "🔵 SECRET ROOM",
-    body: "<p>🎶 <b>NOUR EL AIN</b> — you killed the Fuhrer and found the blue room.</p>" +
-      "<p>🖼️ The album painting hangs here. 🦤 A dodo in a blue cap watches over it.</p>" +
+    title: "<canvas class='pxico' data-icon='bluecircle' width='9' height='8' aria-hidden='true'></canvas> SECRET ROOM",
+    body: "<p><canvas class='pxico' data-icon='music' width='11' height='7' aria-hidden='true'></canvas> <b>NOUR EL AIN</b> — you killed the Fuhrer and found the blue room.</p>" +
+      "<p><canvas class='pxico' data-icon='painting' width='12' height='9' aria-hidden='true'></canvas> The album painting hangs here. <canvas class='pxico' data-icon='dodo' width='12' height='10' aria-hidden='true'></canvas> A dodo in a blue cap watches over it.</p>" +
       "<p>Type <b>nour</b> + <b>Enter</b> again to leave.</p>"
   }
 };
@@ -1029,8 +1084,10 @@ function updatePanelFor(x, y) {
   var k = x >= 20 ? "SECRET" : sectorKeyFrom(x, y); /* secret pocket lives east of the map */
   if (k === lastSectorKey) return;
   lastSectorKey = k;
-  panelTitle.textContent = PANELS[k].title;
+  panelTitle.innerHTML = PANELS[k].title;
+  hydrateIcons(panelTitle);
   panelBody.innerHTML = PANELS[k].body;
+  hydrateIcons(panelBody);
 }
 
 /* ============ helpers ============ */
@@ -1106,7 +1163,8 @@ function groan(low) {
 }
 var toastTimer = null;
 function showToast(text) {
-  toast.textContent = text;
+  toast.innerHTML = text;
+  hydrateIcons(toast);
   toast.classList.add("on");
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(function () { toast.classList.remove("on"); }, 1400);
@@ -1155,7 +1213,7 @@ function shoot() {
       if (hitE.boss) bossKilled = true;
       score += hitE.boss ? 750 : 200; hudScore.textContent = score;
       setHp(playerHp + (hitE.boss ? 80 : 30)); /* killing heals: zombie +30 HP, boss +80 HP */
-      showToast(hitE.boss ? "👹 FUHRER ZOMBIE BOSS DOWN +800 ❤️ +80 HP" : "🧟 NAZI ZOMBIE DOWN +250 ❤️ +30 HP");
+      showToast(hitE.boss ? "<canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> FUHRER ZOMBIE BOSS DOWN +800 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> +80 HP" : "<canvas class='pxico' data-icon='zombie' width='11' height='9' aria-hidden='true'></canvas> NAZI ZOMBIE DOWN +250 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> +30 HP");
       blip(700, 900, 0.15);
     }
   }
@@ -1188,10 +1246,10 @@ function checkPickups() {
       hudScore.textContent = score;
       hudFiles.textContent = filesFound + "/" + pickups.length;
       setHp(100); /* every file you pick up refills your HP to full */
-      showToast("📁 FOUND: " + p.name + " +250 ❤️ HP FULL");
+      showToast("<canvas class='pxico' data-icon='folder' width='11' height='7' aria-hidden='true'></canvas> FOUND: " + p.name + " +250 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> HP FULL");
       blip(523, 1046, 0.16);
       if (filesFound === pickups.length) {
-        setTimeout(function () { showToast("🏆 ALL FILES FOUND!"); }, 1500);
+        setTimeout(function () { showToast("<canvas class='pxico' data-icon='trophy' width='11' height='9' aria-hidden='true'></canvas> ALL FILES FOUND!"); }, 1500);
       }
     }
   });
@@ -1393,10 +1451,10 @@ overlay.addEventListener("click", startGame);
 function toggleSecret() {
   if (player.x >= 20) {
     player.x = 8.5; player.y = 13.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
-    showToast("🚪 BACK TO HQ");
+    showToast("<canvas class='pxico' data-icon='door' width='10' height='12' aria-hidden='true'></canvas> BACK TO HQ");
   } else {
     player.x = 22.5; player.y = 2.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
-    showToast("🔵 SECRET ROOM — NOUR EL AIN 🎶");
+    showToast("<canvas class='pxico' data-icon='bluecircle' width='9' height='8' aria-hidden='true'></canvas> SECRET ROOM — NOUR EL AIN <canvas class='pxico' data-icon='music' width='11' height='7' aria-hidden='true'></canvas>");
     blip(659, 988, 0.18);
   }
 }
@@ -1404,7 +1462,7 @@ window.addEventListener("keydown", function (e) {
   if (e.key && e.key.length === 1) secretBuf = (secretBuf + e.key.toLowerCase()).slice(-8);
   if (e.code === "Enter" && started && !invOpen && secretBuf.indexOf("nour") !== -1) {
     if (bossKilled || player.x >= 20) toggleSecret();
-    else showToast("🔒 SECRET LOCKED — kill the Fuhrer boss first!");
+    else showToast("<canvas class='pxico' data-icon='lock' width='10' height='8' aria-hidden='true'></canvas> SECRET LOCKED — kill the Fuhrer boss first!");
     secretBuf = "";
   }
   if (e.code === "Tab") { e.preventDefault(); setInventory(!invOpen); return; }

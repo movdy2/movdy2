@@ -26,8 +26,8 @@
     <header class="topbar">
       <a class="logo" href="#top">MOVDY<span>2</span></a>
       <nav class="top-actions" aria-label="Quick actions">
-        <button class="mini-btn" id="inventoryBtn" type="button">🎒 INVENTORY [I]</button>
-        <a class="mini-btn" href="portfolio.html">👤 PORTFOLIO</a>
+        <button class="mini-btn" id="inventoryBtn" type="button"><canvas class="pxico" data-icon="backpack" width="10" height="11" aria-hidden="true"></canvas> INVENTORY [I]</button>
+        <a class="mini-btn" href="portfolio.html"><canvas class="pxico" data-icon="person" width="10" height="9" aria-hidden="true"></canvas> PORTFOLIO</a>
         <a class="mini-btn" href="https://github.com/movdy2" target="_blank" rel="noopener">GitHub ↗</a>
       </nav>
     </header>
@@ -48,23 +48,23 @@
       <button type="button" data-touch="forward">▲</button>
       <button type="button" data-touch="left">◀</button>
       <button type="button" data-touch="right">▶</button>
-      <button type="button" data-touch="fire" class="fire">🔥</button>
+      <button type="button" data-touch="fire" class="fire"><canvas class="pxico" data-icon="fire" width="10" height="11" aria-hidden="true"></canvas></button>
     </div>
 
     <!-- Sector info panel: content changes by the room you walk into -->
     <section class="info-panel" id="infoPanel" aria-live="polite">
-      <h2 id="panelTitle">🐧 ARCH LINUX HQ</h2>
+      <h2 id="panelTitle"><canvas class="pxico" data-icon="penguin" width="10" height="11" aria-hidden="true"></canvas> ARCH LINUX HQ</h2>
       <div id="panelBody">
         <p>Game dev &amp; CS student. Walk into the other rooms to load their files.</p>
         <p><b>Languages:</b> Lua · C++ · C for Embedded · HTML · CSS · JS · Python · 8086 Assembly</p>
         <p><b>Tools:</b> ESP32 · Arduino · Obsidian · Flask · Git · Qt</p>
-        <p>🐧 <b>IT, Linux, Networks &amp; Bash Scripting</b> — Arch sysadmin, Cisco/Wireshark networking, Bash automation:
+        <p><canvas class="pxico" data-icon="penguin" width="10" height="11" aria-hidden="true"></canvas> <b>IT, Linux, Networks &amp; Bash Scripting</b> — Arch sysadmin, Cisco/Wireshark networking, Bash automation:
           <a href="https://github.com/movdy2/movdy2/tree/main/scripts" target="_blank" rel="noopener">scripts toolkit ↗</a></p>
       </div>
     </section>
 
     <div class="start-overlay" id="startOverlay">
-      <p class="start-title">▶ MOVDYSTEIN</p>
+      <p class="start-title"><canvas class="pxico" data-icon="play" width="9" height="7" aria-hidden="true"></canvas> MOVDYSTEIN</p>
       <p class="start-sub">THE GAME IS THE PORTFOLIO — one room per topic, project files to collect, red-shirt Nazi zombies — and their Fuhrer boss in HQ — to shoot (watch your HP + the face!).</p>
       <p class="controls-help">WASD move · Drag / ← → look · Click / SPACE shoot · R reload · I inventory</p>
       <button class="btn primary" id="startBtn" type="button">CLICK TO PLAY</button>
@@ -76,31 +76,31 @@
   <div class="inventory" id="inventory" role="dialog" aria-label="Inventory: all skills and projects">
     <div class="inventory-box">
       <div class="inventory-head">
-        <h2>🎒 INVENTORY</h2>
-        <button class="mini-btn" id="inventoryClose" type="button">✖ CLOSE</button>
+        <h2><canvas class="pxico" data-icon="backpack" width="10" height="11" aria-hidden="true"></canvas> INVENTORY</h2>
+        <button class="mini-btn" id="inventoryClose" type="button"><canvas class="pxico" data-icon="close" width="9" height="9" aria-hidden="true"></canvas> CLOSE</button>
       </div>
 
-      <h3>⚡ LANGUAGES — 8-BIT ICONS</h3>
+      <h3><canvas class="pxico" data-icon="bolt" width="9" height="9" aria-hidden="true"></canvas> LANGUAGES — 8-BIT ICONS</h3>
       <div class="pixel-row" id="pixelRow"></div>
       <p>Lua · C++ · C for Embedded · HTML · CSS · JS · Python · 8086 Assembly</p>
 
-      <h3>🛠️ TOOLS</h3>
+      <h3><canvas class="pxico" data-icon="toolbox" width="12" height="8" aria-hidden="true"></canvas> TOOLS</h3>
       <p>ESP32 · Arduino · Obsidian · Flask · Git · Qt</p>
 
-      <h3>🎮 GAME DEV</h3>
+      <h3><canvas class="pxico" data-icon="gamepad" width="12" height="8" aria-hidden="true"></canvas> GAME DEV</h3>
       <p>Roblox Studio (Lua) — <a href="https://www.roblox.com/ar/users/981486857/profile" target="_blank" rel="noopener">my Roblox account ↗</a> ·
         <a href="https://www.roblox.com/ar/communities/32961154/helal-studio#!/about" target="_blank" rel="noopener">Helal Studio group ↗</a><br />
         Unreal Engine (C++) · Blender 3D · Retro mods</p>
 
-      <h3>🔬 COMPUTATIONAL PHYSICS</h3>
+      <h3><canvas class="pxico" data-icon="flask" width="10" height="10" aria-hidden="true"></canvas> COMPUTATIONAL PHYSICS</h3>
       <p>Physics Optical Assistant (optical physics, C++) ·
         <a href="https://github.com/movdy2/Sigmos" target="_blank" rel="noopener">Sigmos — math &amp; probability ↗</a></p>
 
-      <h3>🔌 EMBEDDED &amp; COMPUTER ARCHITECTURE</h3>
+      <h3><canvas class="pxico" data-icon="plug" width="10" height="9" aria-hidden="true"></canvas> EMBEDDED &amp; COMPUTER ARCHITECTURE</h3>
       <p><a href="https://github.com/movdy2/Bakery-Oven-Temperature-Controller" target="_blank" rel="noopener">Bakery Oven Temperature Controller ↗</a> ·
         SAP-1 Computer (8-bit, from scratch) · ESP32 / Arduino · 8086 Emulator</p>
 
-      <h3>🐧 IT, LINUX, NETWORKS &amp; BASH SCRIPTING</h3>
+      <h3><canvas class="pxico" data-icon="penguin" width="10" height="11" aria-hidden="true"></canvas> IT, LINUX, NETWORKS &amp; BASH SCRIPTING</h3>
       <p>Arch Linux sysadmin · Cisco Packet Tracer · Wireshark ·
         <a href="https://github.com/movdy2/movdy2/tree/main/scripts" target="_blank" rel="noopener">Bash scripts toolkit ↗</a></p>
 
@@ -108,6 +108,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=17"></script>
+  <script src="script.js?v=18"></script>
 </body>
 </html>

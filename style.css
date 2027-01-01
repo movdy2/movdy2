@@ -64,6 +64,7 @@ a { color: var(--accent-soft); }
 .hitmarker { top: 34%; color: #ffe135; font-size: 1rem; }
 .toast { top: 12%; color: #ffb300; font-size: clamp(0.8rem, 2.6vw, 1.3rem); }
 .hitmarker.on, .toast.on { opacity: 1; }
+.pxico { height: 1em; width: auto; image-rendering: pixelated; vertical-align: -0.14em; }
 
 /* Top bar */
 .topbar {
