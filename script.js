@@ -86,7 +86,7 @@ var MAP = [
 ];
 var MW = MAP[0].length, MH = MAP.length;
 var SECRET_MAP = ["55555", "50005", "50005", "50005", "55555"]; /* blue secret room east of the maze: cells x 20..24, y 0..4 (walls = cell 5) */
-var IVAN_MAP = ["66666666", "60000006", "60000006", "60000006", "60000006", "60000006", "60000006", "66666666"]; /* Ivan's chamber pocket (BIG): cells x 20..27, y 6..13 (walls = cell 6) */
+var IVAN_MAP = ["66666666", "60000006", "60000006", "60600606", "60000006", "60600606", "60000006", "66666666"]; /* Ivan's chamber pocket (BIG, with cover pillars at x22/x25, y9/y11): cells x 20..27, y 6..13 (walls = cell 6) */
 function cellAt(x, y) {
   if (x >= 20 && x < 25 && y >= 0 && y < 5) { var sc = SECRET_MAP[y].charAt(x - 20); return sc === "0" ? 0 : parseInt(sc, 10); }
   if (x >= 20 && x < 28 && y >= 6 && y < 14) { var ic = IVAN_MAP[y - 6].charAt(x - 20); return ic === "0" ? 0 : parseInt(ic, 10); }
@@ -1034,7 +1034,7 @@ var runner = enemies[5];
 runner.runner = true; runner.baseHp = 2; runner.maxHp = 2; runner.hp = 2; runner.tex = TEX_RUNNER_A;
 /* Ivan the Terrible guards his chamber (east pocket y6..10): the final boss */
 var ivan = enemies[6];
-ivan.boss = true; ivan.finalBoss = true; ivan.baseHp = 18; ivan.maxHp = 18; ivan.hp = 18; ivan.hScale = 1.15; ivan.tex = TEX_IVAN_A;
+ivan.boss = true; ivan.finalBoss = true; ivan.baseHp = 12; ivan.maxHp = 12; ivan.hp = 12; ivan.hScale = 1.15; ivan.tex = TEX_IVAN_A;
 
 function hasLOS(x0, y0, x1, y1) {
   var dist = Math.hypot(x1 - x0, y1 - y0);
@@ -1267,7 +1267,7 @@ var PANELS = {
   IVAN: {
     title: "<canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> IVAN'S CHAMBER",
     body: "<p><canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> <b>Ivan the Terrible</b> — the final boss, in a chamber from Repin's painting: red diamond wallpaper, overturned throne, blood-red carpet.</p>" +
-      "<p>Slay Ivan and the <b>shawarma sandwich</b> is yours.</p>"
+      "<p>Slay Ivan and the <b>shawarma sandwich</b> is yours. Use the pillars as cover.</p>"
   }
 };
 var lastSectorKey = "";
