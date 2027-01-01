@@ -44,7 +44,7 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
-/* ============ 6-room map (1=brick 2=tech 3=lab 4=server) ============ */
+/* ============ 6-room map (1=stone 2=wood 3=dungeon 4=prison) ============ */
 var MAP = [
   "1111111111111111",
   "1000001000010001",
@@ -83,53 +83,68 @@ function rndDots(g, color, n) {
   for (var i = 0; i < n; i++) g.fillRect(Math.random() * 64, Math.random() * 64, 2, 2);
 }
 var TEX = [
-  makeTex(function (g) { /* brick */
-    g.fillStyle = "#2a0d0b"; g.fillRect(0, 0, 64, 64);
+  makeTex(function (g) { /* gray stone bricks (Wolfenstein Ep.1 dungeon wall) */
+    g.fillStyle = "#2b2b2e"; g.fillRect(0, 0, 64, 64);
+    var shades = ["#8a8d90", "#7d8083", "#96999c", "#84878a"];
     for (var row = 0; row < 4; row++) {
       var off = (row % 2) * -16;
       for (var col = -1; col < 3; col++) {
-        g.fillStyle = (row + col) % 3 === 0 ? "#9B0000" : "#7a1a14";
+        g.fillStyle = shades[(row * 3 + col + 8) % 4];
         g.fillRect(off + col * 32 + 1, row * 16 + 1, 30, 14);
+        g.fillStyle = "#b9bcbe"; g.fillRect(off + col * 32 + 1, row * 16 + 1, 30, 2);
+        g.fillStyle = "#55585b"; g.fillRect(off + col * 32 + 1, row * 16 + 13, 30, 2);
       }
     }
-    rndDots(g, "#4a0d0a", 90);
+    rndDots(g, "#3a3a3d", 70);
+    rndDots(g, "#c4c7c9", 30);
   }),
-  makeTex(function (g) { /* tech screens */
-    g.fillStyle = "#1e2733"; g.fillRect(0, 0, 64, 64);
-    g.strokeStyle = "#46586e"; g.lineWidth = 3; g.strokeRect(2, 2, 60, 60);
-    g.fillStyle = "#9B0000"; g.fillRect(12, 10, 40, 24);
-    g.fillStyle = "#ff6b6b";
-    g.fillRect(16, 15, 30, 3); g.fillRect(16, 21, 22, 3); g.fillRect(16, 27, 26, 3);
-    g.fillStyle = "#39485c"; g.fillRect(12, 42, 40, 12);
-    g.fillStyle = "#57ff8a"; g.fillRect(16, 46, 4, 4); g.fillRect(24, 46, 4, 4);
-    g.fillStyle = "#ffb300"; g.fillRect(44, 46, 4, 4);
-    g.fillStyle = "#c8d4e4";
-    g.fillRect(4, 4, 3, 3); g.fillRect(57, 4, 3, 3); g.fillRect(4, 57, 3, 3); g.fillRect(57, 57, 3, 3);
-  }),
-  makeTex(function (g) { /* lab hazard */
-    g.fillStyle = "#171512"; g.fillRect(0, 0, 64, 64);
-    g.save(); g.beginPath(); g.rect(0, 0, 64, 64); g.clip();
-    for (var i = -64; i < 128; i += 24) {
-      g.fillStyle = "#9B0000";
-      g.beginPath();
-      g.moveTo(i, 64); g.lineTo(i + 12, 64); g.lineTo(i + 36, 0); g.lineTo(i + 24, 0);
-      g.closePath(); g.fill();
+  makeTex(function (g) { /* brown wood panels with cross beam + bolts */
+    g.fillStyle = "#2e1c0e"; g.fillRect(0, 0, 64, 64);
+    var woods = ["#6e4520", "#7a4e24", "#65401d", "#73501f"];
+    for (var pp = 0; pp < 4; pp++) {
+      g.fillStyle = woods[pp];
+      g.fillRect(pp * 16 + 1, 0, 14, 64);
+      g.fillStyle = "#8a5f30"; g.fillRect(pp * 16 + 1, 0, 3, 64);
+      g.fillStyle = "#3a2410";
+      for (var s2 = 0; s2 < 4; s2++) g.fillRect(pp * 16 + 4 + ((pp * 7 + s2 * 5) % 9), 8 + s2 * 15, 2, 5);
     }
-    g.restore();
-    g.fillStyle = "#241f18"; g.fillRect(0, 26, 64, 12);
-    g.fillStyle = "#57ff8a"; g.fillRect(6, 30, 4, 4); g.fillRect(54, 30, 4, 4);
-    rndDots(g, "#000000", 60);
+    g.fillStyle = "#241708"; g.fillRect(0, 30, 64, 4);
+    g.fillStyle = "#5a3a1a"; g.fillRect(0, 30, 64, 1);
+    g.fillStyle = "#14100a";
+    for (var bb = 0; bb < 4; bb++) { g.fillRect(bb * 16 + 7, 32, 3, 3); g.fillRect(bb * 16 + 7, 3, 3, 3); g.fillRect(bb * 16 + 7, 58, 3, 3); }
   }),
-  makeTex(function (g) { /* server vents */
-    g.fillStyle = "#241d16"; g.fillRect(0, 0, 64, 64);
-    g.fillStyle = "#171207";
-    for (var y = 8; y < 56; y += 12) g.fillRect(8, y, 48, 5);
-    g.fillStyle = "#9B0000"; g.fillRect(8, 4, 48, 3);
-    for (var j = 0; j < 5; j++) {
-      g.fillStyle = j % 2 ? "#57ff8a" : "#ffb300";
-      g.fillRect(10 + j * 11, 58, 5, 3);
+  makeTex(function (g) { /* mossy dungeon stone with blood drips */
+    g.fillStyle = "#1a1e18"; g.fillRect(0, 0, 64, 64);
+    var stones = ["#4a5248", "#414a3e", "#525c4c", "#3b443a"];
+    for (var row2 = 0; row2 < 4; row2++) {
+      var off2 = (row2 % 2) * -16;
+      for (var col2 = -1; col2 < 3; col2++) {
+        g.fillStyle = stones[(row2 * 2 + col2 + 8) % 4];
+        g.fillRect(off2 + col2 * 32 + 1, row2 * 16 + 1, 30, 14);
+        g.fillStyle = "#68745f"; g.fillRect(off2 + col2 * 32 + 1, row2 * 16 + 1, 30, 2);
+        g.fillStyle = "#262b24"; g.fillRect(off2 + col2 * 32 + 1, row2 * 16 + 13, 30, 2);
+      }
     }
-    g.strokeStyle = "#4a3a20"; g.lineWidth = 2; g.strokeRect(2, 2, 60, 60);
+    rndDots(g, "#2e4a22", 120);
+    rndDots(g, "#101210", 80);
+    g.fillStyle = "#6e0d0d";
+    g.fillRect(10, 0, 3, 18); g.fillRect(11, 18, 2, 4);
+    g.fillRect(47, 0, 3, 26); g.fillRect(48, 26, 2, 5);
+    g.fillRect(30, 0, 2, 10);
+  }),
+  makeTex(function (g) { /* prison bars — something waits in the dark */
+    g.fillStyle = "#0b0b0d"; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = "#17181a";
+    for (var by = 0; by < 4; by++) g.fillRect(0, by * 16, 64, 1);
+    g.fillStyle = "#ff2a1e"; g.fillRect(27, 26, 3, 2); g.fillRect(35, 26, 3, 2);
+    for (var bx = 2; bx < 64; bx += 9) {
+      g.fillStyle = "#3c3f43"; g.fillRect(bx + 3, 0, 4, 64);
+      g.fillStyle = "#767b81"; g.fillRect(bx, 0, 3, 64);
+      g.fillStyle = "#a6abb1"; g.fillRect(bx, 0, 1, 64);
+    }
+    g.fillStyle = "#4c5054"; g.fillRect(0, 30, 64, 4);
+    g.fillStyle = "#8a9096"; g.fillRect(0, 30, 64, 1);
+    g.fillStyle = "#5c0a0a"; g.fillRect(6, 58, 18, 4); g.fillRect(40, 60, 12, 3);
   })
 ];
 
@@ -266,57 +281,58 @@ function makeSpriteTex(rows, pal) {
   }
   return c;
 }
-var SOLDIER_PAL = { H: "#46503e", F: "#a8bfa0", E: "#10131a", U: "#5c6353", D: "#3c4038", B: "#211d19", G: "#15171c", S: "#a8bfa0" };
-var SOLDIER_BODY = [
+/* Nazi zombie soldiers: dead skin, glowing red eyes, torn uniform, blood. Drawn in code (original art, Wolf3D sprite style). */
+var ZOMBIE_PAL = { H: "#3a4034", F: "#9aa887", E: "#ff2a1e", U: "#4d5347", D: "#33362e", B: "#241d16", G: "#3a2c22", S: "#9aa887", R: "#7a0d0d", T: "#a85a44", M: "#1c0f0c" };
+var ZOMBIE_BODY = [
     "................",
-    ".....HHHHHH.....",
-    "....HHHHHHHH....",
-    "...HHHHHHHHHH...",
-    "...HHHHHHHHHH...",
+    ".....HHHHHHH....",
+    "....HHHHHHHHHH..",
+    "....HHHDHHHHHH..",
+    "....HHHHHHHHHH..",
     "....FFFFFFFF....",
     "....FEFFFFEF....",
-    "....FFFFFFFF....",
+    "....FDFMMDF.....",
+    ".....FFRRFFF....",
     ".....FFFFFF.....",
-    "....UUUUUUUU....",
+    "...UUUUUUUUUU...",
     "..UUUUUUUUUUUU..",
-    "..UUUUUUUUUUUU..",
-    "..UUUUUUUUUGGG..",
-    ".SUUUUUUUUUGGGS.",
-    "....UUUUUUUU....",
-    "....DDDDDDDD...."
+    "..SUUTUUURUUUU..",
+    "..SUUUUUUUGUGS..",
+    "....DDDDDDDD....",
+    "....DDDDDDDD....",
 ];
-var SOLDIER_LEGS_A = [
+var ZOMBIE_LEGS_A = [
     "....DDD..DDD....",
     "....DDD..DDD....",
     "...DDD....DDD...",
-    "...DDD....DDD...",
-    "..BBB......BBB..",
-    "..BBB......BBB.."
+    "...DDD.....DDD..",
+    "..BBB.......BBB.",
+    ".BBBB.......BBBB",
 ];
-var SOLDIER_LEGS_B = [
-    "...DDD.DDD......",
-    "...DDD.DDD......",
+var ZOMBIE_LEGS_B = [
     "....DDD..DDD....",
+    "...DDD...DDD....",
+    "....DDD.DDD.....",
     "....DDD..DDD....",
-    "..BBBB...BBB....",
-    ".BBBB.....BBBB.."
+    "...BBBB..BBB....",
+    "..BBBB.....BBBB.",
 ];
-function makeSoldierTex(legs, pal) { return makeSpriteTex(SOLDIER_BODY.concat(legs), pal || SOLDIER_PAL); }
-var TEX_SOLDIER_A = makeSoldierTex(SOLDIER_LEGS_A);
-var TEX_SOLDIER_B = makeSoldierTex(SOLDIER_LEGS_B);
-var TEX_SOLDIER_HIT = makeSoldierTex(SOLDIER_LEGS_A, { H: "#8f9784", F: "#ffc0a8", E: "#3a0d08", U: "#e6cfc0", D: "#b39a8a", B: "#5a4638", G: "#3a3f4a", S: "#ffc0a8" });
+function makeZombieTex(legs, pal) { return makeSpriteTex(ZOMBIE_BODY.concat(legs), pal || ZOMBIE_PAL); }
+var TEX_SOLDIER_A = makeZombieTex(ZOMBIE_LEGS_A);
+var TEX_SOLDIER_B = makeZombieTex(ZOMBIE_LEGS_B);
+var TEX_SOLDIER_HIT = makeZombieTex(ZOMBIE_LEGS_A, { H: "#7d8474", F: "#d8dcb8", E: "#ffdd55", U: "#b8b39a", D: "#6e6a58", B: "#5a4638", G: "#6e5138", S: "#d8dcb8", R: "#ff2a1e", T: "#ff9a7a", M: "#5a1610" });
 var TEX_SOLDIER_DEAD = makeSpriteTex([
     "................",
     "................",
-    ".....HHHH.......",
     "....HHHHHH......",
+    "...HHHHHHHH.....",
     "..UUUUUUUUUU....",
-    ".UUUDDUUUUDDUU..",
-    ".UUUUUUUUUUUU...",
+    ".UUUTUUURUUUU...",
+    ".SUUUUUUUUUUGGS.",
     "..DDDDDDDDDD....",
-    ".BBB......BBB...",
-    "................"
-], SOLDIER_PAL);
+    ".BBB..RR..BBB...",
+    "...RRRRRRRR.....",
+], ZOMBIE_PAL);
 var GUN_ROWS = [
   "........................",
   "..........KKKK..........",
@@ -384,7 +400,7 @@ function drawWeapon(now) {
   }
 }
 
-/* ============ Wolfenstein-style guard enemies (patrol -> chase -> attack) ============ */
+/* ============ Nazi zombie soldiers (patrol -> chase -> attack) ============ */
 var enemies = [
   { sx: 4, sy: 1, wp: [[1, 1], [4, 5], [1, 5]] },
   { sx: 9, sy: 2, wp: [[7, 1], [10, 5], [7, 5]] },
@@ -523,7 +539,8 @@ function updateEnemies(dt, now) {
     var dx = player.x - en.x, dy = player.y - en.y;
     var dist = Math.hypot(dx, dy);
     var sees = dist < 9 && hasLOS(en.x, en.y, player.x, player.y);
-    /* guards only hunt what they can see — lose sight and they return to patrol */
+    /* zombies only hunt what they can see — lose sight and they shamble back to patrol */
+    if (sees && en.state !== "chase") groan();
     en.state = sees ? "chase" : "patrol";
     if (sees) en.lastSeen = now;
 
@@ -555,7 +572,7 @@ function updateEnemies(dt, now) {
       if (openCell(Math.floor(nnx), Math.floor(nny))) { en.x = nnx; en.y = nny; }
     }
 
-    en.tex = now < en.flashUntil ? TEX_SOLDIER_HIT : (now < en.muzzleUntil ? TEX_SOLDIER_FIRE : ((((now / 220) | 0) % 2) ? TEX_SOLDIER_A : TEX_SOLDIER_B));
+    en.tex = now < en.flashUntil ? TEX_SOLDIER_HIT : (now < en.muzzleUntil ? TEX_SOLDIER_FIRE : ((((now / 340) | 0) % 2) ? TEX_SOLDIER_A : TEX_SOLDIER_B));
   }
 }
 
@@ -661,6 +678,25 @@ function noiseBurst(dur, vol, freq) {
     src.start(t0); src.stop(t0 + dur + 0.02);
   } catch (e) { /* optional audio */ }
 }
+function groan() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t0 = audioCtx.currentTime;
+    var o = audioCtx.createOscillator();
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(85 + Math.random() * 25, t0);
+    o.frequency.exponentialRampToValueAtTime(45, t0 + 0.45);
+    var f = audioCtx.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = 420;
+    var g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.5);
+    o.connect(f); f.connect(g); g.connect(audioCtx.destination);
+    o.start(t0); o.stop(t0 + 0.55);
+  } catch (e) { /* optional audio */ }
+}
 var toastTimer = null;
 function showToast(text) {
   toast.textContent = text;
@@ -710,7 +746,7 @@ function shoot() {
       hitE.respawnAt = performance.now() + 18000;
       hitE.tex = TEX_SOLDIER_DEAD; hitE.hScale = 0.8;
       score += 200; hudScore.textContent = score;
-      showToast("💀 GUARD DOWN +250");
+      showToast("🧟 NAZI ZOMBIE DOWN +250");
       blip(700, 900, 0.15);
     }
   }
