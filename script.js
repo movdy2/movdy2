@@ -351,7 +351,7 @@ var GUN_ROWS = [
   "..GGG....KKKKKK....GGG..",
   ".........KKKKKK........."
 ];
-var GUN_PAL = { K: "#23262b", L: "#6a7280", M: "#3d434b", S: "#d8a878", G: "#3d5a2e" };
+var GUN_PAL = { K: "#23262b", L: "#6a7280", M: "#3d434b", S: "#d8a878", G: "#9B0000" };
 var gunTex = makeSpriteTex(GUN_ROWS, GUN_PAL);
 var gunRecoil = 0, gunFlashUntil = 0, bobPhase = 0;
 function starPath(g2, cx, cy, spikes, outer, inner) {
@@ -366,17 +366,33 @@ function starPath(g2, cx, cy, spikes, outer, inner) {
   }
   g2.closePath();
 }
+function pixelFlash(g2, cx, cy, u) {
+  function F(x, y, w, h, c) { g2.fillStyle = c; g2.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+  var O = "#ff8a1c", Y = "#ffe135";
+  F(cx - u * 0.5, cy - u * 3.5, u, 2 * u, O);
+  F(cx - u * 0.5, cy - u * 4.5, u, u, Y);
+  F(cx - u * 0.5, cy + u * 1.5, u, u * 1.5, O);
+  F(cx - u * 3.5, cy - u * 0.5, 2 * u, u, Y);
+  F(cx + u * 1.5, cy - u * 0.5, 2 * u, u, Y);
+  F(cx - u * 2.5, cy - u * 2.5, u, u, O);
+  F(cx + u * 1.5, cy - u * 2.5, u, u, O);
+  F(cx - u * 2.5, cy + u * 1.5, u, u, O);
+  F(cx + u * 1.5, cy + u * 1.5, u, u, O);
+  F(cx - u, cy - u, 2 * u, 2 * u, "#fff3b0");
+  F(cx - u * 0.5, cy - u * 0.5, u, u, "#ffffff");
+}
 var TEX_SOLDIER_FIRE = (function () {
   var c = document.createElement("canvas");
   c.width = 64; c.height = 88;
   var g = c.getContext("2d");
   g.drawImage(TEX_SOLDIER_A, 0, 0);
-  g.fillStyle = "#ffe135";
-  starPath(g, 57, 52, 5, 10, 4.5);
-  g.fill();
-  g.fillStyle = "#ff8a1c";
-  starPath(g, 57, 52, 5, 5.5, 2.5);
-  g.fill();
+  function F2(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
+  F2(52, 36, 4, 12, "#ff8a1c"); F2(52, 32, 4, 4, "#ffe135");
+  F2(52, 56, 4, 8, "#ff8a1c");
+  F2(38, 50, 12, 4, "#ffe135"); F2(58, 50, 6, 4, "#ffe135");
+  F2(42, 42, 4, 4, "#ff8a1c"); F2(60, 42, 4, 4, "#ff8a1c");
+  F2(42, 60, 4, 4, "#ff8a1c"); F2(60, 60, 4, 4, "#ff8a1c");
+  F2(48, 46, 12, 12, "#fff3b0"); F2(52, 50, 4, 4, "#ffffff");
   return c;
 })();
 
@@ -391,12 +407,7 @@ function drawWeapon(now) {
   ctx.drawImage(gunTex, gx, gy, gw, gh);
   if (now < gunFlashUntil) {
     var fx = gx + gw / 2, fy = gy + gh * 0.1;
-    ctx.fillStyle = "#ffe135";
-    starPath(ctx, fx, fy, 5, gw * 0.11, gw * 0.05);
-    ctx.fill();
-    ctx.fillStyle = "#ff8a1c";
-    starPath(ctx, fx, fy, 5, gw * 0.06, gw * 0.028);
-    ctx.fill();
+    pixelFlash(ctx, fx, fy, Math.max(3, gw * 0.032) * (0.85 + Math.random() * 0.3));
   }
 }
 
@@ -606,8 +617,8 @@ function drawFace(now) {
   var stage = playerHp > 75 ? 0 : playerHp > 50 ? 1 : playerHp > 25 ? 2 : 3;
   var blink = !shocked && (now % 3400) < 130;
   var lx = Math.round(faceLookX * 2), ly = Math.round(faceLookY);
-  R(0, 50, 48, 6, "#31451f");
-  R(8, 48, 32, 3, "#3d5a2e");
+  R(0, 50, 48, 6, "#6e0d0d");
+  R(8, 48, 32, 3, "#9B0000");
   R(19, 44, 10, 6, "#c78e5e");
   R(12, 10, 24, 32, "#d8a878");
   R(15, 42, 18, 4, "#d8a878");
@@ -1043,7 +1054,7 @@ var miniColors = ["#26262b", "#8a2a22", "#2e4a66", "#3d5a2e", "#8a6d1f"];
 function drawMinimapHero(mx, my) {
   mctx.fillStyle = "#20242a";
   mctx.fillRect(mx - 3, my + 3, 2, 3); mctx.fillRect(mx + 1, my + 3, 2, 3);
-  mctx.fillStyle = "#b01010";
+  mctx.fillStyle = "#9B0000";
   mctx.fillRect(mx - 3, my - 1, 6, 5);
   mctx.fillStyle = "#e8c832";
   mctx.fillRect(mx - 3, my - 1, 6, 1);

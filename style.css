@@ -45,8 +45,15 @@ a { color: var(--accent-soft); }
 }
 .muzzle {
   position: absolute; left: 50%; top: 42%; width: 110px; height: 110px; z-index: 4;
-  transform: translate(-50%, -50%) rotate(45deg); pointer-events: none; opacity: 0;
-  background: radial-gradient(circle, #fff8c9 0 12%, #ffb300 30%, rgba(255,80,0,0.75) 55%, transparent 72%);
+  transform: translate(-50%, -50%); pointer-events: none; opacity: 0;
+  background: #ff8a1c;
+  clip-path: polygon(50% 0%, 63% 32%, 98% 18%, 72% 44%, 100% 62%, 64% 66%, 58% 100%, 42% 70%, 8% 84%, 26% 52%, 0% 38%, 34% 34%);
+  image-rendering: pixelated;
+}
+.muzzle::after {
+  content: ""; position: absolute; inset: 27%;
+  background: #ffe135;
+  clip-path: polygon(50% 0%, 68% 30%, 100% 50%, 68% 70%, 50% 100%, 32% 70%, 0% 50%, 32% 30%);
 }
 .muzzle.on { opacity: 1; }
 .hitmarker, .toast {
