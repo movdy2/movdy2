@@ -10,8 +10,6 @@
 [![GitHub](https://img.shields.io/badge/GitHub-movdy2-9B0000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/movdy2)
 [![Roblox](https://img.shields.io/badge/Roblox-Profile-9B0000?style=for-the-badge&logo=roblox&logoColor=white)](https://www.roblox.com/ar/users/981486857/profile)
 
-<p>📍 Egypt · UAE</p>
-
 </div>
 
 ---
@@ -148,7 +146,6 @@ One place for everything systems:
 
 <div align="center">
 
-<p>📍 Egypt · UAE</p>
 <p><font color="#9B0000">Powered by Arch Linux 🐧</font></p>
 
 </div>
