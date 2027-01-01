@@ -1085,11 +1085,13 @@ function setHp(v) {
   if (shell) shell.classList.toggle("lowhp", playerHp > 0 && playerHp <= 25);
 }
 function respawnPlayer() {
-  player.x = 8.5; player.y = 13.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
+  var backToBoss = player.x >= 20 && player.y >= 6 && !shawarmaGot; /* died fighting Ivan -> go straight back to the boss (after winning, normal spawn) */
   setHp(100);
   gameOver = false;
   if (deathScreen) { deathScreen.hidden = true; deathScreen.style.display = ""; }
   if (winScreen) { winScreen.hidden = true; winScreen.style.display = ""; }
+  if (backToBoss) teleportToIvan();
+  else { player.x = 8.5; player.y = 13.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0; }
   if (document.pointerLockElement !== canvas) { try { var pr = canvas.requestPointerLock && canvas.requestPointerLock(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
 }
 function damagePlayer(amount) {
