@@ -29,7 +29,7 @@
     a { color: var(--accent-soft); }
     .wrap { max-width: 920px; margin: 0 auto; padding: 0 18px 48px; }
 
-    .hero { text-align: center; padding: 56px 0 8px; }
+    .hero { text-align: center; padding: 56px 0 8px; position: relative; }
     .hero h1 {
       font-family: "Press Start 2P", monospace;
       font-size: clamp(2rem, 7vw, 3.4rem);
@@ -38,6 +38,11 @@
       letter-spacing: 2px;
     }
     .hero .tag { margin-top: 16px; color: var(--accent-soft); font-size: 1.05rem; }
+    .hero-dodo { position: absolute; top: 2px; right: 0; width: 118px; max-width: 24vw; line-height: 0; animation: dodo-bob 2.4s ease-in-out infinite; }
+    .hero-dodo canvas { width: 100%; height: auto; image-rendering: pixelated; }
+    @keyframes dodo-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @media (max-width: 640px) { .hero-dodo { width: 64px; } }
+    @media (prefers-reduced-motion: reduce) { .hero-dodo { animation: none; } }
     .shawarma-badge {
       display: inline-flex; align-items: center; gap: 10px; margin-top: 18px;
       padding: 8px 16px; background: #1d1403; border: 2px solid #c9a44a; color: #ffe135;
@@ -90,6 +95,7 @@
 <div class="wrap">
 
   <header class="hero">
+    <div class="hero-dodo" role="img" aria-label="Dodo wearing a blue cap"><canvas id="heroDodo" width="20" height="15" aria-hidden="true"></canvas></div>
     <h1>MOVDY2</h1>
     <p class="tag" data-i18n="tagline">Game Dev · Embedded Systems · Computational Physics</p>
     <div class="hero-actions">
@@ -292,6 +298,34 @@
           for (var x = 0; x < rows[y].length; x++) {
             var col = pal[rows[y].charAt(x)];
             if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); }
+          }
+        }
+      }
+      var dodoRows = [
+        "..............BB....",
+        "............BBBBBB..",
+        "...........BBBBBBBB.",
+        "...........BBBBBBBB.",
+        "...........BBBBBBbbb",
+        "......ddddddddKdddOO",
+        "wwwwdddddddddddddOOO",
+        "wwwdddddddddddddd.OO",
+        ".wwwdwwwwwddddd....O",
+        "..dddwwwwwddddd.....",
+        "...dddwwwddddd......",
+        "....ddddddddd.......",
+        "......O...O.........",
+        "......O...O.........",
+        "....OOOO.OOOO......."
+      ];
+      var dodoPal = { d: "#8d99ae", w: "#6e7b8f", B: "#1793D1", b: "#0d6ea8", O: "#e8a33d", K: "#14181d" };
+      var dcv = document.getElementById("heroDodo");
+      if (dcv) {
+        var dg = dcv.getContext("2d");
+        for (var dy = 0; dy < dodoRows.length; dy++) {
+          for (var dx = 0; dx < dodoRows[dy].length; dx++) {
+            var dcol = dodoPal[dodoRows[dy].charAt(dx)];
+            if (dcol) { dg.fillStyle = dcol; dg.fillRect(dx, dy, 1, 1); }
           }
         }
       }
