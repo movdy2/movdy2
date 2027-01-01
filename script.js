@@ -1070,7 +1070,8 @@ function shoot() {
       hitE.respawnAt = performance.now() + 60000; /* back after 1 minute */
       hitE.tex = hitE.boss ? TEX_BOSS_DEAD : TEX_SOLDIER_DEAD; hitE.hScale = 0.8;
       score += hitE.boss ? 750 : 200; hudScore.textContent = score;
-      showToast(hitE.boss ? "👹 FUHRER ZOMBIE BOSS DOWN +800" : "🧟 NAZI ZOMBIE DOWN +250");
+      setHp(playerHp + (hitE.boss ? 80 : 30)); /* killing heals: zombie +30 HP, boss +80 HP */
+      showToast(hitE.boss ? "👹 FUHRER ZOMBIE BOSS DOWN +800 ❤️ +80 HP" : "🧟 NAZI ZOMBIE DOWN +250 ❤️ +30 HP");
       blip(700, 900, 0.15);
     }
   }
@@ -1276,7 +1277,7 @@ function renderMinimap() {
     }
   });
   drawMinimapHero(player.x * s, player.y * s);
-  mctx.strokeStyle = "#57ff8a";
+  mctx.strokeStyle = "#ffffff";
   mctx.lineWidth = 2;
   mctx.beginPath();
   mctx.moveTo(player.x * s, player.y * s);
