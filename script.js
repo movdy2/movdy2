@@ -44,7 +44,6 @@ var fctx = faceCanvasEl ? faceCanvasEl.getContext("2d") : null;
 var playerHp = 100;
 var faceLookX = 0, faceLookY = 0, lookKick = 0;
 var faceGrimaceUntil = 0, faceHurtUntil = 0;
-var muzzle = document.getElementById("muzzle");
 var hitmarker = document.getElementById("hitmarker");
 var toast = document.getElementById("toast");
 var overlay = document.getElementById("startOverlay");
@@ -669,6 +668,7 @@ var GUN_ROWS = [
 var GUN_PAL = { K: "#23262b", L: "#6a7280", M: "#3d434b", S: "#d8a878", G: "#9B0000" };
 var gunTex = makeSpriteTex(GUN_ROWS, GUN_PAL);
 var gunRecoil = 0, gunFlashUntil = 0, bobPhase = 0;
+var pxParts = [], flashSpawnedFor = 0; /* pixel-art gun particles: sparks, brass shell, smoke */
 function starPath(g2, cx, cy, spikes, outer, inner) {
   var rot = -Math.PI / 2, step = Math.PI / spikes;
   g2.beginPath();
@@ -682,19 +682,50 @@ function starPath(g2, cx, cy, spikes, outer, inner) {
   g2.closePath();
 }
 function pixelFlash(g2, cx, cy, u) {
+  /* pixel-art muzzle burst: blocky spikes + diagonal sparks, drawn square by square */
   function F(x, y, w, h, c) { g2.fillStyle = c; g2.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
-  var O = "#ff8a1c", Y = "#ffe135";
-  F(cx - u * 0.5, cy - u * 3.5, u, 2 * u, O);
-  F(cx - u * 0.5, cy - u * 4.5, u, u, Y);
-  F(cx - u * 0.5, cy + u * 1.5, u, u * 1.5, O);
-  F(cx - u * 3.5, cy - u * 0.5, 2 * u, u, Y);
-  F(cx + u * 1.5, cy - u * 0.5, 2 * u, u, Y);
-  F(cx - u * 2.5, cy - u * 2.5, u, u, O);
-  F(cx + u * 1.5, cy - u * 2.5, u, u, O);
-  F(cx - u * 2.5, cy + u * 1.5, u, u, O);
-  F(cx + u * 1.5, cy + u * 1.5, u, u, O);
-  F(cx - u, cy - u, 2 * u, 2 * u, "#fff3b0");
+  var O = "#ff8a1c", Y = "#ffe135", R = "#ff5722";
+  F(cx - u * 0.5, cy - u * 4.5, u, 3.5 * u, O);          /* top spike */
+  F(cx - u * 0.5, cy - u * 5.5, u, u, Y);
+  F(cx - u * 0.5, cy + u * 1.5, u, 2 * u, O);             /* bottom spike */
+  F(cx - u * 0.5, cy + u * 3.5, u, u, Y);
+  F(cx - u * 4.5, cy - u * 0.5, 3.5 * u, u, Y);           /* left spike */
+  F(cx + u * 1.5, cy - u * 0.5, 3 * u, u, O);             /* right spike */
+  F(cx + u * 4.5, cy - u * 0.5, u, u, Y);
+  F(cx - u * 3.5, cy - u * 3.5, u, u, R);                 /* diagonal pixel sparks */
+  F(cx + u * 2.5, cy - u * 3.5, u, u, O);
+  F(cx - u * 3.5, cy + u * 2.5, u, u, O);
+  F(cx + u * 2.5, cy + u * 2.5, u, u, R);
+  F(cx - u * 1.5, cy - u * 1.5, 3 * u, 3 * u, O);         /* orange body */
+  F(cx - u, cy - u, 2 * u, 2 * u, "#fff3b0");             /* hot core */
   F(cx - u * 0.5, cy - u * 0.5, u, u, "#ffffff");
+  for (var i2 = 0; i2 < 6; i2++) {                        /* stray spark pixels */
+    var a2 = Math.random() * Math.PI * 2, d2 = u * (2.5 + Math.random() * 3.5);
+    F(cx + Math.cos(a2) * d2 - u * 0.35, cy + Math.sin(a2) * d2 - u * 0.35, u * 0.7, u * 0.7, Math.random() < 0.5 ? Y : "#ffffff");
+  }
+}
+function spawnPxParts(fx, fy, u, now) {
+  var cols = ["#ff8a1c", "#ffe135", "#ffffff", "#ff5722"];
+  for (var i = 0; i < 14; i++) {
+    var a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 130;
+    pxParts.push({ x: fx, y: fy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, born: now, life: 130 + Math.random() * 90, sz: Math.max(2, u * (0.3 + Math.random() * 0.5)), col: cols[(Math.random() * cols.length) | 0], shell: false, smoke: false });
+  }
+  pxParts.push({ x: fx - u * 3, y: fy + u * 2, vx: 90 + Math.random() * 40, vy: -170, born: now, life: 430, sz: Math.max(2, u * 0.55), col: "#e8c33a", shell: true, smoke: false }); /* ejected brass shell */
+  for (var j2 = 0; j2 < 4; j2++) pxParts.push({ x: fx + (Math.random() - 0.5) * u * 2, y: fy - u, vx: (Math.random() - 0.5) * 18, vy: -26 - Math.random() * 16, born: now + j2 * 35, life: 520, sz: Math.max(3, u * (0.7 + Math.random() * 0.7)), col: "#9a9da2", shell: false, smoke: true }); /* smoke puff pixels */
+}
+function drawPxParts(g2, now) {
+  for (var i = pxParts.length - 1; i >= 0; i--) {
+    var p = pxParts[i], age = now - p.born;
+    if (age < 0) continue;
+    if (age > p.life) { pxParts.splice(i, 1); continue; }
+    var t = age / 1000;
+    var px2 = p.x + p.vx * t;
+    var py2 = p.y + p.vy * t + (p.shell ? 260 * t * t : 0);
+    g2.globalAlpha = p.smoke ? 0.5 * (1 - age / p.life) : 1 - age / p.life;
+    g2.fillStyle = p.col;
+    g2.fillRect(Math.round(px2), Math.round(py2), Math.round(p.sz), Math.round(p.shell ? p.sz * 0.6 : p.sz));
+  }
+  g2.globalAlpha = 1;
 }
 var TEX_SOLDIER_FIRE = (function () {
   var c = document.createElement("canvas");
@@ -723,8 +754,11 @@ function drawWeapon(now) {
   ctx.drawImage(gunTex, gx, gy, gw, gh);
   if (now < gunFlashUntil) {
     var fx = gx + gw / 2, fy = gy + gh * 0.1;
-    pixelFlash(ctx, fx, fy, Math.max(3, gw * 0.032) * (0.85 + Math.random() * 0.3));
+    var fu = Math.max(3, gw * 0.032) * (0.85 + Math.random() * 0.3);
+    pixelFlash(ctx, fx, fy, fu);
+    if (flashSpawnedFor !== gunFlashUntil) { flashSpawnedFor = gunFlashUntil; spawnPxParts(fx, fy, fu, now); }
   }
+  drawPxParts(ctx, now);
 }
 
 /* ============ per-department props (physics lab gear, computers, chip, gamepad...) ============ */
@@ -1632,8 +1666,6 @@ function shoot() {
   noiseBurst(0.13, 0.5, 2200);
   faceGrimaceUntil = performance.now() + 200;
   gunRecoil = 1; gunFlashUntil = performance.now() + 60;
-  muzzle.classList.add("on");
-  setTimeout(function () { muzzle.classList.remove("on"); }, 70);
   if (centerDist < 4.5) {
     hitmarker.classList.add("on");
     setTimeout(function () { hitmarker.classList.remove("on"); }, 160);
@@ -2060,6 +2092,48 @@ if (joyEl) {
   window.addEventListener("blur", joyReset);
 }
 
+/* Background + Dodo Room music: official YouTube embeds of movdy2's chosen videos.
+   Background: Clair de Lune (Evil Within) + rain. Dodo Room: Nour El Ein instrumental.
+   Follows the SOUND ON / MUTED button (masterVol) and switches tracks in the SECRET pocket. */
+var bgPlayer = null, dodoPlayer = null, ytReady = false, inDodoRoom = false, musicSig = "";
+function musicPlay(p) { try { if (!masterVol) p.mute(); else { p.unMute(); p.setVolume(55); } if (!p.getPlayerState || p.getPlayerState() !== 1) p.playVideo(); } catch (e) {} }
+function musicPause(p) { try { if (p.getPlayerState && p.getPlayerState() === 1) p.pauseVideo(); } catch (e) {} }
+function musicSync() {
+  if (!ytReady || !bgPlayer || !dodoPlayer) return;
+  var sig = [started ? 1 : 0, gameOver ? 1 : 0, inDodoRoom ? 1 : 0, masterVol ? 1 : 0].join("/");
+  if (sig === musicSig) return;
+  musicSig = sig;
+  if (started && !gameOver && inDodoRoom) { musicPause(bgPlayer); musicPlay(dodoPlayer); }
+  else if (started && !gameOver) { musicPause(dodoPlayer); musicPlay(bgPlayer); }
+  else { musicPause(bgPlayer); musicPause(dodoPlayer); }
+}
+function makeMusicPlayer(elId, vid) {
+  return new YT.Player(elId, {
+    width: "8", height: "6", videoId: vid,
+    playerVars: { controls: 0, disablekb: 1, modestbranding: 1, playsinline: 1, rel: 0, loop: 1, playlist: vid },
+    events: {
+      onReady: function () { musicSync(); },
+      onStateChange: function (e) { if (e.data === YT.PlayerState.ENDED) { try { e.target.playVideo(); } catch (err) {} } }
+    }
+  });
+}
+window.onYouTubeIframeAPIReady = function () {
+  ytReady = true;
+  try {
+    bgPlayer = makeMusicPlayer("bgMusic", "3X-ZQM0Cisw");
+    dodoPlayer = makeMusicPlayer("dodoMusic", "KqrLsWpPr8M");
+  } catch (e) {}
+  musicSig = "";
+  musicSync();
+};
+try {
+  var ytTag = document.createElement("script");
+  ytTag.src = "https://www.youtube.com/iframe_api";
+  var ytFirst = document.getElementsByTagName("script")[0];
+  if (ytFirst && ytFirst.parentNode) ytFirst.parentNode.insertBefore(ytTag, ytFirst);
+  else document.head.appendChild(ytTag);
+} catch (e) {}
+
 /* ============ main loop ============ */
 var lastTime = performance.now();
 function loop(now) {
@@ -2096,6 +2170,7 @@ function loopFrame(now) {
       checkPickups();
       updateEnemies(dt, now);
       updatePanelFor(player.x, player.y);
+      inDodoRoom = player.x >= 20 && player.y < 6; /* SECRET pocket = Dodo Room (Ivan's chamber is y>=6) */
   } } catch (e) { console.error(e); } /* gameplay hiccup must never blank the canvas: face + world always draw below */
 
   lookKick *= 0.86;
@@ -2104,6 +2179,7 @@ function loopFrame(now) {
   faceLookY += (lyT - faceLookY) * 0.12;
   gunRecoil = Math.max(0, gunRecoil - dt * 3.2);
   if (crosshairEl) { var moving = keys["KeyW"] || keys["KeyA"] || keys["KeyS"] || keys["KeyD"] || keys["ArrowUp"] || keys["ArrowDown"] || Math.abs(joy.x) > 0.12 || Math.abs(joy.y) > 0.12; crosshairEl.style.transform = "translate(-50%, -50%) scale(" + (1 + gunRecoil * 0.7 + (moving ? 0.3 : 0)).toFixed(2) + ")"; }
+  musicSync();
   drawFace(now || 0);
   renderMovdyStein();
 }
