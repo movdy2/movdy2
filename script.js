@@ -32,6 +32,7 @@ var muteBtn = document.getElementById("muteBtn");
 var muteIcon = document.getElementById("muteIcon");
 var muteLabel = document.getElementById("muteLabel");
 var gameOver = false;
+var gameWon = false; /* true only on the win screen: leaving goes to the portfolio, not back into the game */
 var dodoPowers = false; /* Dodo Room powers — once earned, they continue in the normal game for the whole session */
 var currentDiff = "normal";
 var DIFFS = { easy: { hp: 0.7, dmg: 0.7 }, normal: { hp: 1, dmg: 1 }, hard: { hp: 1.4, dmg: 1.4 } };
@@ -1087,7 +1088,7 @@ function setHp(v) {
 function respawnPlayer() {
   var backToBoss = player.x >= 20 && player.y >= 6 && !shawarmaGot; /* died fighting Ivan -> go straight back to the boss (after winning, normal spawn) */
   setHp(100);
-  gameOver = false;
+  gameOver = false; gameWon = false;
   if (deathScreen) { deathScreen.hidden = true; deathScreen.style.display = ""; }
   if (winScreen) { winScreen.hidden = true; winScreen.style.display = ""; }
   if (backToBoss) teleportToIvan();
@@ -1485,7 +1486,7 @@ function checkPickups() {
 }
 
 function finishGame() {
-  gameOver = true; /* the game finishes: frozen behind the win screen */
+  gameOver = true; gameWon = true; /* the game finishes: frozen behind the win screen */
   if (winScore) winScore.textContent = score;
   if (winKills) winKills.textContent = kills;
   if (winFiles) winFiles.textContent = filesFound + "/" + pickups.length;
@@ -1717,7 +1718,7 @@ function startGame() {
 }
 document.getElementById("startBtn").addEventListener("click", startGame);
 document.getElementById("respawnBtn").addEventListener("click", respawnPlayer);
-document.getElementById("keepPlayingBtn").addEventListener("click", respawnPlayer); /* after winning: back to HQ, keep exploring */
+document.getElementById("portfolioBtn").addEventListener("click", function () { location.href = "portfolio.html"; }); /* after winning: back to the portfolio page */
 document.querySelectorAll(".diff-btn").forEach(function (b) {
   b.addEventListener("click", function () { applyDifficulty(b.getAttribute("data-diff")); blip(660, 880, 0.08); });
 });
@@ -1739,7 +1740,7 @@ function toggleSecret() {
   }
 }
 window.addEventListener("keydown", function (e) {
-  if (gameOver && (e.code === "Enter" || e.code === "KeyR")) { respawnPlayer(); return; } /* dead: Enter/R = respawn */
+  if (gameOver && (e.code === "Enter" || e.code === "KeyR")) { if (gameWon) location.href = "portfolio.html"; else respawnPlayer(); return; } /* dead: Enter/R = respawn; won: Enter/R = portfolio */
   if (e.key && e.key.length === 1) secretBuf = (secretBuf + e.key.toLowerCase()).slice(-8);
   if (e.code === "Enter" && started && !invOpen && secretBuf.indexOf("nour") !== -1) {
     if (bossKilled || player.x >= 20) toggleSecret();
