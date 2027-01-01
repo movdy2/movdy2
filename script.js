@@ -925,9 +925,9 @@ function respawnPlayer() {
   gameOver = false;
   if (deathOverlay) deathOverlay.hidden = true;
   try { var pr = canvas.requestPointerLock && canvas.requestPointerLock(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
-  saveGame();
 }
 function damagePlayer(amount) {
+  if (player.x >= 20) return; /* DODO ROOM: infinite health — nothing can hurt you in here */
   if (playerHp <= 0) return;
   setHp(playerHp - amount);
   faceHurtUntil = performance.now() + 350;
@@ -942,7 +942,6 @@ function damagePlayer(amount) {
     if (deathOverlay) deathOverlay.hidden = false;
     if (document.exitPointerLock) document.exitPointerLock();
     blip(200, 40, 0.4);
-    saveGame();
   }
 }
 
@@ -1250,7 +1249,7 @@ function shoot() {
       if (hitE.boss) { bossKilled = true; if (objectiveEl) objectiveEl.textContent = "Boss down! Type nour + Enter"; }
       score += hitE.boss ? 750 : 200; hudScore.textContent = score;
       setHp(playerHp + (hitE.boss ? 80 : 30));
-      saveGame(); /* killing heals: zombie +30 HP, boss +80 HP */
+      /* killing heals: zombie +30 HP, boss +80 HP */
       showToast(hitE.boss ? "<canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> FUHRER ZOMBIE BOSS DOWN +800 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> +80 HP" : "<canvas class='pxico' data-icon='zombie' width='11' height='9' aria-hidden='true'></canvas> NAZI ZOMBIE DOWN +250 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> +30 HP");
       blip(700, 900, 0.15);
     }
@@ -1283,7 +1282,6 @@ function checkPickups() {
       score += 250;
       hudScore.textContent = score;
       hudFiles.textContent = filesFound + "/" + pickups.length;
-      saveGame();
       setHp(100); /* every file you pick up refills your HP to full */
       showToast("<canvas class='pxico' data-icon='folder' width='11' height='7' aria-hidden='true'></canvas> FOUND: " + p.name + " +250 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> HP FULL");
       blip(523, 1046, 0.16);
@@ -1484,30 +1482,6 @@ function applyDifficulty(name) {
   var btns = document.querySelectorAll(".diff-btn");
   for (var j = 0; j < btns.length; j++) btns[j].classList.toggle("active", btns[j].getAttribute("data-diff") === currentDiff);
 }
-function saveGame() {
-  try {
-    var taken = [];
-    for (var i = 0; i < pickups.length; i++) taken.push(pickups[i].taken ? 1 : 0);
-    localStorage.setItem("movdy2-save-v1", JSON.stringify({ score: score, kills: kills, filesFound: filesFound, taken: taken, bossKilled: bossKilled, diff: currentDiff, vol: masterVol }));
-  } catch (e) { /* storage optional */ }
-}
-function loadGame() {
-  try {
-    var raw = localStorage.getItem("movdy2-save-v1");
-    if (!raw) return;
-    var d = JSON.parse(raw);
-    if (typeof d.score === "number") { score = d.score; hudScore.textContent = score; }
-    if (typeof d.kills === "number") { kills = d.kills; if (hudKills) hudKills.textContent = kills; }
-    if (d.taken && d.taken.length === pickups.length) {
-      filesFound = 0;
-      for (var i = 0; i < pickups.length; i++) { pickups[i].taken = !!d.taken[i]; if (pickups[i].taken) filesFound++; }
-      if (hudFiles) hudFiles.textContent = filesFound + "/" + pickups.length;
-    }
-    if (d.bossKilled) { bossKilled = true; if (objectiveEl) objectiveEl.textContent = "Boss down! Type nour + Enter"; }
-    if (typeof d.vol === "number") { masterVol = d.vol ? 1 : 0; syncMuteBtn(); }
-    if (d.diff) applyDifficulty(d.diff);
-  } catch (e) { /* storage optional */ }
-}
 function syncMuteBtn() {
   if (muteLabel) muteLabel.textContent = masterVol ? "SOUND ON" : "MUTED";
   if (muteIcon) { muteIcon.setAttribute("data-icon", masterVol ? "sound" : "mute"); drawIcon(muteIcon); }
@@ -1533,11 +1507,9 @@ function startGame() {
 document.getElementById("startBtn").addEventListener("click", startGame);
 document.getElementById("respawnBtn").addEventListener("click", respawnPlayer);
 document.querySelectorAll(".diff-btn").forEach(function (b) {
-  b.addEventListener("click", function () { applyDifficulty(b.getAttribute("data-diff")); saveGame(); blip(660, 880, 0.08); });
+  b.addEventListener("click", function () { applyDifficulty(b.getAttribute("data-diff")); blip(660, 880, 0.08); });
 });
-if (muteBtn) muteBtn.addEventListener("click", function () { masterVol = masterVol ? 0 : 1; syncMuteBtn(); saveGame(); });
-var resetBtnEl = document.getElementById("resetBtn");
-if (resetBtnEl) resetBtnEl.addEventListener("click", function () { try { localStorage.removeItem("movdy2-save-v1"); } catch (e) {} if (location.reload) location.reload(); });
+if (muteBtn) muteBtn.addEventListener("click", function () { masterVol = masterVol ? 0 : 1; syncMuteBtn(); });
 overlay.addEventListener("click", startGame);
 
 function toggleSecret() {
@@ -1547,7 +1519,8 @@ function toggleSecret() {
     if (objectiveEl) objectiveEl.textContent = "Collect files • Slay the Führer in HQ";
   } else {
     player.x = 22.5; player.y = 2.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
-    showToast("<canvas class='pxico' data-icon='bluecircle' width='9' height='8' aria-hidden='true'></canvas> DODO ROOM — حبيبي يا نور العين <canvas class='pxico' data-icon='music' width='11' height='7' aria-hidden='true'></canvas>");
+    setHp(100); /* DODO ROOM powers: full HP, then infinite — damagePlayer ignores you in here */
+    showToast("<canvas class='pxico' data-icon='bluecircle' width='9' height='8' aria-hidden='true'></canvas> DODO ROOM — حبيبي يا نور العين — INFINITE HP + 1.5x SPEED <canvas class='pxico' data-icon='music' width='11' height='7' aria-hidden='true'></canvas>");
     blip(659, 988, 0.18);
     if (objectiveEl) objectiveEl.textContent = "You found the DODO ROOM";
   }
@@ -1619,6 +1592,7 @@ function loopFrame(now) {
 
   if (started && !invOpen && !gameOver) {
       var speed = (keys["ShiftLeft"] || keys["ShiftRight"]) ? 3.4 : 2.1;
+      if (player.x >= 20) speed *= 1.5; /* DODO ROOM: 1.5x speed */
       var turn = 2.4 * dt;
       if (keys["ArrowLeft"] || touch.left) rotatePlayer(-turn);
       if (keys["ArrowRight"] || touch.right) rotatePlayer(turn);
@@ -1650,5 +1624,5 @@ function loopFrame(now) {
   renderMovdyStein();
 }
 try { updatePanelFor(player.x, player.y); } catch (e) { console.error(e); }
-try { loadGame(); } catch (e) { console.error(e); }
+try { localStorage.removeItem("movdy2-save-v1"); } catch (e) {} /* old v21 save deleted — no save system anymore */
 requestAnimationFrame(loop);

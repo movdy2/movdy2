@@ -75,7 +75,7 @@ a { color: var(--accent-soft); }
 .diff-row { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 12px 0 2px; }
 .diff-label { font-family: "Press Start 2P", monospace; font-size: 0.6rem; color: #fff; }
 .diff-btn.active { background: var(--accent-bright); color: #fff; }
-#resetBtn { margin-top: 12px; }
+.death-msg { color: #ffe135; font-size: 1rem; }
 .death-overlay {
   position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 14px; padding: 20px;
