@@ -66,11 +66,9 @@
       </div>
     </section>
 
-    <div class="death-overlay" id="deathOverlay" hidden>
-      <p class="start-title"><canvas class="pxico" data-icon="skull" width="11" height="9" aria-hidden="true"></canvas> YOU DIED</p>
-      <p class="start-sub death-msg">Sorry, you don't know how to make SAP-1</p>
-      <p class="start-sub">SCORE <b id="deathScore">0</b> • KILLS <b id="deathKills">0</b> • FILES <b id="deathFiles">0/12</b></p>
-      <button class="btn primary" id="respawnBtn" type="button">RESPAWN</button>
+    <div class="death-banner" id="deathBanner" hidden>
+      <p class="death-msg"><canvas class="pxico" data-icon="skull" width="11" height="9" aria-hidden="true"></canvas> Sorry, you don't know how to make SAP-1</p>
+      <p class="death-hint">SCORE <b id="deathScore">0</b> • KILLS <b id="deathKills">0</b> • FILES <b id="deathFiles">0/12</b><br>CLICK or ENTER = RESPAWN — move mouse / arrow keys to look around</p>
     </div>
 
     <div class="start-overlay" id="startOverlay">
@@ -124,6 +122,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=22"></script>
+  <script src="script.js?v=23"></script>
 </body>
 </html>

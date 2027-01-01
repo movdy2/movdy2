@@ -20,7 +20,7 @@ var objectiveEl = document.getElementById("objective");
 var crosshairEl = document.getElementById("crosshair");
 var kills = 0;
 var reloadUntil = 0;
-var deathOverlay = document.getElementById("deathOverlay");
+var deathBanner = document.getElementById("deathBanner");
 var deathScore = document.getElementById("deathScore");
 var deathKills = document.getElementById("deathKills");
 var deathFiles = document.getElementById("deathFiles");
@@ -923,8 +923,8 @@ function respawnPlayer() {
   player.x = 8.5; player.y = 13.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
   setHp(100);
   gameOver = false;
-  if (deathOverlay) deathOverlay.hidden = true;
-  try { var pr = canvas.requestPointerLock && canvas.requestPointerLock(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+  if (deathBanner) deathBanner.hidden = true;
+  if (document.pointerLockElement !== canvas) { try { var pr = canvas.requestPointerLock && canvas.requestPointerLock(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
 }
 function damagePlayer(amount) {
   if (player.x >= 20) return; /* DODO ROOM: infinite health — nothing can hurt you in here */
@@ -939,8 +939,7 @@ function damagePlayer(amount) {
     if (deathScore) deathScore.textContent = score;
     if (deathKills) deathKills.textContent = kills;
     if (deathFiles) deathFiles.textContent = filesFound + "/" + pickups.length;
-    if (deathOverlay) deathOverlay.hidden = false;
-    if (document.exitPointerLock) document.exitPointerLock();
+    if (deathBanner) deathBanner.hidden = false; /* no death screen — small banner only; game stops but camera can still move (lock stays on) */
     blip(200, 40, 0.4);
   }
 }
@@ -1505,7 +1504,6 @@ function startGame() {
   }
 }
 document.getElementById("startBtn").addEventListener("click", startGame);
-document.getElementById("respawnBtn").addEventListener("click", respawnPlayer);
 document.querySelectorAll(".diff-btn").forEach(function (b) {
   b.addEventListener("click", function () { applyDifficulty(b.getAttribute("data-diff")); blip(660, 880, 0.08); });
 });
@@ -1526,6 +1524,7 @@ function toggleSecret() {
   }
 }
 window.addEventListener("keydown", function (e) {
+  if (gameOver && (e.code === "Enter" || e.code === "KeyR")) { respawnPlayer(); return; } /* dead: Enter/R = respawn */
   if (e.key && e.key.length === 1) secretBuf = (secretBuf + e.key.toLowerCase()).slice(-8);
   if (e.code === "Enter" && started && !invOpen && secretBuf.indexOf("nour") !== -1) {
     if (bossKilled || player.x >= 20) toggleSecret();
@@ -1563,7 +1562,7 @@ canvas.addEventListener("pointermove", function (e) {
   rotatePlayer(dx * 0.0035);
 });
 canvas.addEventListener("pointerup", function () {
-  if (dragging && dragMoved < 6) shoot();
+  if (dragging && dragMoved < 6) { if (gameOver) respawnPlayer(); else shoot(); } /* click while dead = respawn; drag still moves camera */
   dragging = false;
 });
 canvas.addEventListener("pointercancel", function () { dragging = false; });
@@ -1590,12 +1589,13 @@ function loopFrame(now) {
   if (dt < 0) dt = 0;
   lastTime = now || lastTime;
 
-  if (started && !invOpen && !gameOver) {
-      var speed = (keys["ShiftLeft"] || keys["ShiftRight"]) ? 3.4 : 2.1;
-      if (player.x >= 20) speed *= 1.5; /* DODO ROOM: 1.5x speed */
-      var turn = 2.4 * dt;
+  if (started && !invOpen) {
+      var turn = 2.4 * dt; /* camera always turns — even when dead: game stops, camera can move */
       if (keys["ArrowLeft"] || touch.left) rotatePlayer(-turn);
       if (keys["ArrowRight"] || touch.right) rotatePlayer(turn);
+  if (!gameOver) {
+      var speed = (keys["ShiftLeft"] || keys["ShiftRight"]) ? 3.4 : 2.1;
+      if (player.x >= 20) speed *= 1.5; /* DODO ROOM: 1.5x speed */
 
       var rx = player.planeX / 0.66, ry = player.planeY / 0.66;
       var mx = 0, my = 0;
@@ -1612,6 +1612,7 @@ function loopFrame(now) {
       checkPickups();
       updateEnemies(dt, now);
       updatePanelFor(player.x, player.y);
+  } /* !gameOver: movement/shoot/enemies frozen while dead */
   }
 
   lookKick *= 0.86;
