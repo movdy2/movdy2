@@ -2132,34 +2132,37 @@ if (joyEl) {
 }
 
 /* Background + Dodo Room music: official YouTube embeds of movdy2's chosen videos.
-   Background: Clair de Lune (Evil Within) + rain. Dodo Room: Nour El Ein instrumental.
-   Follows the SOUND ON / MUTED button (masterVol) and switches tracks in the SECRET pocket. */
+   Background: Wolfenstein: The Old Blood ending theme. Dodo Room: Nour El Ein instrumental.
+   Follows the SOUND ON / MUTED button (masterVol) and switches tracks in the SECRET pocket.
+   Both players also run muted in the background so they stay buffered — entering a place
+   just unmutes its track, with no startup delay. */
 var bgPlayer = null, dodoPlayer = null, ytReady = false, inDodoRoom = false, musicSig = "";
 function musicPlay(p) { try { if (!masterVol) p.mute(); else { p.unMute(); p.setVolume(55); } if (!p.getPlayerState || p.getPlayerState() !== 1) p.playVideo(); } catch (e) {} }
 function musicPause(p) { try { if (p.getPlayerState && p.getPlayerState() === 1) p.pauseVideo(); } catch (e) {} }
+function musicPreload(p) { try { p.mute(); if (!p.getPlayerState || p.getPlayerState() !== 1) p.playVideo(); } catch (e) {} } /* muted-playing = buffered and ready */
 function musicSync() {
   if (!ytReady || !bgPlayer || !dodoPlayer) return;
   var sig = [started ? 1 : 0, gameOver ? 1 : 0, inDodoRoom ? 1 : 0, masterVol ? 1 : 0].join("/");
   if (sig === musicSig) return;
   musicSig = sig;
-  if (started && !gameOver && inDodoRoom) { musicPause(bgPlayer); musicPlay(dodoPlayer); }
-  else if (started && !gameOver) { musicPause(dodoPlayer); musicPlay(bgPlayer); }
-  else { musicPause(bgPlayer); musicPause(dodoPlayer); }
+  if (started && !gameOver && inDodoRoom) { musicPreload(bgPlayer); musicPlay(dodoPlayer); }
+  else if (started && !gameOver) { musicPreload(dodoPlayer); musicPlay(bgPlayer); }
+  else { musicPreload(bgPlayer); musicPreload(dodoPlayer); } /* menu/death: both stay buffered, silent */
 }
 function makeMusicPlayer(elId, vid) {
   return new YT.Player(elId, {
     width: "8", height: "6", videoId: vid,
     playerVars: { controls: 0, disablekb: 1, modestbranding: 1, playsinline: 1, rel: 0, loop: 1, playlist: vid },
     events: {
-      onReady: function () { musicSync(); },
-      onStateChange: function (e) { if (e.data === YT.PlayerState.ENDED) { try { e.target.playVideo(); } catch (err) {} } }
+      onReady: function (e) { try { e.target.mute(); e.target.playVideo(); } catch (err) {} musicSig = ""; musicSync(); }, /* start buffering muted as soon as the player is ready */
+      onStateChange: function (e) { if (e.data === YT.PlayerState.ENDED) { musicSig = ""; musicSync(); } }
     }
   });
 }
 window.onYouTubeIframeAPIReady = function () {
   ytReady = true;
   try {
-    bgPlayer = makeMusicPlayer("bgMusic", "3X-ZQM0Cisw");
+    bgPlayer = makeMusicPlayer("bgMusic", "SL5xBKYKRmI"); /* Wolfenstein: The Old Blood ending theme */
     dodoPlayer = makeMusicPlayer("dodoMusic", "KqrLsWpPr8M");
   } catch (e) {}
   musicSig = "";
