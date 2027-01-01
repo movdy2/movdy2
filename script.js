@@ -817,23 +817,28 @@ var TEX_PROP_ROBLOX = makeSpriteTex([
     "...KKKKKKKKK....",
     "....KKKKKKKK...."
 ], { K: "#c9c9d4" }); /* the normal Roblox logo (tilted square with hole) as pixel art, no white background */
-var TEX_PROP_SAP1 = makeTex(function (g) {
-  g.clearRect(0, 0, 64, 64);
-  g.fillStyle = "#14181d"; g.fillRect(2, 2, 60, 60);
-  g.strokeStyle = "#e8a33d"; g.lineWidth = 3; g.strokeRect(3, 3, 58, 58);
-  g.fillStyle = "#d8cfb8"; g.fillRect(10, 10, 44, 26);
-  g.fillStyle = "#b8ab8a"; g.fillRect(10, 10, 44, 4);
-  g.fillStyle = "#2b2620"; g.font = "bold 11px monospace"; g.textAlign = "center";
-  g.fillText("SAP-1", 32, 25);
-  g.fillStyle = "#3a352c"; g.fillRect(13, 28, 38, 6);
-  var leds = ["#ff5252", "#57ff8a", "#ffe135", "#ff5252", "#57ff8a", "#57e6ff"];
-  for (var li = 0; li < 6; li++) { g.fillStyle = leds[li]; g.fillRect(15 + li * 6, 30, 3, 3); }
-  g.fillStyle = "#8a7a5a"; g.fillRect(16, 38, 10, 3); g.fillRect(38, 38, 10, 3);
-  g.fillStyle = "#e8a33d"; g.font = "bold 9px monospace";
-  g.fillText("8-BIT COMPUTER", 32, 52);
-  g.fillStyle = "#8a93a0"; g.font = "bold 7px monospace";
-  g.fillText("FROM SCRATCH", 32, 59);
-});
+var TEX_PROP_SAP1 = makeSpriteTex([
+    ".WWWWWWWWWWWWWWWWWWWWWWWWWW.",
+    "WWKKKKKKKWWYWBWWKGGKKKKKKKKW",
+    "WWKkkkkkKWWYWBWWRKRKRKRKKKKW",
+    "WWKKKKKKKWWYWBWWKKKKKKKKKKKW",
+    "WKWKWKWKWWYWBWKKffffffKFFFFW",
+    "WWKKKKKKKWWYWBWWKKKKKKKKKKKW",
+    "WWRRRRRRKWWYWBWWKFFKRRKKKKKW",
+    "WKWKWKWKWWYWBWKKffffffKFFFFW",
+    "WWKKKKKKKWWYWBWWKKKKKKKKKKKW",
+    "WWKGGKKKKWWYWBWWKBBBBBBBBBKW",
+    "WKKKKKKKKYYYBWWKBBBBBBBBBKWW",
+    "WKWKWKWKWWYBWWWWWWWWWWDDWWWW",
+    "WWKKKKKKKWWYBWWWWDDDDDDDDDDW",
+    "WWKRRKKKKWWYBWWDRRRRRRRRRDDW",
+    "WKKKKKKKWPPYBWWDR.R..RR.RDDW",
+    "WWKKKKKKKWWYBWWDR.RRRRR.RDDW",
+    "WWKkkkkkKWWYBWWDR.RR..R.RDDW",
+    "WWKKKKKKKWWYBWWDRRRRRRRRRDDW",
+    "WWKKKKKKKWWYBWWDDDDDDDDDDDDW",
+    "WWWWYYWWWWWWKBBKBBKBBKBBKWWW"
+], { W: "#e8e4da", K: "#14181d", k: "#9aa0a6", f: "#cfd3d9", R: "#ff3b30", G: "#57ff8a", Y: "#f5cd30", B: "#2f6df6", P: "#b388ff", D: "#160709" }); /* Ben Eater SAP-1 breadboard computer as pixel art: registers, flags, bus wires, red 020 output display */
 var TEX_PROP_NOUR = makeTex(function (g) { /* Nour El Ain painting: original pixel-art homage to the album cover layout */
   g.clearRect(0, 0, 64, 64);
   g.fillStyle = "#2a6ea8"; g.fillRect(0, 0, 64, 26);
@@ -995,7 +1000,7 @@ var deptProps = [
   { x: 8.5, y: 8.5, tex: TEX_PROP_ARCHCARD, hScale: 0.78 },
   { x: 6.5, y: 9.5, tex: TEX_PROP_ARCH, hScale: 0.6 },
   { x: 1.5, y: 2.5, tex: TEX_PROP_ROBLOX, hScale: 0.75 },
-  { x: 4.5, y: 13.5, tex: TEX_PROP_SAP1, hScale: 0.75 },
+  { x: 4.5, y: 13.5, tex: TEX_PROP_SAP1, hScale: 0.9 },
   { x: 14.5, y: 9.5, tex: TEX_PROP_PC, hScale: 0.6 },
   { x: 11.5, y: 11.5, tex: TEX_PROP_TOOLS, hScale: 0.6 },
   { x: 22.5, y: 1.5, tex: TEX_PROP_NOUR, hScale: 0.85 },
