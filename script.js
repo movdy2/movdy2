@@ -1097,7 +1097,7 @@ var PANELS = {
     title: "<canvas class='pxico' data-icon='dodo' width='12' height='10' aria-hidden='true'></canvas> DODO ROOM",
     body: "<p><canvas class='pxico' data-icon='music' width='11' height='7' aria-hidden='true'></canvas> <b>حبيبي يا نور العين</b></p>" +
       "<p><canvas class='pxico' data-icon='painting' width='12' height='9' aria-hidden='true'></canvas> The album painting hangs here. <canvas class='pxico' data-icon='dodo' width='12' height='10' aria-hidden='true'></canvas> A dodo in a blue cap watches over it.</p>" +
-      "<p>Type <b>nour</b> + <b>Enter</b> again to leave.</p>"
+      "<p>Find the way back the same way you came.</p>"
   }
 };
 var lastSectorKey = "";
@@ -1247,7 +1247,7 @@ function shoot() {
       hitE.respawnAt = performance.now() + 60000; /* back after 1 minute */
       hitE.tex = hitE.boss ? TEX_BOSS_DEAD : TEX_SOLDIER_DEAD; hitE.hScale = 0.8;
       kills++; if (hudKills) hudKills.textContent = kills;
-      if (hitE.boss) { bossKilled = true; if (objectiveEl) objectiveEl.textContent = "Boss down! Type nour + Enter"; }
+      if (hitE.boss) { bossKilled = true; if (objectiveEl) objectiveEl.textContent = "Boss down! HQ cleared — keep exploring"; }
       score += hitE.boss ? 750 : 200; hudScore.textContent = score;
       setHp(playerHp + (hitE.boss ? 80 : 30));
       /* killing heals: zombie +30 HP, boss +80 HP */
