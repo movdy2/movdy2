@@ -548,13 +548,14 @@ var BOSS_BODY = [
     "................",
     "....NNNNNNNN....",
     "...NNNNNNNNNN...",
-    "...NNNFFNNNNN...",
-    "....FFFFFFFF....",
+    "...NNNNNFFFFF...",
+    "...NNFFFFFFNN...",
     "....FMMFFMMF....",
     "....FEFFFFEF....",
-    "....TFFFFFFF....",
+    "....FFFTTFFF....",
     "....FFMMMMFF....",
-    "....DFFFFFFD....",
+    "....FFFFFFFF....",
+    ".....FFMMFF.....",
     "...KKKKWWKKKK...",
     "..WNNWKKWKKKKK..",
     "..WWNKKWWWKKKK..",
@@ -562,7 +563,7 @@ var BOSS_BODY = [
     "....DDDWWDDD....",
     "....DDDDDDDD....",
 ];
-var BOSS_PAL = { N: "#14100c", F: "#b8c4a4", E: "#ff2a1e", M: "#14100c", D: "#33362e", B: "#241d16", K: "#1d1f24", W: "#e8e6df", G: "#3a2c22", S: "#b8c4a4", T: "#c98a6a", R: "#5c0808" };
+var BOSS_PAL = { N: "#14100c", F: "#ecc39b", E: "#ff2a1e", M: "#14100c", D: "#33362e", B: "#241d16", K: "#1d1f24", W: "#e8e6df", G: "#3a2c22", S: "#ecc39b", T: "#d9a878", R: "#5c0808" };
 var BOSS_HIT_PAL = { N: "#3a3428", F: "#e8e4c8", E: "#ffdd55", M: "#3a0d08", D: "#6e6a58", B: "#5a4638", K: "#5a5e6a", W: "#fff6e8", G: "#6e5138", S: "#e8e4c8", T: "#ff9a7a", R: "#ff2a1e" };
 function makeBossTex(legs, pal) { return makeSpriteTex(BOSS_BODY.concat(legs), pal || BOSS_PAL); }
 var TEX_BOSS_A = makeBossTex(ZOMBIE_LEGS_A);
@@ -571,8 +572,8 @@ var TEX_BOSS_HIT = makeBossTex(ZOMBIE_LEGS_A, BOSS_HIT_PAL);
 var TEX_BOSS_DEAD = makeSpriteTex([
     "................",
     "................",
-    "....NNNNNN......",
-    "...NNNNNNNN.....",
+    "....NNNNNNNN....",
+    "...NNNNNFFFFF...",
     "..KKKKKKKKKK....",
     ".KKKTKKKRKKKK...",
     ".SKKKKKKKKKKGGS.",
