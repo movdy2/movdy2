@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>movdy2 — 8-Bit Wolfenstein Portfolio</title>
-  <meta name="description" content="movdy2: a full-screen 8-bit Wolfenstein 3D portfolio game with a Pac-Man mode — rooms for game dev (Roblox Lua, Unreal C++), computational physics, embedded & computer architecture, languages, tools, and Linux/IT/Bash." />
+  <meta name="description" content="movdy2: a full-screen 8-bit Wolfenstein 3D portfolio game — rooms for game dev (Roblox Lua, Unreal C++), computational physics, embedded & computer architecture, languages, tools, and Linux/IT/Bash." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23121214'/><text x='50' y='70' font-size='54' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%239B0000'>m2</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
@@ -14,7 +14,7 @@
 
   <div class="game-shell" id="gameShell">
 
-    <canvas id="game" width="640" height="360" tabindex="0" aria-label="Playable full-screen Wolfenstein portfolio maze with Pac-Man mode. WASD move, drag mouse to look, click or space to shoot, walk into rooms and pickups to see projects."></canvas>
+    <canvas id="game" width="640" height="360" tabindex="0" aria-label="Playable full-screen Wolfenstein portfolio maze. WASD move, drag mouse to look, click or space to shoot, walk into rooms and pickups to see projects."></canvas>
 
     <div class="scanlines" aria-hidden="true"></div>
     <div id="damageFlash" aria-hidden="true"></div>
@@ -27,7 +27,6 @@
       <a class="logo" href="#top">MOVDY<span>2</span></a>
       <span class="topbar-flags" title="Egypt / UAE">🇪🇬 · 🇦🇪</span>
       <nav class="top-actions" aria-label="Quick actions">
-        <button class="mini-btn" id="modeBtn" type="button">🕹 PAC-MAN</button>
         <button class="mini-btn" id="inventoryBtn" type="button">🎒 INVENTORY [I]</button>
         <a class="mini-btn" href="portfolio.html">👤 PORTFOLIO</a>
         <a class="mini-btn" href="https://github.com/movdy2" target="_blank" rel="noopener">GitHub ↗</a>
@@ -43,17 +42,7 @@
     </div>
 
     <div class="map-widget">
-      <div class="map-modes">
-        <button class="map-btn" id="modeMapBtn" type="button">🗺 MAP</button>
-        <button class="map-btn active" id="modeHeatBtn" type="button">🔥 HEATMAP</button>
-      </div>
-      <div class="map-years" id="yearRow">
-        <button class="map-btn year-btn active" data-year="2026" type="button">2026</button>
-        <button class="map-btn year-btn" data-year="2027" type="button">2027</button>
-        <span id="heatTotal"></span>
-      </div>
-      <canvas id="minimap" width="320" height="64" class="minimap heat" aria-label="Contribution heatmap graph"></canvas>
-      <div class="heat-legend" id="heatLegend">LESS <span style="color:#17171c">■</span><span style="color:#4a0d0d">■</span><span style="color:#7a1010">■</span><span style="color:#b80000">■</span><span style="color:#ff3b30">■</span> MORE</div>
+      <canvas id="minimap" width="128" height="128" aria-label="Map"></canvas>
     </div>
 
     <div class="touch-controls" aria-label="Touch controls">
@@ -77,7 +66,7 @@
 
     <div class="start-overlay" id="startOverlay">
       <p class="start-title">▶ MOVDY2_3D</p>
-      <p class="start-sub">THE GAME IS THE PORTFOLIO — one room per topic, project files to collect, zombie guards to shoot (watch your HP + the face!), plus a Pac-Man mode.</p>
+      <p class="start-sub">THE GAME IS THE PORTFOLIO — one room per topic, project files to collect, zombie guards to shoot (watch your HP + the face!).</p>
       <p class="controls-help">WASD move · Drag / ← → look · Click / SPACE shoot · R reload · I inventory</p>
       <button class="btn primary" id="startBtn" type="button">CLICK TO PLAY</button>
     </div>
@@ -120,6 +109,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>

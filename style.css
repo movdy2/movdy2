@@ -30,8 +30,6 @@ a { color: var(--accent-soft); }
   width: 100vw; height: 100dvh;
   background: #000; overflow: hidden;
 }
-.game-shell.pacman-mode .map-widget { display: none; }
-.game-shell.pacman-mode .crosshair { display: none; }
 #game {
   display: block; width: 100%; height: 100%;
   image-rendering: pixelated; cursor: crosshair; touch-action: none; outline: none;
@@ -97,23 +95,14 @@ a { color: var(--accent-soft); }
 }
 #damageFlash.on { opacity: 1; }
 
-/* Map / heatmap widget (top-right) */
+/* Minimap (top-right) */
 .map-widget {
   position: absolute; top: 60px; right: 12px; z-index: 6;
   display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
   pointer-events: none;
 }
-.map-modes, .map-years { display: flex; gap: 6px; align-items: center; pointer-events: auto; }
-.map-btn {
-  font-family: "Press Start 2P", monospace; font-size: 0.55rem; cursor: pointer;
-  background: rgba(0,0,0,0.8); color: var(--muted); border: 2px solid #4a4a50; padding: 7px 9px;
-}
-.map-btn.active { background: var(--accent); border-color: var(--accent-bright); color: #fff; }
-#heatTotal { font-family: "Press Start 2P", monospace; font-size: 0.55rem; color: var(--green); text-shadow: 2px 2px 0 #000; }
 #minimap { border: 3px solid var(--accent); background: rgba(0,0,0,0.65); pointer-events: none; image-rendering: pixelated; }
-#minimap.heat { width: min(320px, 46vw); height: auto; }
-#minimap.maze { width: 118px; height: 118px; }
-.heat-legend { font-size: 0.62rem; color: var(--muted); letter-spacing: 1px; display: flex; gap: 3px; align-items: center; }
+#minimap { width: 118px; height: 118px; }
 
 /* Sector info panel (bottom status bar) */
 .info-panel {

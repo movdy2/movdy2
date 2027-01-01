@@ -64,7 +64,6 @@ var MAP = [
   "1111111111111111"
 ];
 var MW = MAP[0].length, MH = MAP.length;
-var HEAT = {"2026":{"total":614,"weeks":["0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000100","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000040","0000103","4443444","0123000","302442"]},"2027":{"total":4,"weeks":["0000020","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000","0000000"]}};
 function cellAt(x, y) {
   if (x < 0 || y < 0 || x >= MW || y >= MH) return 1;
   var c = MAP[y].charAt(x);
@@ -231,7 +230,6 @@ buildPixelTiles();
 var player = { x: 8.5, y: 13.5, dirX: 0, dirY: -1, planeX: 0.66, planeY: 0 };
 var keys = {}, touch = {};
 var started = false, invOpen = false;
-var gameMode = "wolf"; /* wolf | pacman */
 var ammo = 30, score = 0, filesFound = 0, centerDist = 99, lastShot = 0;
 
 var barrels = [
@@ -398,7 +396,7 @@ var enemies = [
   return {
     x: d.sx + 0.5, y: d.sy + 0.5, sx: d.sx, sy: d.sy, wps: d.wp, wpi: 0,
     dirX: 1, dirY: 0, hp: 3, state: "patrol", lastSeen: 0, nextAttack: 0,
-    flashUntil: 0, muzzleUntil: 0, respawnAt: 0, tex: TEX_SOLDIER_A, hScale: 1
+    flashUntil: 0, muzzleUntil: 0, respawnAt: 0, tex: TEX_SOLDIER_A, hScale: 0.72
   };
 });
 
@@ -447,7 +445,7 @@ function setHp(v) {
   if (hudHpEl) hudHpEl.textContent = playerHp;
 }
 function damagePlayer(amount) {
-  if (gameMode !== "wolf" || playerHp <= 0) return;
+  if (playerHp <= 0) return;
   setHp(playerHp - amount);
   faceHurtUntil = performance.now() + 350;
   damageFlash.classList.add("on");
@@ -486,10 +484,10 @@ function drawFace(now) {
     R(15, 24, 6, 2, "#8a5f36"); R(27, 24, 6, 2, "#8a5f36");
   } else if (shocked) {
     R(15, 22, 6, 3, "#f4f0e6"); R(27, 22, 6, 3, "#f4f0e6");
-    R(17 + lx, 23, 2, 1, "#14100c"); R(29 + lx, 23, 2, 1, "#14100c");
+    R(17 + lx, 23, 2, 1, "#2f6df6"); R(29 + lx, 23, 2, 1, "#2f6df6");
   } else {
     R(15, 22, 6, 4, "#f4f0e6"); R(27, 22, 6, 4, "#f4f0e6");
-    R(17 + lx, 23 + ly, 3, 3, "#14100c"); R(29 + lx, 23 + ly, 3, 3, "#14100c");
+    R(17 + lx, 23 + ly, 3, 3, "#2f6df6"); R(29 + lx, 23 + ly, 3, 3, "#2f6df6");
   }
   R(22, 29, 4, 6, "#b07f4f"); R(21, 35, 6, 2, "#b07f4f");
   if (grinning) {
@@ -518,27 +516,26 @@ function updateEnemies(dt, now) {
       if (now > en.respawnAt) {
         en.x = en.sx + 0.5; en.y = en.sy + 0.5;
         en.hp = 3; en.state = "patrol"; en.wpi = 0;
-        en.dirX = 1; en.dirY = 0; en.tex = TEX_SOLDIER_A; en.hScale = 1;
+        en.dirX = 1; en.dirY = 0; en.tex = TEX_SOLDIER_A; en.hScale = 0.72;
       }
       continue;
     }
     var dx = player.x - en.x, dy = player.y - en.y;
     var dist = Math.hypot(dx, dy);
     var sees = dist < 9 && hasLOS(en.x, en.y, player.x, player.y);
-    if (sees) { en.state = "chase"; en.lastSeen = now; }
-    else if (en.state === "chase" && now - en.lastSeen > 4000) en.state = "patrol";
+    /* guards only hunt what they can see — lose sight and they return to patrol */
+    en.state = sees ? "chase" : "patrol";
+    if (sees) en.lastSeen = now;
 
     if (en.state === "chase") {
       var melee = dist < 1.1;
-      if ((sees && dist < 7.5) || melee) {
-        if (now >= en.nextAttack) {
-          en.nextAttack = now + 900;
-          damagePlayer(melee ? 8 : 6 + (Math.random() * 7 | 0));
-          en.muzzleUntil = now + 90;
-          blip(140, 60, 0.12);
-        }
+      if (dist < 7.5 && now >= en.nextAttack) {
+        en.nextAttack = now + 900;
+        damagePlayer(melee ? 8 : 6 + (Math.random() * 7 | 0));
+        en.muzzleUntil = now + 90;
+        noiseBurst(0.07, 0.22, 1500);
       }
-      if (dist > 1.25 || !sees) {
+      if (dist > 1.25) {
         stepChaser(en, Math.floor(player.x), Math.floor(player.y), 1.9, dt);
       }
     } else {
@@ -642,6 +639,28 @@ function blip(f1, f2, dur) {
     o.start(); o.stop(audioCtx.currentTime + dur);
   } catch (e) { /* optional audio */ }
 }
+var noiseBuf = null;
+function noiseBurst(dur, vol, freq) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (!noiseBuf) {
+      noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.5, audioCtx.sampleRate);
+      var ch = noiseBuf.getChannelData(0);
+      for (var i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    }
+    var src = audioCtx.createBufferSource();
+    src.buffer = noiseBuf;
+    var f = audioCtx.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = freq || 1800;
+    var g = audioCtx.createGain();
+    var t0 = audioCtx.currentTime;
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+    src.start(t0); src.stop(t0 + dur + 0.02);
+  } catch (e) { /* optional audio */ }
+}
 var toastTimer = null;
 function showToast(text) {
   toast.textContent = text;
@@ -653,17 +672,13 @@ function reload() { ammo = 30; hudAmmo.textContent = ammo; blip(330, 660, 0.1); 
 
 function shoot() {
   var now = performance.now();
-  if (!started || invOpen || gameMode !== "wolf" || now - lastShot < 180) return;
+  if (!started || invOpen || now - lastShot < 180) return;
   lastShot = now;
   if (ammo <= 0) { reload(); return; }
   ammo--; hudAmmo.textContent = ammo;
-  blip(220, 40, 0.09);
+  noiseBurst(0.13, 0.5, 2200);
   faceGrimaceUntil = performance.now() + 200;
   gunRecoil = 1; gunFlashUntil = performance.now() + 60;
-  for (var gi = 0; gi < enemies.length; gi++) {
-    var ge = enemies[gi];
-    if (ge.state !== "dead" && Math.hypot(ge.x - player.x, ge.y - player.y) < 7) { ge.state = "chase"; ge.lastSeen = performance.now(); }
-  }
   muzzle.classList.add("on");
   setTimeout(function () { muzzle.classList.remove("on"); }, 70);
   if (centerDist < 4.5) {
@@ -745,76 +760,6 @@ function setInventory(open) {
 document.getElementById("inventoryBtn").addEventListener("click", function () { setInventory(!invOpen); });
 document.getElementById("inventoryClose").addEventListener("click", function () { setInventory(false); });
 
-/* ============ mode switch: Wolfenstein <-> Pac-Man ============ */
-var modeBtn = document.getElementById("modeBtn");
-function setGameMode(m) {
-  gameMode = m;
-  shell.classList.toggle("pacman-mode", m === "pacman");
-  modeBtn.textContent = m === "pacman" ? "🔫 WOLFENSTEIN" : "🕹 PAC-MAN";
-  hudAmmoLabel.textContent = m === "pacman" ? "LIVES" : "AMMO";
-  hudAmmo.textContent = m === "pacman" ? pacLives : ammo;
-  var fireBtn = document.querySelector('[data-touch="fire"]');
-  if (fireBtn) fireBtn.textContent = m === "pacman" ? "▼" : "🔥";
-  if (m === "pacman") {
-    if (document.pointerLockElement) document.exitPointerLock();
-    showToast("🕹 PAC-MAN MODE");
-    updatePanelFor(pac.x, pac.y);
-  } else {
-    showToast("🔫 WOLFENSTEIN MODE");
-    updatePanelFor(player.x, player.y);
-  }
-  canvas.focus();
-}
-modeBtn.addEventListener("click", function () {
-  setGameMode(gameMode === "wolf" ? "pacman" : "wolf");
-});
-
-/* ============ Pac-Man mode ============ */
-var pac = { x: 8.5, y: 13.5, dirX: 0, dirY: -1, face: -Math.PI / 2 };
-var pacLives = 3;
-var dotGrid = new Uint8Array(MW * MH);
-var dotCount = 0;
-var pacWantX = 0, pacWantY = -1; /* buffered direction from keydown */
-function resetDots() {
-  dotCount = 0;
-  for (var y = 0; y < MH; y++) for (var x = 0; x < MW; x++) {
-    var open = MAP[y].charAt(x) === "0";
-    dotGrid[y * MW + x] = open ? 1 : 0;
-    if (open) dotCount++;
-  }
-  dotGrid[13 * MW + 8] = 0; /* spawn clear */
-  dotCount--;
-}
-resetDots();
-
-function eatDot(cx, cy) {
-  var idx = cy * MW + cx;
-  if (!dotGrid[idx]) return;
-  dotGrid[idx] = 0;
-  dotCount--;
-  score += 10;
-  hudScore.textContent = score;
-  if (dotCount === 0) {
-    score += 250; hudScore.textContent = score;
-    showToast("🏆 YOU WIN! +250");
-    blip(523, 1046, 0.2);
-    resetDots();
-  }
-}
-
-var ghosts = [
-  { x: 4.5, y: 2.5, dirX: -1, dirY: 0, color: "#e02020" },
-  { x: 9.5, y: 11.5, dirX: 1, dirY: 0, color: "#3b82f6" },
-  { x: 5.5, y: 6.5, dirX: 0, dirY: -1, color: "#ff9f1c" }
-];
-function resetPacPositions() {
-  pac.x = 8.5; pac.y = 13.5; pac.dirX = 0; pac.dirY = -1; pac.face = -Math.PI / 2;
-  pacWantX = 0; pacWantY = -1;
-  ghosts[0].x = 4.5; ghosts[0].y = 2.5; ghosts[0].dirX = -1; ghosts[0].dirY = 0;
-  ghosts[1].x = 9.5; ghosts[1].y = 11.5; ghosts[1].dirX = 1; ghosts[1].dirY = 0;
-  ghosts[2].x = 5.5; ghosts[2].y = 6.5; ghosts[2].dirX = 0; ghosts[2].dirY = -1;
-}
-
 var bfsCache = { key: -1, dist: null };
 function bfsDistances(sx, sy) {
   var key = sy * MW + sx;
@@ -836,172 +781,6 @@ function bfsDistances(sx, sy) {
   bfsCache.key = key;
   bfsCache.dist = dist;
   return dist;
-}
-
-/* tile-center movement shared by Pac-Man and ghosts */
-function stepEntity(e, wantX, wantY, speed, dt, isPlayer, onArrive) {
-  var cx = Math.floor(e.x), cy = Math.floor(e.y);
-  var centerX = cx + 0.5, centerY = cy + 0.5;
-  var step = speed * dt;
-
-  if (e.dirX === 0 && e.dirY === 0) {
-    if ((wantX || wantY) && openCell(cx + wantX, cy + wantY)) {
-      e.dirX = wantX; e.dirY = wantY;
-      if (onArrive) onArrive(cx, cy);
-    } else return;
-  }
-
-  /* signed distance to the tile center along the movement direction:
-     negative once past the center — only snap while still approaching it,
-     otherwise the entity oscillates around the center and stalls */
-  var along = (centerX - e.x) * e.dirX + (centerY - e.y) * e.dirY;
-
-  if (along >= -0.001 && along <= step + 0.001) {
-    e.x = centerX; e.y = centerY;
-    if (onArrive) onArrive(cx, cy);
-    if (isPlayer) {
-      if ((wantX || wantY) && openCell(cx + wantX, cy + wantY)) {
-        e.dirX = wantX; e.dirY = wantY;
-      } else if (!openCell(cx + e.dirX, cy + e.dirY)) {
-        e.dirX = 0; e.dirY = 0;
-        return;
-      }
-    } else {
-      var dists = bfsDistances(Math.floor(pac.x), Math.floor(pac.y));
-      var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-      var opts = dirs.filter(function (d) { return openCell(cx + d[0], cy + d[1]); });
-      if (opts.length) {
-        var nonRev = opts.filter(function (d) { return !(d[0] === -e.dirX && d[1] === -e.dirY); });
-        var pool = nonRev.length ? nonRev : opts;
-        pool.sort(function (a, b) { return dists[(cy + a[1]) * MW + cx + a[0]] - dists[(cy + b[1]) * MW + cx + b[0]]; });
-        e.dirX = pool[0][0]; e.dirY = pool[0][1];
-      }
-    }
-    if ((e.dirX || e.dirY) && openCell(cx + e.dirX, cy + e.dirY)) {
-      var leftover = step - Math.max(along, 0);
-      e.x += e.dirX * leftover;
-      e.y += e.dirY * leftover;
-    }
-  } else {
-    e.x += e.dirX * step;
-    e.y += e.dirY * step;
-  }
-}
-
-function updatePacman(dt) {
-  /* buffered direction (remembers quick taps) + live keys/touch override */
-  var wantX = pacWantX, wantY = pacWantY;
-  if (keys["ArrowLeft"] || keys["KeyA"] || touch.left) { wantX = -1; wantY = 0; }
-  if (keys["ArrowRight"] || keys["KeyD"] || touch.right) { wantX = 1; wantY = 0; }
-  if (keys["ArrowUp"] || keys["KeyW"] || touch.forward) { wantX = 0; wantY = -1; }
-  if (keys["ArrowDown"] || keys["KeyS"] || touch.fire) { wantX = 0; wantY = 1; }
-
-  /* instant reverse — never wait for the next tile center */
-  if ((pac.dirX || pac.dirY) && (wantX || wantY) && wantX === -pac.dirX && wantY === -pac.dirY) {
-    pac.dirX = wantX; pac.dirY = wantY;
-  }
-  /* early turn: snap to the junction center and turn just before reaching it */
-  else if ((wantX || wantY) && (pac.dirX || pac.dirY) && !(wantX === pac.dirX && wantY === pac.dirY)) {
-    var pcx = Math.floor(pac.x), pcy = Math.floor(pac.y);
-    var dcx = pcx + 0.5, dcy = pcy + 0.5;
-    var remaining = (dcx - pac.x) * pac.dirX + (dcy - pac.y) * pac.dirY;
-    var crossOff = pac.dirX ? Math.abs(pac.y - dcy) : Math.abs(pac.x - dcx);
-    if (remaining >= -0.02 && remaining <= 0.3 && crossOff <= 0.3 && openCell(pcx + wantX, pcy + wantY)) {
-      pac.x = dcx; pac.y = dcy; pac.dirX = wantX; pac.dirY = wantY;
-      eatDot(pcx, pcy);
-    }
-  }
-
-  stepEntity(pac, wantX, wantY, 3.2, dt, true, eatDot);
-  if (pac.dirX || pac.dirY) pac.face = Math.atan2(pac.dirY, pac.dirX);
-
-  for (var i = 0; i < ghosts.length; i++) {
-    stepEntity(ghosts[i], 0, 0, 2.3, dt, false, null);
-    var g = ghosts[i];
-    var d = Math.hypot(g.x - pac.x, g.y - pac.y);
-    if (d < 0.55) {
-      pacLives--;
-      hudAmmo.textContent = pacLives;
-      blip(300, 60, 0.25);
-      if (pacLives <= 0) {
-        showToast("👻 GAME OVER");
-        score = 0; hudScore.textContent = score;
-        pacLives = 3; hudAmmo.textContent = pacLives;
-        resetDots();
-      } else {
-        showToast("👻 CAUGHT! Lives: " + pacLives);
-      }
-      resetPacPositions();
-      break;
-    }
-  }
-  updatePanelFor(pac.x, pac.y);
-}
-
-function renderPacman(now) {
-  ctx.fillStyle = "#050505";
-  ctx.fillRect(0, 0, W, H);
-
-  var availH = H * 0.64;
-  var s = Math.floor(Math.min(W - 16, availH - 8) / MW);
-  if (s < 8) s = 8;
-  var ox = Math.floor((W - s * MW) / 2);
-  var oy = Math.floor(44 + Math.max(0, (availH - s * MH) / 2));
-
-  var x, y;
-  for (y = 0; y < MH; y++) {
-    for (x = 0; x < MW; x++) {
-      var id = cellAt(x, y);
-      if (id > 0) {
-        ctx.fillStyle = miniColors[id];
-        ctx.fillRect(ox + x * s + 1, oy + y * s + 1, s - 2, s - 2);
-      }
-    }
-  }
-  ctx.strokeStyle = "#9B0000";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(ox, oy, s * MW, s * MH);
-
-  ctx.fillStyle = "#ffb300";
-  for (var gy = 0; gy < MH; gy++) for (var gx = 0; gx < MW; gx++) {
-    if (!dotGrid[gy * MW + gx]) continue;
-    ctx.beginPath();
-    ctx.arc(ox + (gx + 0.5) * s, oy + (gy + 0.5) * s, Math.max(2, s * 0.11), 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  /* ghosts */
-  ghosts.forEach(function (g) {
-    var gx = ox + g.x * s, gy = oy + g.y * s, r = s * 0.42;
-    ctx.fillStyle = g.color;
-    ctx.beginPath();
-    ctx.arc(gx, gy - r * 0.15, r, Math.PI, 0);
-    ctx.lineTo(gx + r, gy + r * 0.85);
-    for (var i = 0; i < 4; i++) {
-      var lx = gx + r - (i + 0.5) * (r / 2);
-      ctx.lineTo(lx, gy + r * 0.55);
-      ctx.lineTo(lx - r / 4, gy + r * 0.85);
-    }
-    ctx.closePath();
-    ctx.fill();
-    var ex = g.dirX * r * 0.25, ey = g.dirY * r * 0.2;
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(gx - r * 0.35 + ex, gy - r * 0.25 + ey, r * 0.24, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(gx + r * 0.35 + ex, gy - r * 0.25 + ey, r * 0.24, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#111122";
-    ctx.beginPath(); ctx.arc(gx - r * 0.35 + ex * 2, gy - r * 0.25 + ey * 2, r * 0.12, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(gx + r * 0.35 + ex * 2, gy - r * 0.25 + ey * 2, r * 0.12, 0, Math.PI * 2); ctx.fill();
-  });
-
-  /* Pac-Man */
-  var px = ox + pac.x * s, py = oy + pac.y * s, pr = s * 0.44;
-  var mouth = (0.12 + 0.22 * Math.abs(Math.sin(now * 0.012))) * Math.PI;
-  ctx.fillStyle = "#ffe135";
-  ctx.beginPath();
-  ctx.moveTo(px, py);
-  ctx.arc(px, py, pr, pac.face + mouth, pac.face + Math.PI * 2 - mouth);
-  ctx.closePath();
-  ctx.fill();
 }
 
 /* ============ Wolfenstein rendering ============ */
@@ -1088,55 +867,8 @@ function renderWolf() {
   renderMinimap();
 }
 
-/* ============ minimap: maze or heatmap graph ============ */
+/* ============ minimap (maze) ============ */
 var miniColors = ["#26262b", "#8a2a22", "#2e4a66", "#3d5a2e", "#8a6d1f"];
-var HEAT_COLORS = ["#17171c", "#4a0d0d", "#7a1010", "#b80000", "#ff3b30"];
-var MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-var mapMode = "heat", heatYear = "2026";
-
-function setMode(mode) {
-  mapMode = mode;
-  var heat = mode === "heat";
-  mini.width = heat ? 320 : 128;
-  mini.height = heat ? 64 : 128;
-  mini.className = heat ? "minimap heat" : "minimap maze";
-  mctx.imageSmoothingEnabled = false;
-  document.getElementById("modeHeatBtn").classList.toggle("active", heat);
-  document.getElementById("modeMapBtn").classList.toggle("active", !heat);
-  document.getElementById("yearRow").style.display = heat ? "flex" : "none";
-  document.getElementById("heatLegend").style.display = heat ? "flex" : "none";
-}
-function setYear(y) {
-  heatYear = String(y);
-  document.querySelectorAll(".year-btn").forEach(function (b) {
-    b.classList.toggle("active", b.getAttribute("data-year") === heatYear);
-  });
-  document.getElementById("heatTotal").textContent =
-    heatYear + " · " + HEAT[heatYear].total + " contributions";
-}
-document.getElementById("modeHeatBtn").addEventListener("click", function () { setMode("heat"); });
-document.getElementById("modeMapBtn").addEventListener("click", function () { setMode("maze"); });
-Array.prototype.forEach.call(document.querySelectorAll(".year-btn"), function (b) {
-  b.addEventListener("click", function () { setYear(b.getAttribute("data-year")); });
-});
-
-function drawHeatmap() {
-  var data = HEAT[heatYear];
-  mctx.fillStyle = "#0d0d10";
-  mctx.fillRect(0, 0, mini.width, mini.height);
-  mctx.font = "8px monospace";
-  mctx.fillStyle = "#8a8a95";
-  data.weeks.forEach(function (week, wi) {
-    var d = new Date(Date.UTC(Number(heatYear), 0, 1 + wi * 7));
-    if (d.getUTCDate() <= 7) mctx.fillText(MONTHS[d.getUTCMonth()], 2 + wi * 6, 10);
-    for (var di = 0; di < 7; di++) {
-      var lvl = parseInt(week.charAt(di) || "0", 10);
-      mctx.fillStyle = HEAT_COLORS[lvl] || HEAT_COLORS[0];
-      mctx.fillRect(2 + wi * 6, 14 + di * 6, 5, 5);
-    }
-  });
-}
-
 function drawMinimapHero(mx, my) {
   mctx.fillStyle = "#20242a";
   mctx.fillRect(mx - 3, my + 3, 2, 3); mctx.fillRect(mx + 1, my + 3, 2, 3);
@@ -1148,12 +880,11 @@ function drawMinimapHero(mx, my) {
   mctx.fillRect(mx - 2, my - 5, 4, 4);
   mctx.fillStyle = "#c9a227";
   mctx.fillRect(mx - 2, my - 5, 4, 1);
-  mctx.fillStyle = "#14100c";
+  mctx.fillStyle = "#2f6df6";
   mctx.fillRect(mx - 1, my - 3, 1, 1); mctx.fillRect(mx + 1, my - 3, 1, 1);
 }
 
 function renderMinimap() {
-  if (mapMode === "heat") { drawHeatmap(); return; }
   var s = 128 / MW;
   for (var y = 0; y < MH; y++) {
     for (var x = 0; x < MW; x++) {
@@ -1208,19 +939,13 @@ window.addEventListener("keydown", function (e) {
   if (e.code === "Escape") { setInventory(false); return; }
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].indexOf(e.code) >= 0 && started) e.preventDefault();
   keys[e.code] = true;
-  if (e.code === "KeyR" && gameMode === "wolf") reload();
-  if (gameMode === "pacman") {
-    if (e.code === "ArrowLeft" || e.code === "KeyA") { pacWantX = -1; pacWantY = 0; }
-    else if (e.code === "ArrowRight" || e.code === "KeyD") { pacWantX = 1; pacWantY = 0; }
-    else if (e.code === "ArrowUp" || e.code === "KeyW") { pacWantX = 0; pacWantY = -1; }
-    else if (e.code === "ArrowDown" || e.code === "KeyS") { pacWantX = 0; pacWantY = 1; }
-  }
+  if (e.code === "KeyR") reload();
 });
 window.addEventListener("keyup", function (e) { keys[e.code] = false; });
 window.addEventListener("blur", function () { for (var bk in keys) keys[bk] = false; });
 
 document.addEventListener("mousemove", function (e) {
-  if (started && !invOpen && gameMode === "wolf" && document.pointerLockElement === canvas) {
+  if (started && !invOpen && document.pointerLockElement === canvas) {
     rotatePlayer(e.movementX * 0.0022);
   }
 });
@@ -1233,14 +958,14 @@ canvas.addEventListener("pointerdown", function (e) {
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 });
 canvas.addEventListener("pointermove", function (e) {
-  if (!dragging || !started || invOpen || gameMode !== "wolf" || document.pointerLockElement === canvas) return;
+  if (!dragging || !started || invOpen || document.pointerLockElement === canvas) return;
   var dx = e.clientX - dragLastX;
   dragLastX = e.clientX;
   dragMoved += Math.abs(dx);
   rotatePlayer(dx * 0.0035);
 });
 canvas.addEventListener("pointerup", function () {
-  if (dragging && dragMoved < 6 && gameMode === "wolf") shoot();
+  if (dragging && dragMoved < 6) shoot();
   dragging = false;
 });
 canvas.addEventListener("pointercancel", function () { dragging = false; });
@@ -1268,9 +993,6 @@ function loopFrame(now) {
   lastTime = now || lastTime;
 
   if (started && !invOpen) {
-    if (gameMode === "pacman") {
-      updatePacman(dt);
-    } else {
       var speed = (keys["ShiftLeft"] || keys["ShiftRight"]) ? 3.4 : 2.1;
       var turn = 2.4 * dt;
       if (keys["ArrowLeft"] || touch.left) rotatePlayer(-turn);
@@ -1291,7 +1013,6 @@ function loopFrame(now) {
       checkPickups();
       updateEnemies(dt, now);
       updatePanelFor(player.x, player.y);
-    }
   }
 
   lookKick *= 0.86;
@@ -1300,10 +1021,7 @@ function loopFrame(now) {
   faceLookY += (lyT - faceLookY) * 0.12;
   gunRecoil = Math.max(0, gunRecoil - dt * 3.2);
   drawFace(now || 0);
-  if (gameMode === "pacman") renderPacman(now);
-  else renderWolf();
+  renderWolf();
 }
-try { setMode("heat"); } catch (e) { console.error(e); }
-try { setYear(2026); } catch (e) { console.error(e); }
 try { updatePanelFor(player.x, player.y); } catch (e) { console.error(e); }
 requestAnimationFrame(loop);
