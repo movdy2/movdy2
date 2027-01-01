@@ -281,8 +281,8 @@ function makeSpriteTex(rows, pal) {
   }
   return c;
 }
-/* Nazi zombie soldiers: dead skin, glowing red eyes, torn uniform, blood. Drawn in code (original art, Wolf3D sprite style). */
-var ZOMBIE_PAL = { H: "#3a4034", F: "#9aa887", E: "#ff2a1e", U: "#4d5347", D: "#33362e", B: "#241d16", G: "#3a2c22", S: "#9aa887", R: "#7a0d0d", T: "#a85a44", M: "#1c0f0c" };
+/* Nazi zombie soldiers: dead skin, glowing red eyes, RED shirts, armband insignia, torn uniform, blood. Drawn in code (original art, Wolf3D sprite style). */
+var ZOMBIE_PAL = { H: "#3a4034", F: "#9aa887", E: "#ff2a1e", U: "#8f1111", D: "#33362e", B: "#241d16", G: "#3a2c22", S: "#9aa887", R: "#5c0808", T: "#c98a6a", M: "#1c0f0c", W: "#e8e6df", N: "#14100c" };
 var ZOMBIE_BODY = [
     "................",
     ".....HHHHHHH....",
@@ -295,9 +295,9 @@ var ZOMBIE_BODY = [
     ".....FFRRFFF....",
     ".....FFFFFF.....",
     "...UUUUUUUUUU...",
-    "..UUUUUUUUUUUU..",
-    "..SUUTUUURUUUU..",
-    "..SUUUUUUUGUGS..",
+    "..WNNWUUUUUUUU..",
+    "..WWNUUTURUUUU..",
+    "..WNNNUUUUUGUGS.",
     "....DDDDDDDD....",
     "....DDDDDDDD....",
 ];
@@ -320,7 +320,7 @@ var ZOMBIE_LEGS_B = [
 function makeZombieTex(legs, pal) { return makeSpriteTex(ZOMBIE_BODY.concat(legs), pal || ZOMBIE_PAL); }
 var TEX_SOLDIER_A = makeZombieTex(ZOMBIE_LEGS_A);
 var TEX_SOLDIER_B = makeZombieTex(ZOMBIE_LEGS_B);
-var TEX_SOLDIER_HIT = makeZombieTex(ZOMBIE_LEGS_A, { H: "#7d8474", F: "#d8dcb8", E: "#ffdd55", U: "#b8b39a", D: "#6e6a58", B: "#5a4638", G: "#6e5138", S: "#d8dcb8", R: "#ff2a1e", T: "#ff9a7a", M: "#5a1610" });
+var TEX_SOLDIER_HIT = makeZombieTex(ZOMBIE_LEGS_A, { H: "#7d8474", F: "#d8dcb8", E: "#ffdd55", U: "#d98c7a", D: "#6e6a58", B: "#5a4638", G: "#6e5138", S: "#d8dcb8", R: "#ff2a1e", T: "#ff9a7a", M: "#5a1610", W: "#fff6e8", N: "#3a0d08" });
 var TEX_SOLDIER_DEAD = makeSpriteTex([
     "................",
     "................",
@@ -399,6 +399,95 @@ function drawWeapon(now) {
     ctx.fill();
   }
 }
+
+/* ============ per-department props (physics lab gear, computers, chip, gamepad...) ============ */
+var TEX_PROP_ATOM = makeTex(function (g) {
+  g.clearRect(0, 0, 64, 64);
+  g.strokeStyle = "#57e6ff"; g.lineWidth = 3;
+  for (var o = 0; o < 3; o++) { g.beginPath(); g.ellipse(32, 32, 26, 10, o * Math.PI / 3, 0, Math.PI * 2); g.stroke(); }
+  g.fillStyle = "#ffe135"; g.fillRect(28, 28, 8, 8);
+  g.fillStyle = "#ff5252"; g.fillRect(30, 26, 4, 4); g.fillRect(26, 32, 4, 4); g.fillRect(34, 34, 4, 4);
+  g.fillStyle = "#ffffff"; g.fillRect(55, 29, 4, 4); g.fillRect(16, 18, 4, 4); g.fillRect(20, 48, 4, 4);
+});
+var TEX_PROP_BOARD = makeTex(function (g) {
+  g.clearRect(0, 0, 64, 64);
+  g.fillStyle = "#4a3220"; g.fillRect(4, 8, 56, 38);
+  g.fillStyle = "#14532d"; g.fillRect(7, 11, 50, 32);
+  g.fillStyle = "#e8f5e9"; g.font = "bold 10px monospace"; g.textAlign = "left";
+  g.fillText("E=mc2", 11, 22); g.fillText("F=ma", 11, 33); g.fillText("v=fL", 36, 22);
+  g.fillStyle = "#ffd54f"; g.fillRect(36, 34, 14, 3); g.fillRect(40, 30, 3, 6);
+  g.fillStyle = "#4a3220"; g.fillRect(10, 46, 5, 12); g.fillRect(49, 46, 5, 12);
+});
+var TEX_PROP_PC = makeTex(function (g) {
+  g.clearRect(0, 0, 64, 64);
+  g.fillStyle = "#9a9da2"; g.fillRect(8, 6, 48, 34);
+  g.fillStyle = "#5c6066"; g.fillRect(8, 6, 48, 4);
+  g.fillStyle = "#0d2818"; g.fillRect(12, 12, 40, 24);
+  g.fillStyle = "#57ff8a";
+  g.fillRect(15, 15, 24, 3); g.fillRect(15, 20, 32, 3); g.fillRect(15, 25, 18, 3); g.fillRect(15, 30, 27, 3);
+  g.fillStyle = "#ffe135"; g.fillRect(46, 30, 4, 3);
+  g.fillStyle = "#9a9da2"; g.fillRect(26, 40, 12, 5);
+  g.fillStyle = "#6a6e73"; g.fillRect(10, 47, 44, 9);
+  g.fillStyle = "#c8ccd0";
+  for (var kk = 0; kk < 6; kk++) g.fillRect(14 + kk * 7, 50, 4, 3);
+});
+var TEX_PROP_CHIP = makeTex(function (g) {
+  g.clearRect(0, 0, 64, 64);
+  g.fillStyle = "#c8ccd0";
+  for (var pp2 = 0; pp2 < 4; pp2++) { g.fillRect(16 + pp2 * 10, 6, 4, 10); g.fillRect(16 + pp2 * 10, 48, 4, 10); g.fillRect(6, 16 + pp2 * 10, 10, 4); g.fillRect(48, 16 + pp2 * 10, 10, 4); }
+  g.fillStyle = "#1c1c22"; g.fillRect(16, 16, 32, 32);
+  g.fillStyle = "#2e7d46"; g.fillRect(23, 23, 18, 18);
+  g.fillStyle = "#d8ffd8"; g.font = "bold 9px monospace"; g.textAlign = "center"; g.fillText("8086", 32, 36);
+});
+var TEX_PROP_PAD = makeTex(function (g) {
+  g.clearRect(0, 0, 64, 64);
+  g.fillStyle = "#7a3ea8"; g.fillRect(8, 22, 48, 20);
+  g.beginPath(); g.arc(12, 42, 8, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(52, 42, 8, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#e8e8ff"; g.fillRect(15, 29, 12, 4); g.fillRect(19, 25, 4, 12);
+  var btns = ["#ff5252", "#ffe135", "#57ff8a", "#57e6ff"];
+  for (var bb2 = 0; bb2 < 4; bb2++) { g.fillStyle = btns[bb2]; g.beginPath(); g.arc(40 + (bb2 % 2) * 10, 28 + ((bb2 / 2) | 0) * 10, 3.5, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = "#4a2566"; g.fillRect(29, 36, 6, 3);
+});
+var TEX_PROP_ROCKET = makeTex(function (g) {
+  g.clearRect(0, 0, 64, 64);
+  g.fillStyle = "#e8e8e8"; g.fillRect(26, 14, 12, 34);
+  g.fillStyle = "#9B0000"; g.beginPath(); g.moveTo(26, 15); g.lineTo(38, 15); g.lineTo(32, 4); g.closePath(); g.fill();
+  g.fillRect(18, 40, 8, 12); g.fillRect(38, 40, 8, 12);
+  g.fillStyle = "#57e6ff"; g.beginPath(); g.arc(32, 26, 4, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#ff8a1c"; g.fillRect(29, 48, 6, 8);
+  g.fillStyle = "#ffe135"; g.fillRect(30, 48, 4, 5);
+});
+var TEX_PROP_FLAG = makeTex(function (g) {
+  g.clearRect(0, 0, 64, 64);
+  g.fillStyle = "#6e4520"; g.fillRect(12, 6, 4, 50);
+  g.fillStyle = "#c9a227"; g.beginPath(); g.arc(14, 7, 4, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#9B0000"; g.fillRect(16, 10, 36, 20);
+  g.fillStyle = "#ffffff"; g.beginPath(); g.arc(34, 20, 7, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#9B0000"; g.beginPath(); g.arc(34, 20, 3, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#3a2410"; g.fillRect(6, 56, 16, 4);
+});
+var TEX_PROP_TOOLS = makeTex(function (g) {
+  g.clearRect(0, 0, 64, 64);
+  g.strokeStyle = "#c8ccd0"; g.lineWidth = 4; g.strokeRect(20, 10, 24, 12);
+  g.fillStyle = "#b01010"; g.fillRect(10, 24, 44, 24);
+  g.fillStyle = "#7a0d0d"; g.fillRect(10, 32, 44, 4);
+  g.fillStyle = "#ffe135"; g.fillRect(28, 36, 8, 6);
+  g.fillStyle = "#e8e8e8"; g.fillRect(16, 40, 10, 3); g.fillRect(40, 40, 8, 3);
+});
+var TEX_PROP_CODE = makePickupTex("</>", "#14301e");
+var deptProps = [
+  { x: 1.5, y: 6.5, tex: TEX_PROP_PAD, hScale: 0.6 },
+  { x: 4.5, y: 4.5, tex: TEX_PROP_ROCKET, hScale: 0.65 },
+  { x: 8.5, y: 1.5, tex: TEX_PROP_ATOM, hScale: 0.6 },
+  { x: 5.5, y: 6.5, tex: TEX_PROP_BOARD, hScale: 0.65 },
+  { x: 14.5, y: 1.5, tex: TEX_PROP_CODE, hScale: 0.6 },
+  { x: 1.5, y: 11.5, tex: TEX_PROP_CHIP, hScale: 0.6 },
+  { x: 9.5, y: 14.5, tex: TEX_PROP_FLAG, hScale: 0.7 },
+  { x: 6.5, y: 14.5, tex: TEX_PROP_PC, hScale: 0.6 },
+  { x: 14.5, y: 9.5, tex: TEX_PROP_PC, hScale: 0.6 },
+  { x: 11.5, y: 11.5, tex: TEX_PROP_TOOLS, hScale: 0.6 }
+];
 
 /* ============ Nazi zombie soldiers (patrol -> chase -> attack) ============ */
 var enemies = [
@@ -618,6 +707,15 @@ function sectorKeyFrom(x, y) {
   var row = y < 7.5 ? 0 : 1;
   return [["GAME", "PHYSICS", "LANG"], ["EMBEDDED", "HQ", "TOOLS"]][row][col];
 }
+/* every department has its own style: its color tints its walls + floor */
+var SECTOR_TINT = {
+  GAME:     { wall: "rgba(150, 60, 200, 0.20)", floor: "rgba(150, 60, 200, 0.10)" },
+  PHYSICS:  { wall: "rgba(40, 180, 220, 0.20)", floor: "rgba(40, 180, 220, 0.10)" },
+  LANG:     { wall: "rgba(60, 220, 120, 0.18)", floor: "rgba(60, 220, 120, 0.09)" },
+  EMBEDDED: { wall: "rgba(240, 160, 40, 0.20)", floor: "rgba(240, 160, 40, 0.10)" },
+  HQ:       { wall: "rgba(210, 30, 30, 0.22)",  floor: "rgba(210, 30, 30, 0.11)" },
+  TOOLS:    { wall: "rgba(70, 110, 240, 0.20)", floor: "rgba(70, 110, 240, 0.10)" }
+};
 function updatePanelFor(x, y) {
   var k = sectorKeyFrom(x, y);
   if (k === lastSectorKey) return;
@@ -828,6 +926,8 @@ function renderWolf() {
   ctx.fillRect(0, 0, W, H / 2);
   ctx.fillStyle = grad;
   ctx.fillRect(0, H / 2, W, H / 2);
+  ctx.fillStyle = SECTOR_TINT[sectorKeyFrom(player.x, player.y)].floor;
+  ctx.fillRect(0, H / 2, W, H / 2);
 
   for (var x = 0; x < W; x++) {
     var cameraX = 2 * x / W - 1;
@@ -866,6 +966,8 @@ function renderWolf() {
       ctx.fillStyle = "rgba(0,0,0,0.38)";
       ctx.fillRect(x, drawStart, 1, lineH);
     }
+    ctx.fillStyle = SECTOR_TINT[sectorKeyFrom(mapX + 0.5, mapY + 0.5)].wall;
+    ctx.fillRect(x, drawStart, 1, lineH);
     if (x === (W >> 1)) centerDist = perp;
   }
 
@@ -873,6 +975,7 @@ function renderWolf() {
   barrels.forEach(function (s) { if (s.alive) drawList.push(s); });
   pickups.forEach(function (p) { if (!p.taken) drawList.push(p); });
   enemies.forEach(function (en) { drawList.push(en); });
+  deptProps.forEach(function (p) { drawList.push(p); });
   drawList.sort(function (a, b) {
     var da = (a.x - player.x) ** 2 + (a.y - player.y) ** 2;
     var db = (b.x - player.x) ** 2 + (b.y - player.y) ** 2;
@@ -908,9 +1011,9 @@ var miniColors = ["#26262b", "#8a2a22", "#2e4a66", "#3d5a2e", "#8a6d1f"];
 function drawMinimapHero(mx, my) {
   mctx.fillStyle = "#20242a";
   mctx.fillRect(mx - 3, my + 3, 2, 3); mctx.fillRect(mx + 1, my + 3, 2, 3);
-  mctx.fillStyle = "#3d5a2e";
+  mctx.fillStyle = "#b01010";
   mctx.fillRect(mx - 3, my - 1, 6, 5);
-  mctx.fillStyle = "#9B0000";
+  mctx.fillStyle = "#e8c832";
   mctx.fillRect(mx - 3, my - 1, 6, 1);
   mctx.fillStyle = "#d8a878";
   mctx.fillRect(mx - 2, my - 5, 4, 4);
