@@ -319,6 +319,72 @@ var TEX_SOLDIER_DEAD = makeSpriteTex([
     ".BBB......BBB...",
     "................"
 ], SOLDIER_PAL);
+var GUN_ROWS = [
+  "........................",
+  "..........KKKK..........",
+  "..........KLLK..........",
+  ".........KLLLLK.........",
+  ".........KLLLLK.........",
+  ".........KMMMMK.........",
+  ".SSSS...KMMMMMMK...SSSS.",
+  ".SSSS..KMMMMMMMMK..SSSS.",
+  "..SSS.KMMMMMMMMMMK.SSS..",
+  "..SSS.KMMKMMMMKMMK.SSS..",
+  ".SSSS.KMMMMMMMMMMMK.SSS.",
+  ".GGGG..KMMMMMMMMK..GGGG.",
+  ".GGGG.KMMMKKKKMMMK.GGGG.",
+  "..GGG..KKKKKKKKKK..GGG..",
+  "..GGG....KKKKKK....GGG..",
+  ".........KKKKKK........."
+];
+var GUN_PAL = { K: "#23262b", L: "#6a7280", M: "#3d434b", S: "#d8a878", G: "#3d5a2e" };
+var gunTex = makeSpriteTex(GUN_ROWS, GUN_PAL);
+var gunRecoil = 0, gunFlashUntil = 0, bobPhase = 0;
+function starPath(g2, cx, cy, spikes, outer, inner) {
+  var rot = -Math.PI / 2, step = Math.PI / spikes;
+  g2.beginPath();
+  g2.moveTo(cx + Math.cos(rot) * outer, cy + Math.sin(rot) * outer);
+  for (var i = 0; i < spikes; i++) {
+    rot += step;
+    g2.lineTo(cx + Math.cos(rot) * inner, cy + Math.sin(rot) * inner);
+    rot += step;
+    g2.lineTo(cx + Math.cos(rot) * outer, cy + Math.sin(rot) * outer);
+  }
+  g2.closePath();
+}
+var TEX_SOLDIER_FIRE = (function () {
+  var c = document.createElement("canvas");
+  c.width = 64; c.height = 88;
+  var g = c.getContext("2d");
+  g.drawImage(TEX_SOLDIER_A, 0, 0);
+  g.fillStyle = "#ffe135";
+  starPath(g, 57, 52, 5, 10, 4.5);
+  g.fill();
+  g.fillStyle = "#ff8a1c";
+  starPath(g, 57, 52, 5, 5.5, 2.5);
+  g.fill();
+  return c;
+})();
+
+/* Doom-style first-person gun viewmodel (bobbing + recoil + muzzle flash) */
+function drawWeapon(now) {
+  var gw = Math.round(W * 0.36);
+  var gh = Math.round(gw * gunTex.height / gunTex.width);
+  var bobY = Math.round(Math.sin(bobPhase) * 3);
+  var bobX = Math.round(Math.cos(bobPhase * 0.5) * 2);
+  var gx = Math.round((W - gw) / 2 + bobX);
+  var gy = Math.round(H - gh + 6 + bobY - gunRecoil * 9);
+  ctx.drawImage(gunTex, gx, gy, gw, gh);
+  if (now < gunFlashUntil) {
+    var fx = gx + gw / 2, fy = gy + gh * 0.1;
+    ctx.fillStyle = "#ffe135";
+    starPath(ctx, fx, fy, 5, gw * 0.11, gw * 0.05);
+    ctx.fill();
+    ctx.fillStyle = "#ff8a1c";
+    starPath(ctx, fx, fy, 5, gw * 0.06, gw * 0.028);
+    ctx.fill();
+  }
+}
 
 /* ============ Wolfenstein-style guard enemies (patrol -> chase -> attack) ============ */
 var enemies = [
@@ -332,7 +398,7 @@ var enemies = [
   return {
     x: d.sx + 0.5, y: d.sy + 0.5, sx: d.sx, sy: d.sy, wps: d.wp, wpi: 0,
     dirX: 1, dirY: 0, hp: 3, state: "patrol", lastSeen: 0, nextAttack: 0,
-    flashUntil: 0, respawnAt: 0, tex: TEX_SOLDIER_A, hScale: 1
+    flashUntil: 0, muzzleUntil: 0, respawnAt: 0, tex: TEX_SOLDIER_A, hScale: 1
   };
 });
 
@@ -468,6 +534,7 @@ function updateEnemies(dt, now) {
         if (now >= en.nextAttack) {
           en.nextAttack = now + 900;
           damagePlayer(melee ? 8 : 6 + (Math.random() * 7 | 0));
+          en.muzzleUntil = now + 90;
           blip(140, 60, 0.12);
         }
       }
@@ -491,7 +558,7 @@ function updateEnemies(dt, now) {
       if (openCell(Math.floor(nnx), Math.floor(nny))) { en.x = nnx; en.y = nny; }
     }
 
-    en.tex = now < en.flashUntil ? TEX_SOLDIER_HIT : ((((now / 220) | 0) % 2) ? TEX_SOLDIER_A : TEX_SOLDIER_B);
+    en.tex = now < en.flashUntil ? TEX_SOLDIER_HIT : (now < en.muzzleUntil ? TEX_SOLDIER_FIRE : ((((now / 220) | 0) % 2) ? TEX_SOLDIER_A : TEX_SOLDIER_B));
   }
 }
 
@@ -592,6 +659,7 @@ function shoot() {
   ammo--; hudAmmo.textContent = ammo;
   blip(220, 40, 0.09);
   faceGrimaceUntil = performance.now() + 200;
+  gunRecoil = 1; gunFlashUntil = performance.now() + 60;
   for (var gi = 0; gi < enemies.length; gi++) {
     var ge = enemies[gi];
     if (ge.state !== "dead" && Math.hypot(ge.x - player.x, ge.y - player.y) < 7) { ge.state = "chase"; ge.lastSeen = performance.now(); }
@@ -1016,6 +1084,7 @@ function renderWolf() {
     }
   });
 
+  drawWeapon(performance.now());
   renderMinimap();
 }
 
@@ -1216,6 +1285,7 @@ function loopFrame(now) {
       if (mx !== 0 || my !== 0) {
         var len = Math.sqrt(mx * mx + my * my);
         tryMove(mx / len * speed * dt, my / len * speed * dt);
+        bobPhase += dt * 6.5;
       }
       if (keys["Space"] || touch.fire) shoot();
       checkPickups();
@@ -1228,6 +1298,7 @@ function loopFrame(now) {
   faceLookX += (lookKick - faceLookX) * 0.3;
   var lyT = (keys["KeyW"] || keys["ArrowUp"] || touch.forward) ? -1 : (keys["KeyS"] || keys["ArrowDown"]) ? 1 : 0;
   faceLookY += (lyT - faceLookY) * 0.12;
+  gunRecoil = Math.max(0, gunRecoil - dt * 3.2);
   drawFace(now || 0);
   if (gameMode === "pacman") renderPacman(now);
   else renderWolf();
