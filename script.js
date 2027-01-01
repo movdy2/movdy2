@@ -82,8 +82,10 @@ var MAP = [
 ];
 var MW = MAP[0].length, MH = MAP.length;
 var SECRET_MAP = ["55555", "50005", "50005", "50005", "55555"]; /* blue secret room east of the maze: cells x 20..24, y 0..4 (walls = cell 5) */
+var IVAN_MAP = ["66666", "60006", "60006", "60006", "66666"]; /* Ivan's chamber pocket: cells x 20..24, y 6..10 (walls = cell 6) */
 function cellAt(x, y) {
   if (x >= 20 && x < 25 && y >= 0 && y < 5) { var sc = SECRET_MAP[y].charAt(x - 20); return sc === "0" ? 0 : parseInt(sc, 10); }
+  if (x >= 20 && x < 25 && y >= 6 && y < 11) { var ic = IVAN_MAP[y - 6].charAt(x - 20); return ic === "0" ? 0 : parseInt(ic, 10); }
   if (x < 0 || y < 0 || x >= MW || y >= MH) return 1;
   var c = MAP[y].charAt(x);
   return c === "0" ? 0 : parseInt(c, 10);
@@ -182,6 +184,20 @@ var TEX = [
     g.fillRect(10, 12, 2, 6); g.fillRect(8, 14, 6, 2);
     g.fillRect(48, 34, 2, 6); g.fillRect(46, 36, 6, 2);
     g.fillRect(28, 52, 2, 6); g.fillRect(26, 54, 6, 2);
+  }),
+  makeTex(function (g) { /* Ivan's chamber: blood-red diamond wallpaper (Repin) over dark wood */
+    g.fillStyle = "#191014"; g.fillRect(0, 0, 64, 64);
+    for (var dr = 0; dr < 4; dr++) {
+      for (var dc = -1; dc < 5; dc++) {
+        var cx2 = dc * 16 + (dr % 2 ? 8 : 0), cy2 = 4 + dr * 12;
+        g.fillStyle = (dr + dc) % 2 === 0 ? "#6d1626" : "#3d0d18";
+        g.beginPath(); g.moveTo(cx2 + 8, cy2); g.lineTo(cx2 + 16, cy2 + 6); g.lineTo(cx2 + 8, cy2 + 12); g.lineTo(cx2, cy2 + 6); g.closePath(); g.fill();
+        g.fillStyle = "#c9a44a"; g.fillRect(cx2 + 7, cy2 + 5, 2, 2);
+      }
+    }
+    g.fillStyle = "#241610"; g.fillRect(0, 52, 64, 12);
+    g.fillStyle = "#3a2418"; for (var pw = 0; pw < 64; pw += 16) g.fillRect(pw, 52, 1, 12);
+    g.fillStyle = "#0d0806"; g.fillRect(0, 52, 64, 2);
   })
 ];
 
@@ -271,6 +287,8 @@ var TEX_ROOM = {
     g.fillStyle = "#b01010"; g.fillRect(49, 26, 8, 16);
   })
 };
+TEX_ROOM.IVAN = TEX[5]; /* renderer picks TEX[cell-1]: cell 6 (Ivan) -> TEX[5] */
+TEX_ROOM.SECRET = TEX[4]; /* cell 5 (secret) -> TEX[4] */
 
 var BARREL = makeTex(function (g) {
   g.clearRect(0, 0, 64, 64);
@@ -558,6 +576,23 @@ var TEX_BOSS_DEAD = makeSpriteTex([
     ".BBB..RR..BBB...",
     "...RRRRRRRR.....",
 ], BOSS_PAL);
+var IVAN_PAL = { N: "#9a9aa2", F: "#caa27e", E: "#ff2a1e", M: "#3a0d08", D: "#20202c", B: "#1c1c26", K: "#14141c", W: "#7a7568", G: "#b8bcc4", S: "#caa27e", T: "#b98a64", R: "#5c0808" };
+var IVAN_HIT_PAL = { N: "#c8c8d0", F: "#ffe8c8", E: "#ffdd55", M: "#7a1a08", D: "#4a4a66", B: "#3a3a4a", K: "#3a3a4a", W: "#fff6e8", G: "#ffffff", S: "#ffe8c8", T: "#ff9a7a", R: "#ff2a1e" };
+var TEX_IVAN_A = makeBossTex(ZOMBIE_LEGS_A, IVAN_PAL);
+var TEX_IVAN_B = makeBossTex(ZOMBIE_LEGS_B, IVAN_PAL);
+var TEX_IVAN_HIT = makeBossTex(ZOMBIE_LEGS_A, IVAN_HIT_PAL);
+var TEX_IVAN_DEAD = makeSpriteTex([
+    "................",
+    "................",
+    "....NNNNNN......",
+    "...NNNNNNNN.....",
+    "..KKKKKKKKKK....",
+    ".KKKTKKKRKKKK...",
+    ".SKKKKKKKKKKGGS.",
+    "..DDDDDDDDDD....",
+    ".BBB..RR..BBB...",
+    "...RRRRRRRR.....",
+], IVAN_PAL);
 var TEX_BOSS_FIRE = (function () {
   var c = document.createElement("canvas");
   c.width = 64; c.height = 88;
@@ -831,6 +866,81 @@ var TEX_PROP_ARCHCARD = makeTex(function (g) {
   g.fillStyle = "#ffffff"; g.font = "bold 10px monospace"; g.textAlign = "center";
   g.fillText("ARCH LINUX", 32, 60);
 });
+var TEX_PROP_STOVE = makeSpriteTex([
+    "....KKKK....",
+    "...KKKKKK...",
+    "..KKGGGGKK..",
+    "..KDDDDDDK..",
+    "..KDKFFKDK..",
+    "..KDDDDDDK..",
+    "..KDDDDDDK..",
+    "..KKGGGGKK..",
+    "...KKKKKK...",
+    "..KKKKKKKK..",
+    "..KGGGGGGK..",
+    "...KKKKKK...",
+], { K: "#1c1a1e", G: "#8a6d1f", D: "#0d0d10", F: "#ff8a1c" });
+var TEX_PROP_TIPPED_THRONE = makeSpriteTex([
+    "GG..........",
+    ".GG.........",
+    ".GRRG.......",
+    "..GRRRG.....",
+    "...GRRRRG...",
+    "....GRRRG...",
+    ".....GGGG...",
+    "...G.KK.G...",
+    "..G..KK..G..",
+    ".G...KK...G.",
+], { G: "#b08d2f", R: "#a32733", K: "#2a1c12" });
+var TEX_PROP_CUSHION = makeSpriteTex([
+    "..RRRRRRRR..",
+    ".RrRRRRRRrR.",
+    "RRrRrRRrRrRR",
+    "RRRRRRRRRRRR",
+    ".RrRRRRRRrR.",
+    "..RRRRRRRR..",
+], { R: "#8e2432", r: "#c65b68" });
+var TEX_PROP_SWORD = makeSpriteTex([
+    ".....GG.....",
+    ".....WW.....",
+    ".....WW.....",
+    ".....WW.....",
+    ".....WW.....",
+    ".....WW.....",
+    "..GGGGGGGG..",
+    ".....KK.....",
+    ".....KK.....",
+    ".....KK.....",
+    "....KGGK....",
+], { G: "#c9a44a", W: "#cfd3d9", K: "#2a1c12" });
+var TEX_PROP_PORTAL = makeSpriteTex([
+    ".DDDDDDDDDD.",
+    "DGGGGGGGGGGD",
+    "DG........GD",
+    "DG.RRRRRR.GD",
+    "DG.RGRRRR.GD",
+    "DG.RRRRRR.GD",
+    "DG..RRRR..GD",
+    "DG.RGRRRR.GD",
+    "DG.RRRRRR.GD",
+    "DG........GD",
+    "DGGGGGGGGGGD",
+    ".DDDDDDDDDD.",
+], { D: "#2a1a12", G: "#c9a44a", R: "#a32733" });
+var TEX_SHAWARMA = makeSpriteTex([
+    "....MMMM....",
+    "...MMMMMM...",
+    "..MMMMMMMM..",
+    "..MRMMRGMM..",
+    ".WWWWWWWWWW.",
+    ".WWSWWSSWWW.",
+    "..WWWWWWWW..",
+    "..WWwWWwWW..",
+    "...WWWWWW...",
+    "...WWwwWW...",
+    "....WWWW....",
+    "....WwwW....",
+], { M: "#7a3b22", R: "#d63a2a", G: "#57a639", W: "#e8d8a8", w: "#cbb37a", S: "#fff6e0" });
 var deptProps = [
   { x: 1.5, y: 6.5, tex: TEX_PROP_PAD, hScale: 0.6 },
   { x: 4.5, y: 4.5, tex: TEX_PROP_ROCKET, hScale: 0.65 },
@@ -847,7 +957,12 @@ var deptProps = [
   { x: 14.5, y: 9.5, tex: TEX_PROP_PC, hScale: 0.6 },
   { x: 11.5, y: 11.5, tex: TEX_PROP_TOOLS, hScale: 0.6 },
   { x: 22.5, y: 1.5, tex: TEX_PROP_NOUR, hScale: 0.85 },
-  { x: 21.5, y: 3.5, tex: TEX_PROP_DODO, hScale: 0.85 }
+  { x: 21.5, y: 3.5, tex: TEX_PROP_DODO, hScale: 0.85 },
+  { x: 21.5, y: 7.5, tex: TEX_PROP_STOVE, hScale: 1.15 },
+  { x: 21.5, y: 9.5, tex: TEX_PROP_TIPPED_THRONE, hScale: 0.8 },
+  { x: 23.5, y: 9.5, tex: TEX_PROP_CUSHION, hScale: 0.45 },
+  { x: 23.5, y: 7.5, tex: TEX_PROP_SWORD, hScale: 0.7 },
+  { x: 8.5, y: 11.5, tex: TEX_PROP_PORTAL, hScale: 0.95, portal: true }
 ];
 
 /* ============ Nazi zombie soldiers (patrol -> chase -> attack) ============ */
@@ -857,7 +972,8 @@ var enemies = [
   { sx: 13, sy: 1, wp: [[14, 5], [12, 2], [14, 2]] },
   { sx: 1, sy: 13, wp: [[1, 9], [4, 13], [4, 9]] },
   { sx: 6, sy: 8, wp: [[9, 8], [6, 13], [9, 13]] },
-  { sx: 14, sy: 10, wp: [[11, 8], [14, 13], [11, 13]] }
+  { sx: 14, sy: 10, wp: [[11, 8], [14, 13], [11, 13]] },
+  { sx: 22, sy: 7, wp: [[21, 7], [23, 7], [23, 9], [21, 9]] }
 ].map(function (d) {
   return {
     x: d.sx + 0.5, y: d.sy + 0.5, sx: d.sx, sy: d.sy, wps: d.wp, wpi: 0,
@@ -867,12 +983,19 @@ var enemies = [
 });
 /* the Fuhrer Zombie boss guards the HQ room: bigger, tougher, hits harder */
 var bossKilled = false; /* typing nour + Enter after the boss dies opens the secret room */
+var finalUnlocked = false; /* all 12 files found: the HQ portal to Ivan opens */
+var ivanKilled = false; /* Ivan the Terrible — the FINAL boss */
+var shawarmaGot = false;
+var shawarma = { x: 22.5, y: 8.5, tex: TEX_SHAWARMA, hScale: 0.55, active: false, taken: true }; /* Ivan's prize: the shawarma sandwich */
 var secretBuf = "";
 var boss = enemies[4];
 boss.boss = true; boss.baseHp = 10; boss.maxHp = 10; boss.hp = 10; boss.hScale = 1.0; boss.tex = TEX_BOSS_A;
 /* the Tools guard is a runner: fast, fragile, melee only */
 var runner = enemies[5];
 runner.runner = true; runner.baseHp = 2; runner.maxHp = 2; runner.hp = 2; runner.tex = TEX_RUNNER_A;
+/* Ivan the Terrible guards his chamber (east pocket y6..10): the final boss */
+var ivan = enemies[6];
+ivan.boss = true; ivan.finalBoss = true; ivan.baseHp = 18; ivan.maxHp = 18; ivan.hp = 18; ivan.hScale = 1.15; ivan.tex = TEX_IVAN_A;
 
 function hasLOS(x0, y0, x1, y1) {
   var dist = Math.hypot(x1 - x0, y1 - y0);
@@ -1003,7 +1126,7 @@ function updateEnemies(dt, now) {
       if (now > en.respawnAt) {
         en.x = en.sx + 0.5; en.y = en.sy + 0.5;
         en.hp = en.maxHp || 3; en.state = "patrol"; en.wpi = 0; en.introDone = false;
-        en.dirX = 1; en.dirY = 0; en.tex = en.boss ? TEX_BOSS_A : TEX_SOLDIER_A; en.hScale = en.boss ? 1.0 : 0.72;
+        en.dirX = 1; en.dirY = 0; en.tex = en.finalBoss ? TEX_IVAN_A : en.boss ? TEX_BOSS_A : TEX_SOLDIER_A; en.hScale = en.finalBoss ? 1.15 : en.boss ? 1.0 : 0.72;
       }
       continue;
     }
@@ -1011,7 +1134,7 @@ function updateEnemies(dt, now) {
     var dist = Math.hypot(dx, dy);
     var sees = dist < 9 && hasLOS(en.x, en.y, player.x, player.y);
     /* zombies only hunt what they can see — lose sight and they shamble back to patrol */
-    if (sees && en.state !== "chase") { groan(en.boss); if (en.boss && !en.introDone) { en.introDone = true; showToast("<canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> THE FÜHRER AWAKENS!"); } }
+    if (sees && en.state !== "chase") { groan(en.boss); if (en.boss && !en.introDone) { en.introDone = true; showToast(en.finalBoss ? "<canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> IVAN THE TERRIBLE AWAKENS!" : "<canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> THE FÜHRER AWAKENS!"); } }
     en.state = sees ? "chase" : "patrol";
     if (sees) en.lastSeen = now;
     if (!sees && dist < 7 && Math.random() < dt * 0.05) groan(false, 0.04 + 0.09 * (1 - dist / 7)); /* distant zombies groan in the dark */
@@ -1020,7 +1143,7 @@ function updateEnemies(dt, now) {
       var melee = dist < 1.1;
       var inRange = en.runner ? dist < 1.6 : dist < 7.5;
       if (inRange && now >= en.nextAttack) {
-        en.nextAttack = now + (en.boss ? 650 : en.runner ? 500 : 900);
+        en.nextAttack = now + (en.finalBoss ? 550 : en.boss ? 650 : en.runner ? 500 : 900);
         var dmg = en.runner ? 10 : melee ? 8 : 6 + (Math.random() * 7 | 0);
         if (en.boss) dmg = Math.round(dmg * 1.7);
         dmg = Math.max(1, Math.round(dmg * DIFFS[currentDiff].dmg));
@@ -1029,7 +1152,7 @@ function updateEnemies(dt, now) {
         if (en.runner) noiseBurst(0.06, 0.2, 800); else noiseBurst(0.07, 0.22, 1500);
       }
       if (dist > 1.25) {
-        stepChaser(en, Math.floor(player.x), Math.floor(player.y), en.boss ? 1.65 : en.runner ? 2.6 : 1.9, dt);
+        stepChaser(en, Math.floor(player.x), Math.floor(player.y), en.finalBoss ? 2.0 : en.boss ? 1.65 : en.runner ? 2.6 : 1.9, dt);
       }
     } else {
       var wp = en.wps[en.wpi];
@@ -1050,6 +1173,8 @@ function updateEnemies(dt, now) {
 
     if (en.runner) {
       en.tex = now < en.flashUntil ? TEX_RUNNER_HIT : ((((now / 260) | 0) % 2) ? TEX_RUNNER_A : TEX_RUNNER_B);
+    } else if (en.finalBoss) {
+      en.tex = now < en.flashUntil ? TEX_IVAN_HIT : (now < en.muzzleUntil ? TEX_BOSS_FIRE : ((((now / 340) | 0) % 2) ? TEX_IVAN_A : TEX_IVAN_B));
     } else if (en.boss) {
       en.tex = now < en.flashUntil ? TEX_BOSS_HIT : (now < en.muzzleUntil ? TEX_BOSS_FIRE : ((((now / 340) | 0) % 2) ? TEX_BOSS_A : TEX_BOSS_B));
     } else {
@@ -1098,10 +1223,16 @@ var PANELS = {
     body: "<p><canvas class='pxico' data-icon='music' width='11' height='7' aria-hidden='true'></canvas> <b>حبيبي يا نور العين</b></p>" +
       "<p><canvas class='pxico' data-icon='painting' width='12' height='9' aria-hidden='true'></canvas> The album painting hangs here. <canvas class='pxico' data-icon='dodo' width='12' height='10' aria-hidden='true'></canvas> A dodo in a blue cap watches over it.</p>" +
       "<p>Find the way back the same way you came.</p>"
+  },
+  IVAN: {
+    title: "<canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> IVAN'S CHAMBER",
+    body: "<p><canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> <b>Ivan the Terrible</b> — the final boss, in a chamber from Repin's painting: red diamond wallpaper, overturned throne, blood-red carpet.</p>" +
+      "<p>Slay Ivan and the <b>shawarma sandwich</b> is yours.</p>"
   }
 };
 var lastSectorKey = "";
 function sectorKeyFrom(x, y) {
+  if (x >= 20) return y >= 6 ? "IVAN" : "SECRET"; /* east pockets: dodo room / Ivan's chamber */
   var col = x < 5.5 ? 0 : x < 10.5 ? 1 : 2;
   var row = y < 7.5 ? 0 : 1;
   return [["GAME", "PHYSICS", "LANG"], ["EMBEDDED", "HQ", "TOOLS"]][row][col];
@@ -1114,10 +1245,11 @@ var SECTOR_TINT = {
   EMBEDDED: { wall: "rgba(240, 160, 40, 0.20)", floor: "rgba(240, 160, 40, 0.10)" },
   HQ:       { wall: "rgba(210, 30, 30, 0.22)",  floor: "rgba(210, 30, 30, 0.11)" },
   TOOLS:    { wall: "rgba(70, 110, 240, 0.20)", floor: "rgba(70, 110, 240, 0.10)" },
-  SECRET:  { wall: "rgba(50, 110, 255, 0.28)", floor: "rgba(50, 110, 255, 0.22)" }
+  SECRET:  { wall: "rgba(50, 110, 255, 0.28)", floor: "rgba(50, 110, 255, 0.22)" },
+  IVAN:    { wall: "rgba(170, 30, 30, 0.30)", floor: "rgba(190, 40, 30, 0.20)" }
 };
 function updatePanelFor(x, y) {
-  var k = x >= 20 ? "SECRET" : sectorKeyFrom(x, y); /* secret pocket lives east of the map */
+  var k = sectorKeyFrom(x, y); /* east pockets live east of the map: SECRET / IVAN */
   if (k === lastSectorKey) return;
   lastSectorKey = k;
   panelTitle.innerHTML = PANELS[k].title;
@@ -1245,13 +1377,15 @@ function shoot() {
     if (hitE.hp <= 0) {
       hitE.state = "dead";
       hitE.respawnAt = performance.now() + 60000; /* back after 1 minute */
-      hitE.tex = hitE.boss ? TEX_BOSS_DEAD : TEX_SOLDIER_DEAD; hitE.hScale = 0.8;
+      hitE.tex = hitE.finalBoss ? TEX_IVAN_DEAD : hitE.boss ? TEX_BOSS_DEAD : TEX_SOLDIER_DEAD; hitE.hScale = 0.8;
       kills++; if (hudKills) hudKills.textContent = kills;
-      if (hitE.boss) { bossKilled = true; if (objectiveEl) objectiveEl.textContent = "Boss down! HQ cleared — keep exploring"; }
-      score += hitE.boss ? 750 : 200; hudScore.textContent = score;
+      if (hitE.finalBoss) { ivanKilled = true; if (objectiveEl) objectiveEl.textContent = "Ivan down! Grab the shawarma sandwich!";
+        if (!shawarmaGot) { shawarma.active = true; shawarma.taken = false; shawarma.x = hitE.x; shawarma.y = hitE.y; } }
+      else if (hitE.boss) { bossKilled = true; if (objectiveEl) objectiveEl.textContent = "Boss down! HQ cleared — keep exploring"; }
+      score += hitE.finalBoss ? 2000 : hitE.boss ? 750 : 200; hudScore.textContent = score;
       setHp(playerHp + (hitE.boss ? 80 : 30));
       /* killing heals: zombie +30 HP, boss +80 HP */
-      showToast(hitE.boss ? "<canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> FUHRER ZOMBIE BOSS DOWN +800 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> +80 HP" : "<canvas class='pxico' data-icon='zombie' width='11' height='9' aria-hidden='true'></canvas> NAZI ZOMBIE DOWN +250 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> +30 HP");
+      showToast(hitE.finalBoss ? "<canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> IVAN THE TERRIBLE DOWN! +2000 — THE SHAWARMA SANDWICH IS YOURS!" : hitE.boss ? "<canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> FUHRER ZOMBIE BOSS DOWN +800 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> +80 HP" : "<canvas class='pxico' data-icon='zombie' width='11' height='9' aria-hidden='true'></canvas> NAZI ZOMBIE DOWN +250 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> +30 HP");
       blip(700, 900, 0.15);
     }
   }
@@ -1286,11 +1420,32 @@ function checkPickups() {
       setHp(100); /* every file you pick up refills your HP to full */
       showToast("<canvas class='pxico' data-icon='folder' width='11' height='7' aria-hidden='true'></canvas> FOUND: " + p.name + " +250 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> HP FULL");
       blip(523, 1046, 0.16);
-      if (filesFound === pickups.length) { if (objectiveEl) objectiveEl.textContent = "All files found! Slay the Führer in HQ";
-        setTimeout(function () { showToast("<canvas class='pxico' data-icon='trophy' width='11' height='9' aria-hidden='true'></canvas> ALL FILES FOUND!"); }, 1500);
+      if (filesFound === pickups.length && !finalUnlocked) { finalUnlocked = true; if (objectiveEl) objectiveEl.textContent = "A door has opened in HQ...";
+        showToast("<canvas class='pxico' data-icon='trophy' width='11' height='9' aria-hidden='true'></canvas> ALL 12 FILES FOUND!");
+        setTimeout(function () { if (!gameOver) teleportToIvan(); }, 1600); /* 12 files collected -> teleport to the final boss */
       }
     }
   });
+  /* HQ portal to Ivan (appears once all 12 files are found; walk in to re-enter after death) */
+  if (finalUnlocked && !ivanKilled && Math.hypot(8.5 - player.x, 11.5 - player.y) < 0.9) teleportToIvan();
+  /* the shawarma sandwich Ivan drops */
+  if (shawarma.active && !shawarma.taken && Math.hypot(shawarma.x - player.x, shawarma.y - player.y) < 1.15) {
+    shawarma.taken = true; shawarmaGot = true;
+    score += 1000; hudScore.textContent = score;
+    setHp(100);
+    showToast("<canvas class='pxico' data-icon='trophy' width='11' height='9' aria-hidden='true'></canvas> SHAWARMA SANDWICH GET! +1000 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> HP FULL");
+    blip(523, 1046, 0.2);
+    if (objectiveEl) objectiveEl.textContent = "YOU WIN! Ivan is slain, shawarma eaten.";
+    setTimeout(function () { if (!gameOver && player.x >= 20) { player.x = 8.5; player.y = 13.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0; } }, 1800);
+  }
+}
+
+function teleportToIvan() {
+  player.x = 22.5; player.y = 9.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
+  if (objectiveEl) objectiveEl.textContent = "Slay Ivan, the final boss!";
+  showToast("<canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> IVAN'S CHAMBER — THE FINAL BOSS!");
+  groan(true);
+  blip(120, 60, 0.35);
 }
 
 /* ============ inventory ============ */
@@ -1334,7 +1489,7 @@ function renderMovdyStein() {
   ctx.fillRect(0, 0, W, H / 2);
   ctx.fillStyle = grad;
   ctx.fillRect(0, H / 2, W, H / 2);
-  var roomKey = player.x >= 20 ? "SECRET" : sectorKeyFrom(player.x, player.y);
+  var roomKey = sectorKeyFrom(player.x, player.y);
   ctx.fillStyle = SECTOR_TINT[roomKey].floor;
   ctx.fillRect(0, H / 2, W, H / 2);
   var roomTex = TEX_ROOM[roomKey] || TEX[4];
@@ -1386,7 +1541,8 @@ function renderMovdyStein() {
   barrels.forEach(function (s) { if (s.alive) drawList.push(s); });
   pickups.forEach(function (p) { if (!p.taken) drawList.push(p); });
   enemies.forEach(function (en) { drawList.push(en); });
-  deptProps.forEach(function (p) { drawList.push(p); });
+  deptProps.forEach(function (p) { if (p.portal && !(finalUnlocked && !ivanKilled)) return; drawList.push(p); });
+  if (shawarma.active && !shawarma.taken) drawList.push(shawarma);
   drawList.sort(function (a, b) {
     var da = (a.x - player.x) ** 2 + (a.y - player.y) ** 2;
     var db = (b.x - player.x) ** 2 + (b.y - player.y) ** 2;
@@ -1458,7 +1614,7 @@ function renderMinimap() {
       mctx.fillStyle = "#14181d"; mctx.fillRect(en.x * s - 4, en.y * s - 4, 8, 8);
       mctx.fillStyle = "#ffe135"; mctx.fillRect(en.x * s - 1, en.y * s - 1, 2, 2);
     } else {
-      mctx.fillStyle = en.runner ? "#b388ff" : "#e02020"; mctx.fillRect(en.x * s - 2, en.y * s - 2, 4, 4);
+      mctx.fillStyle = en.finalBoss ? "#ffe135" : en.runner ? "#b388ff" : "#e02020"; mctx.fillRect(en.x * s - 2, en.y * s - 2, 4, 4);
       mctx.fillStyle = "#5c0d0d"; mctx.fillRect(en.x * s - 1, en.y * s - 1, 2, 2);
     }
   });
