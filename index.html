@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23121214'/><text x='50' y='70' font-size='54' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%239B0000'>m2</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=25" />
 </head>
 <body>
 
@@ -66,9 +66,11 @@
       </div>
     </section>
 
-    <div class="death-banner" id="deathBanner" hidden>
-      <p class="death-msg"><canvas class="pxico" data-icon="skull" width="11" height="9" aria-hidden="true"></canvas> Sorry, you don't know how to make SAP-1</p>
-      <p class="death-hint">SCORE <b id="deathScore">0</b> • KILLS <b id="deathKills">0</b> • FILES <b id="deathFiles">0/12</b><br>CLICK or ENTER = RESPAWN — move mouse / arrow keys to look around</p>
+    <div class="death-overlay" id="deathScreen" hidden>
+      <p class="start-title"><canvas class="pxico" data-icon="skull" width="11" height="9" aria-hidden="true"></canvas> YOU DIED</p>
+      <p class="start-sub death-msg">Sorry, you don't know how to make SAP-1</p>
+      <p class="start-sub">SCORE <b id="deathScore">0</b> • KILLS <b id="deathKills">0</b> • FILES <b id="deathFiles">0/12</b></p>
+      <button class="btn primary" id="respawnBtn" type="button">RESPAWN</button>
     </div>
 
     <div class="start-overlay" id="startOverlay">
@@ -122,6 +124,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=24"></script>
+  <script src="script.js?v=25"></script>
 </body>
 </html>

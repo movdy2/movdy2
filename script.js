@@ -20,7 +20,7 @@ var objectiveEl = document.getElementById("objective");
 var crosshairEl = document.getElementById("crosshair");
 var kills = 0;
 var reloadUntil = 0;
-var deathBanner = document.getElementById("deathBanner");
+var deathScreen = document.getElementById("deathScreen");
 var deathScore = document.getElementById("deathScore");
 var deathKills = document.getElementById("deathKills");
 var deathFiles = document.getElementById("deathFiles");
@@ -924,7 +924,7 @@ function respawnPlayer() {
   player.x = 8.5; player.y = 13.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
   setHp(100);
   gameOver = false;
-  if (deathBanner) deathBanner.hidden = true;
+  if (deathScreen) { deathScreen.hidden = true; deathScreen.style.display = ""; }
   if (document.pointerLockElement !== canvas) { try { var pr = canvas.requestPointerLock && canvas.requestPointerLock(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
 }
 function damagePlayer(amount) {
@@ -940,7 +940,8 @@ function damagePlayer(amount) {
     if (deathScore) deathScore.textContent = score;
     if (deathKills) deathKills.textContent = kills;
     if (deathFiles) deathFiles.textContent = filesFound + "/" + pickups.length;
-    if (deathBanner) deathBanner.hidden = false; /* no death screen — small banner only; game stops but camera can still move (lock stays on) */
+    if (deathScreen) { deathScreen.hidden = false; deathScreen.style.display = "flex"; } /* full death screen shows on death */
+    if (document.exitPointerLock) document.exitPointerLock(); /* unlock mouse so the RESPAWN button can be clicked */
     blip(200, 40, 0.4);
   }
 }
@@ -1505,6 +1506,7 @@ function startGame() {
   }
 }
 document.getElementById("startBtn").addEventListener("click", startGame);
+document.getElementById("respawnBtn").addEventListener("click", respawnPlayer);
 document.querySelectorAll(".diff-btn").forEach(function (b) {
   b.addEventListener("click", function () { applyDifficulty(b.getAttribute("data-diff")); blip(660, 880, 0.08); });
 });
@@ -1544,7 +1546,7 @@ window.addEventListener("keyup", function (e) { keys[e.code] = false; });
 window.addEventListener("blur", function () { for (var bk in keys) keys[bk] = false; });
 
 document.addEventListener("mousemove", function (e) {
-  if (started && !invOpen && document.pointerLockElement === canvas) {
+  if (started && !invOpen && !gameOver && document.pointerLockElement === canvas) {
     rotatePlayer(e.movementX * 0.0022);
   }
 });
@@ -1552,12 +1554,12 @@ document.addEventListener("mousemove", function (e) {
 var dragging = false, dragLastX = 0, dragMoved = 0;
 canvas.addEventListener("pointerdown", function (e) {
   canvas.focus();
-  if (!started || invOpen) return;
+  if (!started || invOpen || gameOver) return;
   dragging = true; dragMoved = 0; dragLastX = e.clientX;
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 });
 canvas.addEventListener("pointermove", function (e) {
-  if (!dragging || !started || invOpen || document.pointerLockElement === canvas) return;
+  if (!dragging || !started || invOpen || gameOver || document.pointerLockElement === canvas) return;
   var dx = e.clientX - dragLastX;
   dragLastX = e.clientX;
   dragMoved += Math.abs(dx);
@@ -1591,12 +1593,11 @@ function loopFrame(now) {
   if (dt < 0) dt = 0;
   lastTime = now || lastTime;
 
-  if (started && !invOpen) {
-      var turn = 2.4 * dt; /* camera always turns — even when dead: game stops, camera can move */
+  if (started && !invOpen && !gameOver) {
+      var speed = (keys["ShiftLeft"] || keys["ShiftRight"]) ? 3.4 : 2.1;
+      var turn = 2.4 * dt;
       if (keys["ArrowLeft"] || touch.left) rotatePlayer(-turn);
       if (keys["ArrowRight"] || touch.right) rotatePlayer(turn);
-  if (!gameOver) {
-      var speed = (keys["ShiftLeft"] || keys["ShiftRight"]) ? 3.4 : 2.1;
       if (dodoPowers) speed *= 1.5; /* Dodo Room powers continue in the normal game: 1.5x speed everywhere */
 
       var rx = player.planeX / 0.66, ry = player.planeY / 0.66;
@@ -1614,7 +1615,6 @@ function loopFrame(now) {
       checkPickups();
       updateEnemies(dt, now);
       updatePanelFor(player.x, player.y);
-  } /* !gameOver: movement/shoot/enemies frozen while dead */
   }
 
   lookKick *= 0.86;
