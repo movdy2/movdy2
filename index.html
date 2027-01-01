@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>MOVDYSTEIN — 8-Bit Portfolio Game</title>
   <meta name="description" content="movdy2: a full-screen 8-bit MOVDYSTEIN portfolio game — rooms for game dev (Roblox Lua, Unreal C++), computational physics, embedded & computer architecture, languages, tools, and Linux/IT/Bash." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23121214'/><text x='50' y='70' font-size='54' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%239B0000'>m2</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=26" />
+  <link rel="stylesheet" href="style.css?v=27" />
 </head>
 <body>
 
@@ -47,11 +47,16 @@
       <canvas id="minimap" width="128" height="128" aria-label="Map"></canvas>
     </div>
 
+    <div class="joystick" id="joystick" aria-hidden="true">
+      <div class="joy-knob" id="joyKnob"></div>
+    </div>
+
     <div class="touch-controls" aria-label="Touch controls">
-      <button type="button" data-touch="forward">▲</button>
-      <button type="button" data-touch="left">◀</button>
-      <button type="button" data-touch="right">▶</button>
-      <button type="button" data-touch="fire" class="fire"><canvas class="pxico" data-icon="fire" width="10" height="11" aria-hidden="true"></canvas></button>
+      <div class="turn-row">
+        <button type="button" data-touch="left" aria-label="Turn left">◀</button>
+        <button type="button" data-touch="right" aria-label="Turn right">▶</button>
+      </div>
+      <button type="button" data-touch="fire" class="fire" aria-label="Fire"><canvas class="pxico" data-icon="fire" width="10" height="11" aria-hidden="true"></canvas></button>
     </div>
 
     <!-- Sector info panel: content changes by the room you walk into -->
@@ -90,6 +95,7 @@
         <button class="mini-btn diff-btn" data-diff="hard" type="button">HARD</button>
       </div>
       <p class="controls-help">WASD move · Drag / ← → look · Click / SPACE shoot · R reload · I inventory</p>
+      <p class="controls-help">TOUCH: joystick move · swipe to look · FIRE button shoot</p>
       <button class="btn primary" id="startBtn" type="button">CLICK TO PLAY</button>
     </div>
 
@@ -131,6 +137,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=35"></script>
+  <script src="script.js?v=36"></script>
 </body>
 </html>

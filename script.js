@@ -2038,6 +2038,28 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-touch]"), function
   btn.addEventListener("pointerleave", off);
 });
 
+/* Virtual joystick (touch): stick up = forward, down = back, sides = strafe; tilt = speed */
+var joy = { x: 0, y: 0, id: null };
+var joyEl = document.getElementById("joystick");
+var joyKnob = document.getElementById("joyKnob");
+function joySet(e) {
+  var r = joyEl.getBoundingClientRect();
+  var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  var max = r.width / 2 - 10;
+  var len = Math.sqrt(dx * dx + dy * dy);
+  if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+  joy.x = dx / max; joy.y = -dy / max;
+  if (joyKnob) joyKnob.style.transform = "translate(calc(-50% + " + dx.toFixed(1) + "px), calc(-50% + " + dy.toFixed(1) + "px))";
+}
+function joyReset() { joy.x = 0; joy.y = 0; joy.id = null; if (joyKnob) joyKnob.style.transform = "translate(-50%, -50%)"; }
+if (joyEl) {
+  joyEl.addEventListener("pointerdown", function (e) { e.preventDefault(); joy.id = e.pointerId; try { joyEl.setPointerCapture(e.pointerId); } catch (err) {} joySet(e); canvas.focus(); });
+  joyEl.addEventListener("pointermove", function (e) { if (e.pointerId === joy.id && started && !invOpen && !gameOver) joySet(e); });
+  joyEl.addEventListener("pointerup", function (e) { if (e.pointerId === joy.id) joyReset(); });
+  joyEl.addEventListener("pointercancel", function (e) { if (e.pointerId === joy.id) joyReset(); });
+  window.addEventListener("blur", joyReset);
+}
+
 /* ============ main loop ============ */
 var lastTime = performance.now();
 function loop(now) {
@@ -2062,9 +2084,12 @@ function loopFrame(now) {
       if (keys["KeyS"] || keys["ArrowDown"]) { mx -= player.dirX; my -= player.dirY; }
       if (keys["KeyD"]) { mx += rx; my += ry; }
       if (keys["KeyA"]) { mx -= rx; my -= ry; }
+      var joyMag = Math.sqrt(joy.x * joy.x + joy.y * joy.y);
+      if (joyMag > 0.12) { var js = Math.min(1, joyMag); mx += (player.dirX * joy.y + rx * joy.x) * js; my += (player.dirY * joy.y + ry * joy.x) * js; } /* analog stick: magnitude = speed */
       if (mx !== 0 || my !== 0) {
         var len = Math.sqrt(mx * mx + my * my);
-        tryMove(mx / len * speed * dt, my / len * speed * dt);
+        var sc = len > 1 ? 1 / len : 1; /* keyboard diagonals capped at full speed; joystick keeps analog magnitude */
+        tryMove(mx * sc * speed * dt, my * sc * speed * dt);
         bobPhase += dt * 6.5;
       }
       if (keys["Space"] || touch.fire) shoot();
@@ -2075,10 +2100,10 @@ function loopFrame(now) {
 
   lookKick *= 0.86;
   faceLookX += (lookKick - faceLookX) * 0.3;
-  var lyT = (keys["KeyW"] || keys["ArrowUp"] || touch.forward) ? -1 : (keys["KeyS"] || keys["ArrowDown"]) ? 1 : 0;
+  var lyT = (keys["KeyW"] || keys["ArrowUp"] || touch.forward || joy.y > 0.3) ? -1 : (keys["KeyS"] || keys["ArrowDown"] || joy.y < -0.3) ? 1 : 0;
   faceLookY += (lyT - faceLookY) * 0.12;
   gunRecoil = Math.max(0, gunRecoil - dt * 3.2);
-  if (crosshairEl) { var moving = keys["KeyW"] || keys["KeyA"] || keys["KeyS"] || keys["KeyD"] || keys["ArrowUp"] || keys["ArrowDown"]; crosshairEl.style.transform = "translate(-50%, -50%) scale(" + (1 + gunRecoil * 0.7 + (moving ? 0.3 : 0)).toFixed(2) + ")"; }
+  if (crosshairEl) { var moving = keys["KeyW"] || keys["KeyA"] || keys["KeyS"] || keys["KeyD"] || keys["ArrowUp"] || keys["ArrowDown"] || Math.abs(joy.x) > 0.12 || Math.abs(joy.y) > 0.12; crosshairEl.style.transform = "translate(-50%, -50%) scale(" + (1 + gunRecoil * 0.7 + (moving ? 0.3 : 0)).toFixed(2) + ")"; }
   drawFace(now || 0);
   renderMovdyStein();
 }
