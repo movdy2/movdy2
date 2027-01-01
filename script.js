@@ -1509,8 +1509,10 @@ function setInventory(open) {
   inventory.classList.toggle("open", open);
   if (open && document.pointerLockElement) document.exitPointerLock();
 }
-document.getElementById("inventoryBtn").addEventListener("click", function () { setInventory(!invOpen); });
-document.getElementById("inventoryClose").addEventListener("click", function () { setInventory(false); });
+var inventoryBtnEl = document.getElementById("inventoryBtn");
+if (inventoryBtnEl) inventoryBtnEl.addEventListener("click", function () { setInventory(!invOpen); });
+var inventoryCloseEl = document.getElementById("inventoryClose");
+if (inventoryCloseEl) inventoryCloseEl.addEventListener("click", function () { setInventory(false); });
 
 var bfsCache = { key: -1, dist: null };
 function bfsDistances(sx, sy) {
@@ -1716,14 +1718,17 @@ function startGame() {
     } catch (e) { /* drag-look fallback */ }
   }
 }
-document.getElementById("startBtn").addEventListener("click", startGame);
-document.getElementById("respawnBtn").addEventListener("click", respawnPlayer);
-document.getElementById("portfolioBtn").addEventListener("click", function () { location.href = "portfolio.html"; }); /* after winning: back to the portfolio page */
+var startBtnEl = document.getElementById("startBtn");
+if (startBtnEl) startBtnEl.addEventListener("click", startGame);
+var respawnBtnEl = document.getElementById("respawnBtn");
+if (respawnBtnEl) respawnBtnEl.addEventListener("click", respawnPlayer);
+var portfolioBtnEl = document.getElementById("portfolioBtn");
+if (portfolioBtnEl) portfolioBtnEl.addEventListener("click", function () { location.href = "portfolio.html"; }); /* after winning: back to the portfolio page */
 document.querySelectorAll(".diff-btn").forEach(function (b) {
   b.addEventListener("click", function () { applyDifficulty(b.getAttribute("data-diff")); blip(660, 880, 0.08); });
 });
 if (muteBtn) muteBtn.addEventListener("click", function () { masterVol = masterVol ? 0 : 1; syncMuteBtn(); });
-overlay.addEventListener("click", startGame);
+if (overlay) overlay.addEventListener("click", startGame);
 
 function toggleSecret() {
   if (player.x >= 20) {
@@ -1805,7 +1810,7 @@ function loopFrame(now) {
   if (dt < 0) dt = 0;
   lastTime = now || lastTime;
 
-  if (started && !invOpen && !gameOver) {
+  try { if (started && !invOpen && !gameOver) {
       var speed = (keys["ShiftLeft"] || keys["ShiftRight"]) ? 3.4 : 2.1;
       var turn = 2.4 * dt;
       if (keys["ArrowLeft"] || touch.left) rotatePlayer(-turn);
@@ -1827,7 +1832,7 @@ function loopFrame(now) {
       checkPickups();
       updateEnemies(dt, now);
       updatePanelFor(player.x, player.y);
-  }
+  } } catch (e) { console.error(e); } /* gameplay hiccup must never blank the canvas: face + world always draw below */
 
   lookKick *= 0.86;
   faceLookX += (lookKick - faceLookX) * 0.3;
