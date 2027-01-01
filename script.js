@@ -148,6 +148,93 @@ var TEX = [
   })
 ];
 
+/* every department room has its own wall texture (default walls = cell 1) */
+var TEX_ROOM = {
+  GAME: makeTex(function (g) { /* dark pixel bricks with neon blocks */
+    g.fillStyle = "#241d33"; g.fillRect(0, 0, 64, 64);
+    var shades = ["#4a3f66", "#42375c", "#524670", "#3d3358"];
+    for (var row = 0; row < 4; row++) {
+      var off = (row % 2) * -16;
+      for (var col = -1; col < 3; col++) {
+        g.fillStyle = shades[(row * 3 + col + 8) % 4];
+        g.fillRect(off + col * 32 + 1, row * 16 + 1, 30, 14);
+        g.fillStyle = "#6a5c94"; g.fillRect(off + col * 32 + 1, row * 16 + 1, 30, 2);
+        g.fillStyle = "#2c2440"; g.fillRect(off + col * 32 + 1, row * 16 + 13, 30, 2);
+      }
+    }
+    var px = [[6, 4, "#ff5252"], [40, 10, "#57e6ff"], [22, 26, "#ffe135"], [52, 34, "#57ff8a"], [12, 48, "#ff8a1c"], [44, 54, "#57e6ff"], [30, 44, "#ff5252"]];
+    for (var pi = 0; pi < px.length; pi++) { g.fillStyle = px[pi][2]; g.fillRect(px[pi][0], px[pi][1], 5, 5); }
+  }),
+  PHYSICS: makeTex(function (g) { /* graph-paper lab tiles with formulas */
+    g.fillStyle = "#c3c9cf"; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = "#9fb0ba";
+    for (var gi = 0; gi < 64; gi += 8) { g.fillRect(gi, 0, 1, 64); g.fillRect(0, gi, 64, 1); }
+    g.fillStyle = "#74828e";
+    for (var gj = 0; gj < 64; gj += 16) { g.fillRect(gj, 0, 2, 64); g.fillRect(0, gj, 64, 2); }
+    g.fillStyle = "#274b73"; g.font = "bold 8px monospace"; g.textAlign = "left";
+    g.fillText("E=mc2", 3, 13); g.fillText("F=ma", 35, 29); g.fillText("a=b/c", 19, 45); g.fillText("v=d/t", 42, 61);
+    g.strokeStyle = "#b01010"; g.lineWidth = 2;
+    g.beginPath(); g.arc(52, 11, 5, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(11, 53, 5, 0, Math.PI * 2); g.stroke();
+  }),
+  LANG: makeTex(function (g) { /* terminal code wall */
+    g.fillStyle = "#0a1a0f"; g.fillRect(0, 0, 64, 64);
+    g.strokeStyle = "#1e5c34"; g.lineWidth = 2; g.strokeRect(1, 1, 62, 62);
+    var cols = ["#57ff8a", "#2ea85c", "#c8ffd8", "#ffe135"];
+    for (var row2 = 0; row2 < 7; row2++) {
+      var y2 = 6 + row2 * 8, x2 = 6, n2 = 3 + ((row2 * 7) % 4);
+      for (var seg = 0; seg < n2; seg++) {
+        var w2 = 4 + ((row2 * 13 + seg * 7) % 9);
+        g.fillStyle = cols[(row2 + seg) % 4];
+        g.fillRect(x2, y2, w2, 3);
+        x2 += w2 + 3;
+        if (x2 > 54) break;
+      }
+    }
+    g.fillStyle = "#57ff8a"; g.fillRect(6, 58, 6, 3);
+  }),
+  EMBEDDED: makeTex(function (g) { /* circuit board */
+    g.fillStyle = "#14532d"; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = "#1e7d46";
+    g.fillRect(0, 10, 40, 3); g.fillRect(24, 26, 40, 3); g.fillRect(8, 42, 34, 3); g.fillRect(30, 58, 34, 3);
+    g.fillRect(38, 10, 3, 34); g.fillRect(8, 26, 3, 32); g.fillRect(54, 42, 3, 19);
+    g.fillStyle = "#0d3018";
+    g.fillRect(20, 16, 9, 6); g.fillRect(44, 34, 9, 6); g.fillRect(14, 50, 9, 6);
+    g.fillStyle = "#d8b25c";
+    g.fillRect(38, 8, 5, 5); g.fillRect(38, 42, 5, 5); g.fillRect(6, 24, 5, 5);
+    g.fillRect(6, 56, 5, 5); g.fillRect(52, 40, 5, 5); g.fillRect(52, 57, 5, 5);
+    g.strokeStyle = "#e8f5e9"; g.lineWidth = 1;
+    g.strokeRect(14, 35, 10, 10); g.strokeRect(42, 6, 12, 8);
+  }),
+  HQ: makeTex(function (g) { /* Arch-blue steel panels with rivets */
+    g.fillStyle = "#22384c"; g.fillRect(0, 0, 64, 64);
+    var shades = ["#33506b", "#2c465e", "#385672", "#2f4a63"];
+    for (var pp = 0; pp < 4; pp++) {
+      g.fillStyle = shades[pp]; g.fillRect(pp * 16 + 1, 0, 14, 64);
+      g.fillStyle = "#4a7196"; g.fillRect(pp * 16 + 1, 0, 2, 64);
+      g.fillStyle = "#9fc7e8";
+      g.fillRect(pp * 16 + 4, 10, 2, 2); g.fillRect(pp * 16 + 11, 10, 2, 2);
+      g.fillRect(pp * 16 + 4, 52, 2, 2); g.fillRect(pp * 16 + 11, 52, 2, 2);
+      g.fillRect(pp * 16 + 4, 31, 2, 2); g.fillRect(pp * 16 + 11, 31, 2, 2);
+    }
+    g.fillStyle = "#1793D1"; g.fillRect(0, 0, 64, 5);
+    g.fillStyle = "#0d4a6e"; g.fillRect(0, 5, 64, 2);
+  }),
+  TOOLS: makeTex(function (g) { /* workshop pegboard with hanging tools */
+    g.fillStyle = "#5a3a1a"; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = "#2e1c0e";
+    for (var hx = 4; hx < 64; hx += 8) for (var hy = 4; hy < 64; hy += 8) g.fillRect(hx, hy, 2, 2);
+    g.fillStyle = "#c8a878"; g.fillRect(10, 18, 4, 24);
+    g.fillStyle = "#9aa0a6"; g.fillRect(6, 12, 12, 7);
+    g.fillStyle = "#b8bcc0";
+    g.beginPath(); g.arc(33, 13, 6, 0, Math.PI * 2); g.fill();
+    g.fillRect(31, 16, 4, 26);
+    g.fillStyle = "#5a3a1a"; g.fillRect(31, 6, 4, 5);
+    g.fillStyle = "#c8ccd0"; g.fillRect(52, 10, 2, 16);
+    g.fillStyle = "#b01010"; g.fillRect(49, 26, 8, 16);
+  })
+};
+
 var BARREL = makeTex(function (g) {
   g.clearRect(0, 0, 64, 64);
   g.fillStyle = "#6e3a16"; g.fillRect(16, 8, 32, 48);
@@ -486,6 +573,40 @@ var TEX_PROP_TOOLS = makeTex(function (g) {
   g.fillStyle = "#ffe135"; g.fillRect(28, 36, 8, 6);
   g.fillStyle = "#e8e8e8"; g.fillRect(16, 40, 10, 3); g.fillRect(40, 40, 8, 3);
 });
+var TEX_PROP_ROBLOX = makeTex(function (g) {
+  g.clearRect(0, 0, 64, 64);
+  g.fillStyle = "#ececf2"; g.fillRect(2, 2, 60, 60);
+  g.strokeStyle = "#3c4048"; g.lineWidth = 3; g.strokeRect(3, 3, 58, 58);
+  g.save(); g.translate(20, 18); g.rotate(-0.28);
+  g.fillStyle = "#e2231a"; g.fillRect(-10, -10, 20, 20);
+  g.fillStyle = "#ececf2"; g.fillRect(-4, -4, 8, 8);
+  g.restore();
+  g.fillStyle = "#14181d"; g.font = "bold 13px monospace"; g.textAlign = "left";
+  g.fillText("ROBLOX", 34, 24);
+  g.font = "bold 8px monospace"; g.fillStyle = "#5c6066";
+  g.fillText("STUDIO", 34, 34);
+  var cols = ["#e2231a", "#f5cd30", "#57ff8a", "#57e6ff", "#ff8a1c", "#b388ff"];
+  for (var i2 = 0; i2 < 6; i2++) { g.fillStyle = cols[i2]; g.fillRect(8 + i2 * 9, 42, 7, 7); }
+  g.fillStyle = "#14181d"; g.font = "bold 8px monospace"; g.textAlign = "center";
+  g.fillText("GAME DEV", 32, 58);
+});
+var TEX_PROP_SAP1 = makeTex(function (g) {
+  g.clearRect(0, 0, 64, 64);
+  g.fillStyle = "#14181d"; g.fillRect(2, 2, 60, 60);
+  g.strokeStyle = "#e8a33d"; g.lineWidth = 3; g.strokeRect(3, 3, 58, 58);
+  g.fillStyle = "#d8cfb8"; g.fillRect(10, 10, 44, 26);
+  g.fillStyle = "#b8ab8a"; g.fillRect(10, 10, 44, 4);
+  g.fillStyle = "#2b2620"; g.font = "bold 11px monospace"; g.textAlign = "center";
+  g.fillText("SAP-1", 32, 25);
+  g.fillStyle = "#3a352c"; g.fillRect(13, 28, 38, 6);
+  var leds = ["#ff5252", "#57ff8a", "#ffe135", "#ff5252", "#57ff8a", "#57e6ff"];
+  for (var li = 0; li < 6; li++) { g.fillStyle = leds[li]; g.fillRect(15 + li * 6, 30, 3, 3); }
+  g.fillStyle = "#8a7a5a"; g.fillRect(16, 38, 10, 3); g.fillRect(38, 38, 10, 3);
+  g.fillStyle = "#e8a33d"; g.font = "bold 9px monospace";
+  g.fillText("8-BIT COMPUTER", 32, 52);
+  g.fillStyle = "#8a93a0"; g.font = "bold 7px monospace";
+  g.fillText("FROM SCRATCH", 32, 59);
+});
 var TEX_PROP_CODE = makePickupTex("</>", "#14301e");
 var TEX_PROP_ARCH = makeTex(function (g) {
   g.clearRect(0, 0, 64, 64);
@@ -528,6 +649,8 @@ var deptProps = [
   { x: 6.5, y: 14.5, tex: TEX_PROP_PC, hScale: 0.6 },
   { x: 8.5, y: 8.5, tex: TEX_PROP_ARCHCARD, hScale: 0.78 },
   { x: 6.5, y: 9.5, tex: TEX_PROP_ARCH, hScale: 0.6 },
+  { x: 1.5, y: 2.5, tex: TEX_PROP_ROBLOX, hScale: 0.75 },
+  { x: 4.5, y: 13.5, tex: TEX_PROP_SAP1, hScale: 0.75 },
   { x: 14.5, y: 9.5, tex: TEX_PROP_PC, hScale: 0.6 },
   { x: 11.5, y: 11.5, tex: TEX_PROP_TOOLS, hScale: 0.6 }
 ];
@@ -1004,7 +1127,8 @@ function renderWolf() {
     if (side === 0 && rayDirX > 0) texX = 63 - texX;
     if (side === 1 && rayDirY < 0) texX = 63 - texX;
 
-    ctx.drawImage(TEX[hitCell - 1] || TEX[0], texX, 0, 1, 64, x, drawStart, 1, lineH);
+    var wallTex = hitCell === 1 ? TEX_ROOM[sectorKeyFrom(mapX + 0.5, mapY + 0.5)] : (TEX[hitCell - 1] || TEX[0]);
+    ctx.drawImage(wallTex, texX, 0, 1, 64, x, drawStart, 1, lineH);
     if (side === 1) {
       ctx.fillStyle = "rgba(0,0,0,0.38)";
       ctx.fillRect(x, drawStart, 1, lineH);
