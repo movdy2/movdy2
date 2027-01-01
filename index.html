@@ -29,6 +29,7 @@
         <button class="mini-btn" id="inventoryBtn" type="button"><canvas class="pxico" data-icon="backpack" width="10" height="11" aria-hidden="true"></canvas> INVENTORY [I]</button>
         <a class="mini-btn" href="portfolio.html"><canvas class="pxico" data-icon="person" width="10" height="9" aria-hidden="true"></canvas> PORTFOLIO</a>
         <a class="mini-btn" href="https://github.com/movdy2" target="_blank" rel="noopener">GitHub ↗</a>
+        <button class="mini-btn" id="muteBtn" type="button"><canvas class="pxico" id="muteIcon" data-icon="sound" width="11" height="7" aria-hidden="true"></canvas> <span id="muteLabel">SOUND ON</span></button>
       </nav>
     </header>
 
@@ -65,11 +66,24 @@
       </div>
     </section>
 
+    <div class="death-overlay" id="deathOverlay" hidden>
+      <p class="start-title"><canvas class="pxico" data-icon="skull" width="11" height="9" aria-hidden="true"></canvas> YOU DIED</p>
+      <p class="start-sub">SCORE <b id="deathScore">0</b> • KILLS <b id="deathKills">0</b> • FILES <b id="deathFiles">0/12</b></p>
+      <button class="btn primary" id="respawnBtn" type="button">RESPAWN</button>
+    </div>
+
     <div class="start-overlay" id="startOverlay">
       <p class="start-title"><canvas class="pxico" data-icon="play" width="9" height="7" aria-hidden="true"></canvas> MOVDYSTEIN</p>
       <p class="start-sub">THE GAME IS THE PORTFOLIO — one room per topic, project files to collect, red-shirt Nazi zombies — and their Fuhrer boss in HQ — to shoot (watch your HP + the face!).</p>
+      <div class="diff-row">
+        <span class="diff-label">DIFFICULTY:</span>
+        <button class="mini-btn diff-btn" data-diff="easy" type="button">EASY</button>
+        <button class="mini-btn diff-btn active" data-diff="normal" type="button">NORMAL</button>
+        <button class="mini-btn diff-btn" data-diff="hard" type="button">HARD</button>
+      </div>
       <p class="controls-help">WASD move · Drag / ← → look · Click / SPACE shoot · R reload · I inventory</p>
       <button class="btn primary" id="startBtn" type="button">CLICK TO PLAY</button>
+      <button class="mini-btn" id="resetBtn" type="button">RESET SAVE</button>
     </div>
 
   </div>
@@ -110,6 +124,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=20"></script>
+  <script src="script.js?v=21"></script>
 </body>
 </html>

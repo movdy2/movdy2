@@ -20,6 +20,17 @@ var objectiveEl = document.getElementById("objective");
 var crosshairEl = document.getElementById("crosshair");
 var kills = 0;
 var reloadUntil = 0;
+var deathOverlay = document.getElementById("deathOverlay");
+var deathScore = document.getElementById("deathScore");
+var deathKills = document.getElementById("deathKills");
+var deathFiles = document.getElementById("deathFiles");
+var muteBtn = document.getElementById("muteBtn");
+var muteIcon = document.getElementById("muteIcon");
+var muteLabel = document.getElementById("muteLabel");
+var gameOver = false;
+var currentDiff = "normal";
+var DIFFS = { easy: { hp: 0.7, dmg: 0.7 }, normal: { hp: 1, dmg: 1 }, hard: { hp: 1.4, dmg: 1.4 } };
+var masterVol = 1;
 var hudHpEl = document.getElementById("hudHp");
 var damageFlash = document.getElementById("damageFlash");
 var faceCanvasEl = document.getElementById("faceCanvas");
@@ -337,6 +348,8 @@ var ICONS = {
   dodo: ["....BBBB....", "...BBBBBB...", "..ddddddddBB", "..ddKdddOOO.", "..ddddddddd.", ".dddddddddd.", ".wwdddddddd.", ".dddddddddd.", "..dd..dd....", "..OO..OO...."],
   cube: ["..IIIIII..", ".IIIIIIII.", ".IWIIIIIIW", ".IIIIIIII.", ".IIIIIIII.", ".IIIIIIWII", "..IIIIII.."],
   zombie: ["..KKKKKKK..", ".KsssssssK.", ".sssssssss.", ".sRRsssRRs.", ".sssssssss.", "..ssKKKss..", "..sRRRRRs..", "..sssssss..", "...KKKKK..."],
+  sound: ["..SS.......",".SSSS..S...","SSSSSSSS.S.","SSSSSSSS..S","SSSSSSSS.S.",".SSSS..S...","..SS......."],
+  mute: ["..SS.......",".SSSS...R..","SSSSSSSS.R.","SSSSSSSSRRR","SSSSSSSS.R.",".SSSS...R..","..SS......."],
   play: [".GGGG....", ".GGGGG...", ".GGGGGG..", ".GGGGGGG.", ".GGGGGG..", ".GGGGG...", ".GGGG...."],
 };
 function drawIcon(cv) {
@@ -500,6 +513,13 @@ var TEX_SOLDIER_DEAD = makeSpriteTex([
     ".BBB..RR..BBB...",
     "...RRRRRRRR.....",
 ], ZOMBIE_PAL);
+/* runner zombie: fast melee hunter in a purple shirt (Tools room) */
+var RUNNER_PAL = { H: "#2e2438", F: "#c2cf9f", E: "#ffdd55", U: "#6a2a9e", D: "#2c2434", B: "#1c1410", G: "#3a2c22", S: "#c2cf9f", R: "#5c0808", T: "#c98a6a", M: "#1c0f0c", W: "#e8e6df", N: "#14100c" };
+var RUNNER_HIT_PAL = { H: "#5a4a6e", F: "#e8e4c8", E: "#ffffff", U: "#b48ad9", D: "#6e5a7a", B: "#5a4638", G: "#6e5138", S: "#e8e4c8", R: "#ff2a1e", T: "#ff9a7a", M: "#5a1610", W: "#fff6e8", N: "#3a0d08" };
+var TEX_RUNNER_A = makeZombieTex(ZOMBIE_LEGS_A, RUNNER_PAL);
+var TEX_RUNNER_B = makeZombieTex(ZOMBIE_LEGS_B, RUNNER_PAL);
+var TEX_RUNNER_HIT = makeZombieTex(ZOMBIE_LEGS_A, RUNNER_HIT_PAL);
+
 /* the Fuhrer Zombie boss: WW2 dictator villain, undead — side-part hair, toothbrush mustache, black tunic, medal, armband */
 var BOSS_BODY = [
     "................",
@@ -840,7 +860,7 @@ var enemies = [
 ].map(function (d) {
   return {
     x: d.sx + 0.5, y: d.sy + 0.5, sx: d.sx, sy: d.sy, wps: d.wp, wpi: 0,
-    dirX: 1, dirY: 0, hp: 3, maxHp: 3, state: "patrol", lastSeen: 0, nextAttack: 0,
+    dirX: 1, dirY: 0, hp: 3, maxHp: 3, baseHp: 3, state: "patrol", lastSeen: 0, nextAttack: 0,
     flashUntil: 0, muzzleUntil: 0, respawnAt: 0, tex: TEX_SOLDIER_A, hScale: 0.72, home: sectorKeyFrom(d.sx + 0.5, d.sy + 0.5)
   };
 });
@@ -848,7 +868,10 @@ var enemies = [
 var bossKilled = false; /* typing nour + Enter after the boss dies opens the secret room */
 var secretBuf = "";
 var boss = enemies[4];
-boss.boss = true; boss.maxHp = 10; boss.hp = 10; boss.hScale = 1.0; boss.tex = TEX_BOSS_A;
+boss.boss = true; boss.baseHp = 10; boss.maxHp = 10; boss.hp = 10; boss.hScale = 1.0; boss.tex = TEX_BOSS_A;
+/* the Tools guard is a runner: fast, fragile, melee only */
+var runner = enemies[5];
+runner.runner = true; runner.baseHp = 2; runner.maxHp = 2; runner.hp = 2; runner.tex = TEX_RUNNER_A;
 
 function hasLOS(x0, y0, x1, y1) {
   var dist = Math.hypot(x1 - x0, y1 - y0);
@@ -896,6 +919,14 @@ function setHp(v) {
   if (hudHpEl) hudHpEl.textContent = playerHp;
   if (shell) shell.classList.toggle("lowhp", playerHp > 0 && playerHp <= 25);
 }
+function respawnPlayer() {
+  player.x = 8.5; player.y = 13.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
+  setHp(100);
+  gameOver = false;
+  if (deathOverlay) deathOverlay.hidden = true;
+  try { var pr = canvas.requestPointerLock && canvas.requestPointerLock(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+  saveGame();
+}
 function damagePlayer(amount) {
   if (playerHp <= 0) return;
   setHp(playerHp - amount);
@@ -903,11 +934,15 @@ function damagePlayer(amount) {
   damageFlash.classList.add("on");
   setTimeout(function () { damageFlash.classList.remove("on"); }, 180);
   if (playerHp <= 0) {
-    showToast("<canvas class='pxico' data-icon='skull' width='11' height='9' aria-hidden='true'></canvas> YOU DIED — back at HQ (-200)");
     score = Math.max(0, score - 200); hudScore.textContent = score;
-    player.x = 8.5; player.y = 13.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
-    setHp(100);
+    gameOver = true;
+    if (deathScore) deathScore.textContent = score;
+    if (deathKills) deathKills.textContent = kills;
+    if (deathFiles) deathFiles.textContent = filesFound + "/" + pickups.length;
+    if (deathOverlay) deathOverlay.hidden = false;
+    if (document.exitPointerLock) document.exitPointerLock();
     blip(200, 40, 0.4);
+    saveGame();
   }
 }
 
@@ -983,16 +1018,18 @@ function updateEnemies(dt, now) {
 
     if (en.state === "chase") {
       var melee = dist < 1.1;
-      if (dist < 7.5 && now >= en.nextAttack) {
-        en.nextAttack = now + (en.boss ? 650 : 900);
-        var dmg = melee ? 8 : 6 + (Math.random() * 7 | 0);
+      var inRange = en.runner ? dist < 1.6 : dist < 7.5;
+      if (inRange && now >= en.nextAttack) {
+        en.nextAttack = now + (en.boss ? 650 : en.runner ? 500 : 900);
+        var dmg = en.runner ? 10 : melee ? 8 : 6 + (Math.random() * 7 | 0);
         if (en.boss) dmg = Math.round(dmg * 1.7);
+        dmg = Math.max(1, Math.round(dmg * DIFFS[currentDiff].dmg));
         damagePlayer(dmg);
         en.muzzleUntil = now + 90;
-        noiseBurst(0.07, 0.22, 1500);
+        if (en.runner) noiseBurst(0.06, 0.2, 800); else noiseBurst(0.07, 0.22, 1500);
       }
       if (dist > 1.25) {
-        stepChaser(en, Math.floor(player.x), Math.floor(player.y), en.boss ? 1.65 : 1.9, dt);
+        stepChaser(en, Math.floor(player.x), Math.floor(player.y), en.boss ? 1.65 : en.runner ? 2.6 : 1.9, dt);
       }
     } else {
       var wp = en.wps[en.wpi];
@@ -1000,7 +1037,7 @@ function updateEnemies(dt, now) {
         en.wpi = (en.wpi + 1) % en.wps.length;
         wp = en.wps[en.wpi];
       }
-      stepChaser(en, wp[0], wp[1], 1.05, dt);
+      stepChaser(en, wp[0], wp[1], en.runner ? 1.4 : 1.05, dt);
     }
 
     /* never overlap the player */
@@ -1011,7 +1048,9 @@ function updateEnemies(dt, now) {
       if (openCell(Math.floor(nnx), Math.floor(nny)) && (!en.home || sectorKeyFrom(Math.floor(nnx) + 0.5, Math.floor(nny) + 0.5) === en.home)) { en.x = nnx; en.y = nny; }
     }
 
-    if (en.boss) {
+    if (en.runner) {
+      en.tex = now < en.flashUntil ? TEX_RUNNER_HIT : ((((now / 260) | 0) % 2) ? TEX_RUNNER_A : TEX_RUNNER_B);
+    } else if (en.boss) {
       en.tex = now < en.flashUntil ? TEX_BOSS_HIT : (now < en.muzzleUntil ? TEX_BOSS_FIRE : ((((now / 340) | 0) % 2) ? TEX_BOSS_A : TEX_BOSS_B));
     } else {
       en.tex = now < en.flashUntil ? TEX_SOLDIER_HIT : (now < en.muzzleUntil ? TEX_SOLDIER_FIRE : ((((now / 340) | 0) % 2) ? TEX_SOLDIER_A : TEX_SOLDIER_B));
@@ -1111,7 +1150,7 @@ function blip(f1, f2, dur) {
     o.type = "square";
     o.frequency.setValueAtTime(f1, audioCtx.currentTime);
     o.frequency.exponentialRampToValueAtTime(Math.max(f2, 1), audioCtx.currentTime + dur);
-    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.setValueAtTime(0.12 * masterVol, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
     o.connect(g); g.connect(audioCtx.destination);
     o.start(); o.stop(audioCtx.currentTime + dur);
@@ -1133,7 +1172,7 @@ function noiseBurst(dur, vol, freq) {
     f.type = "lowpass"; f.frequency.value = freq || 1800;
     var g = audioCtx.createGain();
     var t0 = audioCtx.currentTime;
-    g.gain.setValueAtTime(vol, t0);
+    g.gain.setValueAtTime(vol * masterVol, t0);
     g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
     src.connect(f); f.connect(g); g.connect(audioCtx.destination);
     src.start(t0); src.stop(t0 + dur + 0.02);
@@ -1152,7 +1191,7 @@ function groan(low, vol) {
     f.type = "lowpass"; f.frequency.value = 420;
     var g = audioCtx.createGain();
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol || 0.16, t0 + 0.08);
+    g.gain.exponentialRampToValueAtTime((vol || 0.16) * masterVol, t0 + 0.08);
     g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.5);
     o.connect(f); f.connect(g); g.connect(audioCtx.destination);
     o.start(t0); o.stop(t0 + 0.55);
@@ -1170,7 +1209,7 @@ function reload() { reloadUntil = performance.now() + 450; ammo = 30; hudAmmo.te
 
 function shoot() {
   var now = performance.now();
-  if (!started || invOpen || now - lastShot < 180 || now < reloadUntil) return;
+  if (!started || invOpen || gameOver || now - lastShot < 180 || now < reloadUntil) return;
   lastShot = now;
   if (ammo <= 0) { reload(); return; }
   ammo--; hudAmmo.textContent = ammo;
@@ -1210,7 +1249,8 @@ function shoot() {
       kills++; if (hudKills) hudKills.textContent = kills;
       if (hitE.boss) { bossKilled = true; if (objectiveEl) objectiveEl.textContent = "Boss down! Type nour + Enter"; }
       score += hitE.boss ? 750 : 200; hudScore.textContent = score;
-      setHp(playerHp + (hitE.boss ? 80 : 30)); /* killing heals: zombie +30 HP, boss +80 HP */
+      setHp(playerHp + (hitE.boss ? 80 : 30));
+      saveGame(); /* killing heals: zombie +30 HP, boss +80 HP */
       showToast(hitE.boss ? "<canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> FUHRER ZOMBIE BOSS DOWN +800 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> +80 HP" : "<canvas class='pxico' data-icon='zombie' width='11' height='9' aria-hidden='true'></canvas> NAZI ZOMBIE DOWN +250 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> +30 HP");
       blip(700, 900, 0.15);
     }
@@ -1243,6 +1283,7 @@ function checkPickups() {
       score += 250;
       hudScore.textContent = score;
       hudFiles.textContent = filesFound + "/" + pickups.length;
+      saveGame();
       setHp(100); /* every file you pick up refills your HP to full */
       showToast("<canvas class='pxico' data-icon='folder' width='11' height='7' aria-hidden='true'></canvas> FOUND: " + p.name + " +250 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> HP FULL");
       blip(523, 1046, 0.16);
@@ -1418,7 +1459,7 @@ function renderMinimap() {
       mctx.fillStyle = "#14181d"; mctx.fillRect(en.x * s - 4, en.y * s - 4, 8, 8);
       mctx.fillStyle = "#ffe135"; mctx.fillRect(en.x * s - 1, en.y * s - 1, 2, 2);
     } else {
-      mctx.fillStyle = "#e02020"; mctx.fillRect(en.x * s - 2, en.y * s - 2, 4, 4);
+      mctx.fillStyle = en.runner ? "#b388ff" : "#e02020"; mctx.fillRect(en.x * s - 2, en.y * s - 2, 4, 4);
       mctx.fillStyle = "#5c0d0d"; mctx.fillRect(en.x * s - 1, en.y * s - 1, 2, 2);
     }
   });
@@ -1432,8 +1473,48 @@ function renderMinimap() {
 }
 
 /* ============ input ============ */
+function applyDifficulty(name) {
+  currentDiff = DIFFS[name] ? name : "normal";
+  var mul = DIFFS[currentDiff];
+  for (var i = 0; i < enemies.length; i++) {
+    var en = enemies[i];
+    en.maxHp = Math.max(1, Math.round((en.baseHp || 3) * mul.hp));
+    if (en.state !== "dead") en.hp = en.maxHp;
+  }
+  var btns = document.querySelectorAll(".diff-btn");
+  for (var j = 0; j < btns.length; j++) btns[j].classList.toggle("active", btns[j].getAttribute("data-diff") === currentDiff);
+}
+function saveGame() {
+  try {
+    var taken = [];
+    for (var i = 0; i < pickups.length; i++) taken.push(pickups[i].taken ? 1 : 0);
+    localStorage.setItem("movdy2-save-v1", JSON.stringify({ score: score, kills: kills, filesFound: filesFound, taken: taken, bossKilled: bossKilled, diff: currentDiff, vol: masterVol }));
+  } catch (e) { /* storage optional */ }
+}
+function loadGame() {
+  try {
+    var raw = localStorage.getItem("movdy2-save-v1");
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    if (typeof d.score === "number") { score = d.score; hudScore.textContent = score; }
+    if (typeof d.kills === "number") { kills = d.kills; if (hudKills) hudKills.textContent = kills; }
+    if (d.taken && d.taken.length === pickups.length) {
+      filesFound = 0;
+      for (var i = 0; i < pickups.length; i++) { pickups[i].taken = !!d.taken[i]; if (pickups[i].taken) filesFound++; }
+      if (hudFiles) hudFiles.textContent = filesFound + "/" + pickups.length;
+    }
+    if (d.bossKilled) { bossKilled = true; if (objectiveEl) objectiveEl.textContent = "Boss down! Type nour + Enter"; }
+    if (typeof d.vol === "number") { masterVol = d.vol ? 1 : 0; syncMuteBtn(); }
+    if (d.diff) applyDifficulty(d.diff);
+  } catch (e) { /* storage optional */ }
+}
+function syncMuteBtn() {
+  if (muteLabel) muteLabel.textContent = masterVol ? "SOUND ON" : "MUTED";
+  if (muteIcon) { muteIcon.setAttribute("data-icon", masterVol ? "sound" : "mute"); drawIcon(muteIcon); }
+}
 function startGame() {
   if (started) return;
+  applyDifficulty(currentDiff);
   started = true;
   overlay.classList.add("hidden");
   canvas.focus();
@@ -1450,6 +1531,13 @@ function startGame() {
   }
 }
 document.getElementById("startBtn").addEventListener("click", startGame);
+document.getElementById("respawnBtn").addEventListener("click", respawnPlayer);
+document.querySelectorAll(".diff-btn").forEach(function (b) {
+  b.addEventListener("click", function () { applyDifficulty(b.getAttribute("data-diff")); saveGame(); blip(660, 880, 0.08); });
+});
+if (muteBtn) muteBtn.addEventListener("click", function () { masterVol = masterVol ? 0 : 1; syncMuteBtn(); saveGame(); });
+var resetBtnEl = document.getElementById("resetBtn");
+if (resetBtnEl) resetBtnEl.addEventListener("click", function () { try { localStorage.removeItem("movdy2-save-v1"); } catch (e) {} if (location.reload) location.reload(); });
 overlay.addEventListener("click", startGame);
 
 function toggleSecret() {
@@ -1529,7 +1617,7 @@ function loopFrame(now) {
   if (dt < 0) dt = 0;
   lastTime = now || lastTime;
 
-  if (started && !invOpen) {
+  if (started && !invOpen && !gameOver) {
       var speed = (keys["ShiftLeft"] || keys["ShiftRight"]) ? 3.4 : 2.1;
       var turn = 2.4 * dt;
       if (keys["ArrowLeft"] || touch.left) rotatePlayer(-turn);
@@ -1562,4 +1650,5 @@ function loopFrame(now) {
   renderMovdyStein();
 }
 try { updatePanelFor(player.x, player.y); } catch (e) { console.error(e); }
+try { loadGame(); } catch (e) { console.error(e); }
 requestAnimationFrame(loop);
