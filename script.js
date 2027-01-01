@@ -148,7 +148,7 @@ var TEX = [
   })
 ];
 
-/* every department room has its own wall texture (default walls = cell 1) */
+/* every department room has its own wall texture — all walls take the texture of the room you are in (default walls = cell 1) */
 var TEX_ROOM = {
   GAME: makeTex(function (g) { /* dark pixel bricks with neon blocks */
     g.fillStyle = "#241d33"; g.fillRect(0, 0, 64, 64);
@@ -629,18 +629,16 @@ var TEX_PROP_ROBLOX = makeTex(function (g) {
   g.clearRect(0, 0, 64, 64);
   g.fillStyle = "#ececf2"; g.fillRect(2, 2, 60, 60);
   g.strokeStyle = "#3c4048"; g.lineWidth = 3; g.strokeRect(3, 3, 58, 58);
-  g.save(); g.translate(20, 18); g.rotate(-0.28);
+  g.save(); g.translate(32, 17); g.rotate(-0.28);
   g.fillStyle = "#e2231a"; g.fillRect(-10, -10, 20, 20);
   g.fillStyle = "#ececf2"; g.fillRect(-4, -4, 8, 8);
   g.restore();
-  g.fillStyle = "#14181d"; g.font = "bold 13px monospace"; g.textAlign = "left";
-  g.fillText("ROBLOX", 34, 24);
-  g.font = "bold 8px monospace"; g.fillStyle = "#5c6066";
-  g.fillText("STUDIO", 34, 34);
+  g.fillStyle = "#14181d"; g.font = "bold 13px monospace"; g.textAlign = "center";
+  g.fillText("ROBLOX", 32, 41);
+  g.fillStyle = "#5c6066"; g.font = "bold 8px monospace";
+  g.fillText("STUDIO", 32, 50);
   var cols = ["#e2231a", "#f5cd30", "#57ff8a", "#57e6ff", "#ff8a1c", "#b388ff"];
-  for (var i2 = 0; i2 < 6; i2++) { g.fillStyle = cols[i2]; g.fillRect(8 + i2 * 9, 42, 7, 7); }
-  g.fillStyle = "#14181d"; g.font = "bold 8px monospace"; g.textAlign = "center";
-  g.fillText("GAME DEV", 32, 58);
+  for (var i2 = 0; i2 < 6; i2++) { g.fillStyle = cols[i2]; g.fillRect(10 + i2 * 8, 53, 5, 5); }
 });
 var TEX_PROP_SAP1 = makeTex(function (g) {
   g.clearRect(0, 0, 64, 64);
@@ -710,7 +708,7 @@ var deptProps = [
 /* ============ Nazi zombie soldiers (patrol -> chase -> attack) ============ */
 var enemies = [
   { sx: 4, sy: 1, wp: [[1, 1], [4, 5], [1, 5]] },
-  { sx: 9, sy: 2, wp: [[7, 1], [10, 5], [7, 5]] },
+  { sx: 9, sy: 2, wp: [[7, 1], [9, 5], [7, 5]] },
   { sx: 13, sy: 1, wp: [[14, 5], [12, 2], [14, 2]] },
   { sx: 1, sy: 13, wp: [[1, 9], [4, 13], [4, 9]] },
   { sx: 6, sy: 8, wp: [[9, 8], [6, 13], [9, 13]] },
@@ -719,7 +717,7 @@ var enemies = [
   return {
     x: d.sx + 0.5, y: d.sy + 0.5, sx: d.sx, sy: d.sy, wps: d.wp, wpi: 0,
     dirX: 1, dirY: 0, hp: 3, maxHp: 3, state: "patrol", lastSeen: 0, nextAttack: 0,
-    flashUntil: 0, muzzleUntil: 0, respawnAt: 0, tex: TEX_SOLDIER_A, hScale: 0.72
+    flashUntil: 0, muzzleUntil: 0, respawnAt: 0, tex: TEX_SOLDIER_A, hScale: 0.72, home: sectorKeyFrom(d.sx + 0.5, d.sy + 0.5)
   };
 });
 /* the Fuhrer Zombie boss guards the HQ room: bigger, tougher, hits harder */
@@ -747,14 +745,15 @@ function stepChaser(e, tx, ty, speed, dt) {
     e.x = centerX; e.y = centerY;
     var dists = bfsDistances(tx, ty);
     var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-    var opts = dirs.filter(function (d) { return openCell(cx + d[0], cy + d[1]); });
+    var opts = dirs.filter(function (d) { return openCell(cx + d[0], cy + d[1]) && (!e.home || sectorKeyFrom(cx + d[0] + 0.5, cy + d[1] + 0.5) === e.home); });
     if (opts.length) {
       var nonRev = opts.filter(function (d) { return !(d[0] === -e.dirX && d[1] === -e.dirY); });
       var pool = nonRev.length ? nonRev : opts;
       pool.sort(function (a, b) { return dists[(cy + a[1]) * MW + cx + a[0]] - dists[(cy + b[1]) * MW + cx + b[0]]; });
-      e.dirX = pool[0][0]; e.dirY = pool[0][1];
+      var holdAtBorder = !nonRev.length && e.home && openCell(cx + e.dirX, cy + e.dirY) && sectorKeyFrom(cx + e.dirX + 0.5, cy + e.dirY + 0.5) !== e.home;
+      if (!holdAtBorder) { e.dirX = pool[0][0]; e.dirY = pool[0][1]; } /* at its own room's door it stands guard instead of leaving */
     }
-    if ((e.dirX || e.dirY) && openCell(cx + e.dirX, cy + e.dirY)) {
+    if ((e.dirX || e.dirY) && openCell(cx + e.dirX, cy + e.dirY) && (!e.home || sectorKeyFrom(cx + e.dirX + 0.5, cy + e.dirY + 0.5) === e.home)) {
       var leftover = step - Math.max(along, 0);
       e.x += e.dirX * leftover;
       e.y += e.dirY * leftover;
@@ -881,7 +880,7 @@ function updateEnemies(dt, now) {
     if (pd < 0.7 && pd > 0.001) {
       var nnx = en.x - (player.x - en.x) / pd * (0.7 - pd);
       var nny = en.y - (player.y - en.y) / pd * (0.7 - pd);
-      if (openCell(Math.floor(nnx), Math.floor(nny))) { en.x = nnx; en.y = nny; }
+      if (openCell(Math.floor(nnx), Math.floor(nny)) && (!en.home || sectorKeyFrom(Math.floor(nnx) + 0.5, Math.floor(nny) + 0.5) === en.home)) { en.x = nnx; en.y = nny; }
     }
 
     if (en.boss) {
@@ -1068,7 +1067,7 @@ function shoot() {
     blip(500, 200, 0.1);
     if (hitE.hp <= 0) {
       hitE.state = "dead";
-      hitE.respawnAt = performance.now() + 18000;
+      hitE.respawnAt = performance.now() + 60000; /* back after 1 minute */
       hitE.tex = hitE.boss ? TEX_BOSS_DEAD : TEX_SOLDIER_DEAD; hitE.hScale = 0.8;
       score += hitE.boss ? 750 : 200; hudScore.textContent = score;
       showToast(hitE.boss ? "👹 FUHRER ZOMBIE BOSS DOWN +800" : "🧟 NAZI ZOMBIE DOWN +250");
@@ -1103,7 +1102,8 @@ function checkPickups() {
       score += 250;
       hudScore.textContent = score;
       hudFiles.textContent = filesFound + "/" + pickups.length;
-      showToast("📁 FOUND: " + p.name + " +250");
+      setHp(100); /* every file you pick up refills your HP to full */
+      showToast("📁 FOUND: " + p.name + " +250 ❤️ HP FULL");
       blip(523, 1046, 0.16);
       if (filesFound === pickups.length) {
         setTimeout(function () { showToast("🏆 ALL FILES FOUND!"); }, 1500);
@@ -1155,6 +1155,8 @@ function renderWolf() {
   ctx.fillRect(0, H / 2, W, H / 2);
   ctx.fillStyle = SECTOR_TINT[sectorKeyFrom(player.x, player.y)].floor;
   ctx.fillRect(0, H / 2, W, H / 2);
+  var roomKey = sectorKeyFrom(player.x, player.y);
+  var roomTex = TEX_ROOM[roomKey];
 
   for (var x = 0; x < W; x++) {
     var cameraX = 2 * x / W - 1;
@@ -1188,13 +1190,13 @@ function renderWolf() {
     if (side === 0 && rayDirX > 0) texX = 63 - texX;
     if (side === 1 && rayDirY < 0) texX = 63 - texX;
 
-    var wallTex = hitCell === 1 ? TEX_ROOM[sectorKeyFrom(mapX + 0.5, mapY + 0.5)] : (TEX[hitCell - 1] || TEX[0]);
+    var wallTex = hitCell === 1 ? roomTex : (TEX[hitCell - 1] || TEX[0]);
     ctx.drawImage(wallTex, texX, 0, 1, 64, x, drawStart, 1, lineH);
     if (side === 1) {
       ctx.fillStyle = "rgba(0,0,0,0.38)";
       ctx.fillRect(x, drawStart, 1, lineH);
     }
-    ctx.fillStyle = SECTOR_TINT[sectorKeyFrom(mapX + 0.5, mapY + 0.5)].wall;
+    ctx.fillStyle = SECTOR_TINT[roomKey].wall;
     ctx.fillRect(x, drawStart, 1, lineH);
     if (x === (W >> 1)) centerDist = perp;
   }
