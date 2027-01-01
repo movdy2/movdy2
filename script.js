@@ -801,21 +801,21 @@ var TEX_PROP_TOOLS = makeTex(function (g) {
   g.fillStyle = "#ffe135"; g.fillRect(28, 36, 8, 6);
   g.fillStyle = "#e8e8e8"; g.fillRect(16, 40, 10, 3); g.fillRect(40, 40, 8, 3);
 });
-var TEX_PROP_ROBLOX = makeTex(function (g) {
-  g.clearRect(0, 0, 64, 64);
-  g.fillStyle = "#ececf2"; g.fillRect(2, 2, 60, 60);
-  g.strokeStyle = "#3c4048"; g.lineWidth = 3; g.strokeRect(3, 3, 58, 58);
-  g.save(); g.translate(32, 17); g.rotate(-0.28);
-  g.fillStyle = "#e2231a"; g.fillRect(-10, -10, 20, 20);
-  g.fillStyle = "#ececf2"; g.fillRect(-4, -4, 8, 8);
-  g.restore();
-  g.fillStyle = "#14181d"; g.font = "bold 13px monospace"; g.textAlign = "center";
-  g.fillText("ROBLOX", 32, 41);
-  g.fillStyle = "#5c6066"; g.font = "bold 8px monospace";
-  g.fillText("STUDIO", 32, 50);
-  var cols = ["#e2231a", "#f5cd30", "#57ff8a", "#57e6ff", "#ff8a1c", "#b388ff"];
-  for (var i2 = 0; i2 < 6; i2++) { g.fillStyle = cols[i2]; g.fillRect(10 + i2 * 8, 53, 5, 5); }
-});
+var TEX_PROP_ROBLOX = makeSpriteTex([
+    "....KKKKKKKK....",
+    "...KKKKKKKKKK...",
+    "..KKKKKKKKKKKK..",
+    "..KKKK..KKKKKK..",
+    ".KKKK....KKKKK..",
+    ".KKK......KKKK..",
+    "KKKK......KKKK..",
+    "KKKK......KKKK..",
+    ".KKK......KKKK..",
+    ".KKKK....KKKK...",
+    "..KKKKKKKKKKK...",
+    "...KKKKKKKKK....",
+    "....KKKKKKKK...."
+], { K: "#c9c9d4" }); /* the normal Roblox logo (tilted square with hole) as pixel art, no white background */
 var TEX_PROP_SAP1 = makeTex(function (g) {
   g.clearRect(0, 0, 64, 64);
   g.fillStyle = "#14181d"; g.fillRect(2, 2, 60, 60);
@@ -875,36 +875,38 @@ var TEX_PROP_DODO = makeSpriteTex([
     "....OOOO.OOOO.......",
 ], { d: "#8d99ae", w: "#6e7b8f", B: "#1793D1", b: "#0d6ea8", O: "#e8a33d", K: "#14181d" }); /* the dodo + blue cap as pixel art, no card background */
 var TEX_PROP_CODE = makePickupTex("</>", "#14301e");
-var TEX_PROP_ARCH = makeTex(function (g) {
-  g.clearRect(0, 0, 64, 64);
-  g.fillStyle = "#1793D1";
-  g.beginPath();
-  g.moveTo(32, 6); g.lineTo(54, 54); g.lineTo(43, 54); g.lineTo(32, 30); g.lineTo(21, 54); g.lineTo(10, 54);
-  g.closePath(); g.fill();
-  g.fillRect(24, 42, 16, 5);
-});
-var TEX_PROP_ARCHCARD = makeTex(function (g) {
-  g.clearRect(0, 0, 64, 64);
-  g.fillStyle = "#dfe9f2"; g.fillRect(2, 2, 60, 60);
-  g.strokeStyle = "#1793D1"; g.lineWidth = 3; g.strokeRect(3, 3, 58, 58);
-  g.fillStyle = "#14181d";
-  g.beginPath(); g.ellipse(32, 28, 13, 17, 0, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.ellipse(19, 30, 4, 10, 0.5, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.ellipse(45, 30, 4, 10, -0.5, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "#ffffff";
-  g.beginPath(); g.ellipse(32, 33, 8, 12, 0, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.arc(27, 20, 4, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.arc(37, 20, 4, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "#14181d";
-  g.beginPath(); g.arc(27, 21, 2, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.arc(37, 21, 2, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "#f39c12";
-  g.beginPath(); g.moveTo(29, 24); g.lineTo(35, 24); g.lineTo(32, 28); g.closePath(); g.fill();
-  g.fillRect(22, 45, 8, 3); g.fillRect(34, 45, 8, 3);
-  g.fillStyle = "#1793D1"; g.fillRect(2, 50, 60, 12);
-  g.fillStyle = "#ffffff"; g.font = "bold 10px monospace"; g.textAlign = "center";
-  g.fillText("ARCH LINUX", 32, 60);
-});
+var TEX_PROP_ARCH = makeSpriteTex([
+    "......BB......",
+    ".....BBBB.....",
+    ".....BBBB.....",
+    "....BBBBBB....",
+    "....BB..BB....",
+    "...BBB..BBB...",
+    "...BB....BB...",
+    "...BB....BB...",
+    "..BBBBBBBBBB..",
+    "..BB......BB..",
+    "..BB......BB..",
+    ".BBB......BBB.",
+    ".BBB......BBB.",
+    ".BBB......BBB."
+], { B: "#1793D1" }); /* the original Arch Linux logo as pixel art, no background */
+var TEX_PROP_ARCHCARD = makeSpriteTex([
+    "....KKKKKK....",
+    "..KKKKKKKKKK..",
+    ".KKKKKKKKKKKK.",
+    ".KKWWKKKKWWK..",
+    ".KWKKKKKKKKWK.",
+    "KOKWKKKKKKWKO.",
+    ".KKKOOOOOKKK..",
+    "..KKWWWWWWKK..",
+    ".KWWWWWWWWWWK.",
+    ".KWWWWWWWWWWK.",
+    ".KWWWWWWWWWWK.",
+    "..KWWWWWWWWK..",
+    "..KKKKKKKKKK..",
+    ".OOOKKKKKKOOO."
+], { K: "#14181d", W: "#f2f2f2", O: "#f39c12" }); /* Tux the penguin as pixel art, no card background — Linux HQ only */
 var TEX_PROP_STOVE = makeSpriteTex([
     "....KKKK....",
     "...KKKKKK...",
