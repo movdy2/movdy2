@@ -21,6 +21,10 @@ var crosshairEl = document.getElementById("crosshair");
 var kills = 0;
 var reloadUntil = 0;
 var deathScreen = document.getElementById("deathScreen");
+var winScreen = document.getElementById("winScreen");
+var winScore = document.getElementById("winScore");
+var winKills = document.getElementById("winKills");
+var winFiles = document.getElementById("winFiles");
 var deathScore = document.getElementById("deathScore");
 var deathKills = document.getElementById("deathKills");
 var deathFiles = document.getElementById("deathFiles");
@@ -82,10 +86,10 @@ var MAP = [
 ];
 var MW = MAP[0].length, MH = MAP.length;
 var SECRET_MAP = ["55555", "50005", "50005", "50005", "55555"]; /* blue secret room east of the maze: cells x 20..24, y 0..4 (walls = cell 5) */
-var IVAN_MAP = ["66666", "60006", "60006", "60006", "66666"]; /* Ivan's chamber pocket: cells x 20..24, y 6..10 (walls = cell 6) */
+var IVAN_MAP = ["66666666", "60000006", "60000006", "60000006", "60000006", "60000006", "60000006", "66666666"]; /* Ivan's chamber pocket (BIG): cells x 20..27, y 6..13 (walls = cell 6) */
 function cellAt(x, y) {
   if (x >= 20 && x < 25 && y >= 0 && y < 5) { var sc = SECRET_MAP[y].charAt(x - 20); return sc === "0" ? 0 : parseInt(sc, 10); }
-  if (x >= 20 && x < 25 && y >= 6 && y < 11) { var ic = IVAN_MAP[y - 6].charAt(x - 20); return ic === "0" ? 0 : parseInt(ic, 10); }
+  if (x >= 20 && x < 28 && y >= 6 && y < 14) { var ic = IVAN_MAP[y - 6].charAt(x - 20); return ic === "0" ? 0 : parseInt(ic, 10); }
   if (x < 0 || y < 0 || x >= MW || y >= MH) return 1;
   var c = MAP[y].charAt(x);
   return c === "0" ? 0 : parseInt(c, 10);
@@ -576,23 +580,58 @@ var TEX_BOSS_DEAD = makeSpriteTex([
     ".BBB..RR..BBB...",
     "...RRRRRRRR.....",
 ], BOSS_PAL);
-var IVAN_PAL = { N: "#9a9aa2", F: "#caa27e", E: "#ff2a1e", M: "#3a0d08", D: "#20202c", B: "#1c1c26", K: "#14141c", W: "#7a7568", G: "#b8bcc4", S: "#caa27e", T: "#b98a64", R: "#5c0808" };
-var IVAN_HIT_PAL = { N: "#c8c8d0", F: "#ffe8c8", E: "#ffdd55", M: "#7a1a08", D: "#4a4a66", B: "#3a3a4a", K: "#3a3a4a", W: "#fff6e8", G: "#ffffff", S: "#ffe8c8", T: "#ff9a7a", R: "#ff2a1e" };
-var TEX_IVAN_A = makeBossTex(ZOMBIE_LEGS_A, IVAN_PAL);
-var TEX_IVAN_B = makeBossTex(ZOMBIE_LEGS_B, IVAN_PAL);
-var TEX_IVAN_HIT = makeBossTex(ZOMBIE_LEGS_A, IVAN_HIT_PAL);
+var IVAN_PAL = { H: "#a8a8ae", h: "#8f8f96", F: "#caa27e", E: "#7a1a12", M: "#4a2018", K: "#14141c", D: "#23232e", R: "#c98a7a", r: "#e0b49c", B: "#a32733", G: "#cfd3d9" };
+var IVAN_HIT_PAL = { H: "#d8d8e0", h: "#c0c0c8", F: "#ffe8c8", E: "#ffdd55", M: "#7a1a08", K: "#3a3a4a", D: "#4a4a66", R: "#ffb09a", r: "#ffe0c8", B: "#ff2a1e", G: "#ffffff" };
+/* Ivan as in Repin's painting: gaunt grey hair, long grey beard, black robe, clutching his son in a pale satin robe (blood spot) */
+var IVAN_BODY = [
+    "................",
+    ".....HHHHHH.....",
+    "....HHHHHHHH....",
+    "....HHFFFFHH....",
+    "....HFEFFEFH....",
+    "....FFFFFFFF....",
+    "....FFMMMMFF....",
+    "...FFFhhhhFFF...",
+    "...FFhhhhhhFF...",
+    "....FhhhhhhF....",
+    "....hhhhhhhh....",
+    "..KKKhhhhhhKKK..",
+    "..KKKKKKKKKKKK..",
+    ".RRRRRRRRRRRRRR.",
+    ".FFBRRRRRRRRRRR.",
+    "RRRRRRRRRRRRRRRR",
+];
+for (var ib = 0; ib < IVAN_BODY.length; ib++) { if (IVAN_BODY[ib].length !== 16) throw new Error("IVAN_BODY row " + ib + " width " + IVAN_BODY[ib].length); }
+function makeIvanTex(legs, pal) { return makeSpriteTex(IVAN_BODY.concat(legs), pal || IVAN_PAL); }
+var TEX_IVAN_A = makeIvanTex(ZOMBIE_LEGS_A);
+var TEX_IVAN_B = makeIvanTex(ZOMBIE_LEGS_B);
+var TEX_IVAN_HIT = makeIvanTex(ZOMBIE_LEGS_A, IVAN_HIT_PAL);
 var TEX_IVAN_DEAD = makeSpriteTex([
     "................",
     "................",
-    "....NNNNNN......",
-    "...NNNNNNNN.....",
+    "....HHHHHH......",
+    "...HHHHHHHH.....",
     "..KKKKKKKKKK....",
-    ".KKKTKKKRKKKK...",
-    ".SKKKKKKKKKKGGS.",
+    ".KKKFFKKKHKKK...",
+    ".hhKKKKKKKKKKGG.",
     "..DDDDDDDDDD....",
-    ".BBB..RR..BBB...",
-    "...RRRRRRRR.....",
+    ".RRR..BB..RRR...",
+    "...BBBBBBBB.....",
 ], IVAN_PAL);
+var TEX_IVAN_FIRE = (function () {
+  var c = document.createElement("canvas");
+  c.width = 64; c.height = 88;
+  var g = c.getContext("2d");
+  g.drawImage(TEX_IVAN_A, 0, 0);
+  function F2(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
+  F2(48, 36, 4, 12, "#ff8a1c"); F2(48, 32, 4, 4, "#ffe135");
+  F2(48, 56, 4, 8, "#ff8a1c");
+  F2(34, 50, 12, 4, "#ffe135"); F2(54, 50, 6, 4, "#ffe135");
+  F2(38, 42, 4, 4, "#ff8a1c"); F2(56, 42, 4, 4, "#ff8a1c");
+  F2(38, 60, 4, 4, "#ff8a1c"); F2(56, 60, 4, 4, "#ff8a1c");
+  F2(44, 46, 12, 12, "#fff3b0"); F2(48, 50, 4, 4, "#ffffff");
+  return c;
+})();
 var TEX_BOSS_FIRE = (function () {
   var c = document.createElement("canvas");
   c.width = 64; c.height = 88;
@@ -959,9 +998,9 @@ var deptProps = [
   { x: 22.5, y: 1.5, tex: TEX_PROP_NOUR, hScale: 0.85 },
   { x: 21.5, y: 3.5, tex: TEX_PROP_DODO, hScale: 0.85 },
   { x: 21.5, y: 7.5, tex: TEX_PROP_STOVE, hScale: 1.15 },
-  { x: 21.5, y: 9.5, tex: TEX_PROP_TIPPED_THRONE, hScale: 0.8 },
-  { x: 23.5, y: 9.5, tex: TEX_PROP_CUSHION, hScale: 0.45 },
-  { x: 23.5, y: 7.5, tex: TEX_PROP_SWORD, hScale: 0.7 },
+  { x: 21.5, y: 10.5, tex: TEX_PROP_TIPPED_THRONE, hScale: 0.8 },
+  { x: 25.5, y: 11.5, tex: TEX_PROP_CUSHION, hScale: 0.45 },
+  { x: 25.5, y: 7.5, tex: TEX_PROP_SWORD, hScale: 0.7 },
   { x: 8.5, y: 11.5, tex: TEX_PROP_PORTAL, hScale: 0.95, portal: true }
 ];
 
@@ -973,7 +1012,7 @@ var enemies = [
   { sx: 1, sy: 13, wp: [[1, 9], [4, 13], [4, 9]] },
   { sx: 6, sy: 8, wp: [[9, 8], [6, 13], [9, 13]] },
   { sx: 14, sy: 10, wp: [[11, 8], [14, 13], [11, 13]] },
-  { sx: 22, sy: 7, wp: [[21, 7], [23, 7], [23, 9], [21, 9]] }
+  { sx: 23, sy: 8, wp: [[21, 7], [26, 7], [26, 12], [21, 12]] }
 ].map(function (d) {
   return {
     x: d.sx + 0.5, y: d.sy + 0.5, sx: d.sx, sy: d.sy, wps: d.wp, wpi: 0,
@@ -1048,6 +1087,7 @@ function respawnPlayer() {
   setHp(100);
   gameOver = false;
   if (deathScreen) { deathScreen.hidden = true; deathScreen.style.display = ""; }
+  if (winScreen) { winScreen.hidden = true; winScreen.style.display = ""; }
   if (document.pointerLockElement !== canvas) { try { var pr = canvas.requestPointerLock && canvas.requestPointerLock(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
 }
 function damagePlayer(amount) {
@@ -1174,7 +1214,7 @@ function updateEnemies(dt, now) {
     if (en.runner) {
       en.tex = now < en.flashUntil ? TEX_RUNNER_HIT : ((((now / 260) | 0) % 2) ? TEX_RUNNER_A : TEX_RUNNER_B);
     } else if (en.finalBoss) {
-      en.tex = now < en.flashUntil ? TEX_IVAN_HIT : (now < en.muzzleUntil ? TEX_BOSS_FIRE : ((((now / 340) | 0) % 2) ? TEX_IVAN_A : TEX_IVAN_B));
+      en.tex = now < en.flashUntil ? TEX_IVAN_HIT : (now < en.muzzleUntil ? TEX_IVAN_FIRE : ((((now / 340) | 0) % 2) ? TEX_IVAN_A : TEX_IVAN_B));
     } else if (en.boss) {
       en.tex = now < en.flashUntil ? TEX_BOSS_HIT : (now < en.muzzleUntil ? TEX_BOSS_FIRE : ((((now / 340) | 0) % 2) ? TEX_BOSS_A : TEX_BOSS_B));
     } else {
@@ -1436,12 +1476,22 @@ function checkPickups() {
     showToast("<canvas class='pxico' data-icon='trophy' width='11' height='9' aria-hidden='true'></canvas> SHAWARMA SANDWICH GET! +1000 <canvas class='pxico' data-icon='heart' width='10' height='8' aria-hidden='true'></canvas> HP FULL");
     blip(523, 1046, 0.2);
     if (objectiveEl) objectiveEl.textContent = "YOU WIN! Ivan is slain, shawarma eaten.";
-    setTimeout(function () { if (!gameOver && player.x >= 20) { player.x = 8.5; player.y = 13.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0; } }, 1800);
+    setTimeout(finishGame, 1100); /* game finishes: win screen + save the shawarma badge */
   }
 }
 
+function finishGame() {
+  gameOver = true; /* the game finishes: frozen behind the win screen */
+  if (winScore) winScore.textContent = score;
+  if (winKills) winKills.textContent = kills;
+  if (winFiles) winFiles.textContent = filesFound + "/" + pickups.length;
+  if (winScreen) { winScreen.hidden = false; winScreen.style.display = "flex"; }
+  if (document.exitPointerLock) document.exitPointerLock();
+  try { localStorage.setItem("movdy2-shawarma", "1"); } catch (e) {} /* saved forever: shawarma badge shows on the portfolio page */
+  blip(523, 659, 0.15); setTimeout(function () { blip(659, 784, 0.15); }, 130); setTimeout(function () { blip(784, 1046, 0.25); }, 260);
+}
 function teleportToIvan() {
-  player.x = 22.5; player.y = 9.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
+  player.x = 23.5; player.y = 12.5; player.dirX = 0; player.dirY = -1; player.planeX = 0.66; player.planeY = 0;
   if (objectiveEl) objectiveEl.textContent = "Slay Ivan, the final boss!";
   showToast("<canvas class='pxico' data-icon='boss' width='11' height='10' aria-hidden='true'></canvas> IVAN'S CHAMBER — THE FINAL BOSS!");
   groan(true);
@@ -1663,6 +1713,7 @@ function startGame() {
 }
 document.getElementById("startBtn").addEventListener("click", startGame);
 document.getElementById("respawnBtn").addEventListener("click", respawnPlayer);
+document.getElementById("keepPlayingBtn").addEventListener("click", respawnPlayer); /* after winning: back to HQ, keep exploring */
 document.querySelectorAll(".diff-btn").forEach(function (b) {
   b.addEventListener("click", function () { applyDifficulty(b.getAttribute("data-diff")); blip(660, 880, 0.08); });
 });

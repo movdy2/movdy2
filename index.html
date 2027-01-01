@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23121214'/><text x='50' y='70' font-size='54' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%239B0000'>m2</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=25" />
+  <link rel="stylesheet" href="style.css?v=26" />
 </head>
 <body>
 
@@ -73,6 +73,13 @@
       <button class="btn primary" id="respawnBtn" type="button">RESPAWN</button>
     </div>
 
+    <div class="win-overlay" id="winScreen" hidden>
+      <p class="start-title"><canvas class="pxico" data-icon="trophy" width="11" height="9" aria-hidden="true"></canvas> YOU WIN!</p>
+      <p class="start-sub win-msg">Ivan is slain — shawarma sandwich earned!</p>
+      <p class="start-sub">SCORE <b id="winScore">0</b> • KILLS <b id="winKills">0</b> • FILES <b id="winFiles">0/12</b></p>
+      <button class="btn primary" id="keepPlayingBtn" type="button">KEEP EXPLORING</button>
+    </div>
+
     <div class="start-overlay" id="startOverlay">
       <p class="start-title"><canvas class="pxico" data-icon="play" width="9" height="7" aria-hidden="true"></canvas> MOVDYSTEIN</p>
       <p class="start-sub">THE GAME IS THE PORTFOLIO — one room per topic, project files to collect, red-shirt Nazi zombies — and their Fuhrer boss in HQ — to shoot (watch your HP + the face!).</p>
@@ -124,6 +131,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=27"></script>
+  <script src="script.js?v=28"></script>
 </body>
 </html>

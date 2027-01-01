@@ -39,6 +39,13 @@
     }
     .hero .tag { margin-top: 16px; color: var(--accent-soft); font-size: 1.05rem; }
     .hero .flags { margin-top: 10px; font-size: 1.15rem; }
+    .shawarma-badge {
+      display: inline-flex; align-items: center; gap: 10px; margin-top: 18px;
+      padding: 8px 16px; background: #1d1403; border: 2px solid #c9a44a; color: #ffe135;
+      font-family: "Press Start 2P", monospace; font-size: .62rem; letter-spacing: 1px; line-height: 1.5;
+    }
+    .shawarma-badge canvas { width: 36px; height: 36px; image-rendering: pixelated; }
+    .shawarma-badge[hidden] { display: none; }
     .hero-actions { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     .btn {
       display: inline-block; padding: 12px 20px; text-decoration: none;
@@ -91,6 +98,10 @@
       <a class="btn" href="index.html">🎮 PLAY THE 3D GAME</a>
       <a class="btn ghost" href="https://github.com/movdy2" target="_blank" rel="noopener">GitHub ↗</a>
       <a class="btn ghost" href="https://www.roblox.com/ar/users/981486857/profile" target="_blank" rel="noopener">Roblox ↗</a>
+    </div>
+    <div class="shawarma-badge" id="shawarmaBadge" hidden>
+      <canvas id="shawarmaCanvas" width="12" height="12" aria-hidden="true"></canvas>
+      <span>SHAWARMA SANDWICH — Ivan slain in MOVDYSTEIN</span>
     </div>
   </header>
 
@@ -262,5 +273,39 @@
   </footer>
 
 </div>
+  <script>
+    (function () {
+      var rows = [
+        "....MMMM....",
+        "...MMMMMM...",
+        "..MMMMMMMM..",
+        "..MRMMRGMM..",
+        ".WWWWWWWWWW.",
+        ".WWSWWSSWWW.",
+        "..WWWWWWWW..",
+        "..WWwWWwWW..",
+        "...WWWWWW...",
+        "...WWwwWW...",
+        "....WWWW....",
+        "....WwwW...."
+      ];
+      var pal = { M: "#7a3b22", R: "#d63a2a", G: "#57a639", W: "#e8d8a8", w: "#cbb37a", S: "#fff6e0" };
+      var cv = document.getElementById("shawarmaCanvas");
+      if (cv) {
+        var g = cv.getContext("2d");
+        for (var y = 0; y < rows.length; y++) {
+          for (var x = 0; x < rows[y].length; x++) {
+            var col = pal[rows[y].charAt(x)];
+            if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); }
+          }
+        }
+      }
+      try {
+        if (localStorage.getItem("movdy2-shawarma") === "1") {
+          document.getElementById("shawarmaBadge").hidden = false; /* earned in MOVDYSTEIN, saved forever */
+        }
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>
