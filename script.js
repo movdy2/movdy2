@@ -476,6 +476,36 @@ var TEX_PROP_TOOLS = makeTex(function (g) {
   g.fillStyle = "#e8e8e8"; g.fillRect(16, 40, 10, 3); g.fillRect(40, 40, 8, 3);
 });
 var TEX_PROP_CODE = makePickupTex("</>", "#14301e");
+var TEX_PROP_ARCH = makeTex(function (g) {
+  g.clearRect(0, 0, 64, 64);
+  g.fillStyle = "#1793D1";
+  g.beginPath();
+  g.moveTo(32, 6); g.lineTo(54, 54); g.lineTo(43, 54); g.lineTo(32, 30); g.lineTo(21, 54); g.lineTo(10, 54);
+  g.closePath(); g.fill();
+  g.fillRect(24, 42, 16, 5);
+});
+var TEX_PROP_ARCHCARD = makeTex(function (g) {
+  g.clearRect(0, 0, 64, 64);
+  g.fillStyle = "#dfe9f2"; g.fillRect(2, 2, 60, 60);
+  g.strokeStyle = "#1793D1"; g.lineWidth = 3; g.strokeRect(3, 3, 58, 58);
+  g.fillStyle = "#14181d";
+  g.beginPath(); g.ellipse(32, 28, 13, 17, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(19, 30, 4, 10, 0.5, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(45, 30, 4, 10, -0.5, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#ffffff";
+  g.beginPath(); g.ellipse(32, 33, 8, 12, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(27, 20, 4, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(37, 20, 4, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#14181d";
+  g.beginPath(); g.arc(27, 21, 2, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(37, 21, 2, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#f39c12";
+  g.beginPath(); g.moveTo(29, 24); g.lineTo(35, 24); g.lineTo(32, 28); g.closePath(); g.fill();
+  g.fillRect(22, 45, 8, 3); g.fillRect(34, 45, 8, 3);
+  g.fillStyle = "#1793D1"; g.fillRect(2, 50, 60, 12);
+  g.fillStyle = "#ffffff"; g.font = "bold 10px monospace"; g.textAlign = "center";
+  g.fillText("ARCH LINUX", 32, 60);
+});
 var deptProps = [
   { x: 1.5, y: 6.5, tex: TEX_PROP_PAD, hScale: 0.6 },
   { x: 4.5, y: 4.5, tex: TEX_PROP_ROCKET, hScale: 0.65 },
@@ -485,6 +515,8 @@ var deptProps = [
   { x: 1.5, y: 11.5, tex: TEX_PROP_CHIP, hScale: 0.6 },
   { x: 9.5, y: 14.5, tex: TEX_PROP_FLAG, hScale: 0.7 },
   { x: 6.5, y: 14.5, tex: TEX_PROP_PC, hScale: 0.6 },
+  { x: 8.5, y: 8.5, tex: TEX_PROP_ARCHCARD, hScale: 0.78 },
+  { x: 6.5, y: 9.5, tex: TEX_PROP_ARCH, hScale: 0.6 },
   { x: 14.5, y: 9.5, tex: TEX_PROP_PC, hScale: 0.6 },
   { x: 11.5, y: 11.5, tex: TEX_PROP_TOOLS, hScale: 0.6 }
 ];
@@ -691,7 +723,7 @@ var PANELS = {
   },
   HQ: {
     title: "🐧 ARCH LINUX HQ",
-    body: "<p>📍 Egypt 🇪🇬 · UAE 🇦🇪 — game dev &amp; CS student. Walk into the other rooms to load their files.</p>" +
+    body: "<p>Game dev &amp; CS student. Walk into the other rooms to load their files.</p>" +
       "<p>🐧 <b>IT, Linux, Networks &amp; Bash Scripting</b> — Arch sysadmin, Cisco/Wireshark networking, Bash automation: " +
       "<a href=\"https://github.com/movdy2/movdy2/tree/main/scripts\" target=\"_blank\" rel=\"noopener\">scripts toolkit ↗</a></p>"
   },
