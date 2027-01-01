@@ -83,7 +83,7 @@ function rndDots(g, color, n) {
   for (var i = 0; i < n; i++) g.fillRect(Math.random() * 64, Math.random() * 64, 2, 2);
 }
 var TEX = [
-  makeTex(function (g) { /* gray stone bricks (Wolfenstein Ep.1 dungeon wall) */
+  makeTex(function (g) { /* gray stone bricks (MovdyStein Ep.1 dungeon wall) */
     g.fillStyle = "#2b2b2e"; g.fillRect(0, 0, 64, 64);
     var shades = ["#8a8d90", "#7d8083", "#96999c", "#84878a"];
     for (var row = 0; row < 4; row++) {
@@ -1145,8 +1145,8 @@ function bfsDistances(sx, sy) {
   return dist;
 }
 
-/* ============ Wolfenstein rendering ============ */
-function renderWolf() {
+/* ============ MovdyStein rendering ============ */
+function renderMovdyStein() {
   var grad = ctx.createLinearGradient(0, H / 2, 0, H);
   grad.addColorStop(0, "#3a2a20");
   grad.addColorStop(1, "#14100d");
@@ -1394,7 +1394,7 @@ function loopFrame(now) {
   faceLookY += (lyT - faceLookY) * 0.12;
   gunRecoil = Math.max(0, gunRecoil - dt * 3.2);
   drawFace(now || 0);
-  renderWolf();
+  renderMovdyStein();
 }
 try { updatePanelFor(player.x, player.y); } catch (e) { console.error(e); }
 requestAnimationFrame(loop);
