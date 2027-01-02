@@ -78,7 +78,7 @@ Full workflow on Linux (Arch) in **C++**: build → run → visualize → iterat
 | Project | What it is | Stack |
 | --- | --- | --- |
 | 🔭 **Physics Optical Assistant** | Optical physics simulations & calculations: lenses, light behavior, optical systems | C++ |
-| 📊 **[Sigmos](https://github.com/movdy2/Sigmos)** | Math & probability: Normal / Binomial / Custom distributions, ASCII/GUI charts | C++ |
+| 📊 **[Sigmos](https://github.com/movdy2/Sigmos)** | Math & probability: Normal / Binomial / Custom distributions, GUI charts | C++ |
 
 ---
 
